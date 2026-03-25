@@ -26,6 +26,7 @@ use warnings;
 use base 'Template::Base';
 use Template::Constants;
 use Template::Directive ();
+use Template::Exception;
 
 our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
@@ -229,6 +230,14 @@ sub AUTOLOAD {
     # the prefix strip above may uncover a private member name
     return undef
         if $Template::Stash::PRIVATE && $method =~ /$Template::Stash::PRIVATE/;
+
+    # metadata items are read-only; throw an error if called with arguments
+    # (which indicates an assignment attempt via the stash)
+    if (@_) {
+        die Template::Exception->new('file',
+            "template metadata item '$method' is read-only");
+    }
+
     return $self->{ $method };
 }
 

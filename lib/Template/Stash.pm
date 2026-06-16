@@ -27,7 +27,7 @@ use Scalar::Util qw( blessed reftype );
 use Hash::Util::FieldHash qw( fieldhash );
 
 our $VERSION    = '3.107';
-our $DEBUG      = 0 unless defined $DEBUG;
+our $DEBUG      //= 0;
 our $PRIVATE    = qr/^[_.]/;
 our $UNDEF_TYPE = 'var.undef';
 our $UNDEF_INFO = 'undefined variable: %s';

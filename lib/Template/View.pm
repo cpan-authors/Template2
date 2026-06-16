@@ -32,7 +32,7 @@ use Scalar::Util ();    # no imports: a sub imported here is a view method
 use Template::Stash;
 
 our $VERSION  = '3.107';
-our $DEBUG    = 0 unless defined $DEBUG;
+our $DEBUG    //= 0;
 our @BASEARGS = qw( context );
 our $AUTOLOAD;
 our $MAP = {

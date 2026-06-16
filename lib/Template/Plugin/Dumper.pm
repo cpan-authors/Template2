@@ -25,7 +25,7 @@ use base 'Template::Plugin';
 use Data::Dumper;
 
 our $VERSION = '3.107';
-our $DEBUG   = 0 unless defined $DEBUG;
+our $DEBUG   //= 0;
 # Data::Dumper options a template may set; Freezer is excluded because
 # Data::Dumper calls it as a method on every object it dumps.
 our @DUMPER_ARGS = qw( Indent Pad Varname Purity Useqq Terse

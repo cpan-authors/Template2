@@ -220,6 +220,7 @@ my $stash_dbg = Template::Stash::XS->new({ %$data, _DEBUG => 1 });
 my $ttlist = [
     'default' => Template->new( STASH => $stash ),
     'warn'    => Template->new( STASH => $stash_dbg ),
+    'perl'    => Template->new( STASH => $stash, EVAL_PERL => 1 ),
 ];
 
 test_expect(\*DATA, $ttlist, $data);
@@ -570,18 +571,20 @@ gone
 
 #------------------------------------------------------------------------
 # The identifier that the stash resolves need not be a list made by the
-# compiled template: with [% ${x} %] it is a list kept in a template
-# variable.  While it is being resolved the stash calls code (a macro, or
+# compiled template: a list kept in a template variable can reach it from
+# Perl code (here a PERL block; the template's own ${x} passes a
+# string).  While it is being resolved the stash calls code (a macro, or
 # a variable reference among the items that join() goes through), and
 # that code can change the list or drop it.  Keys, arguments and argument
 # lists that were dropped or overwritten that way must not be used again.
 #------------------------------------------------------------------------
 
 -- test --
+-- use perl --
 [% MACRO drop_args BLOCK; x.3 = 0; END;
    parts = [ \drop_args, 'end' ];
    x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
-[% ${x} %] [% x.3 %]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.3 %]
 -- expect --
 1234567890123456end 0
 
@@ -593,7 +596,7 @@ gone
    MACRO show_arg(arg) BLOCK; arg; END;
    parts = [ \drop_args, \show_arg, 'end' ];
    x = [ 'parts', 0, 'join', [ '-' ] ] -%]
-[% ${x} %]
+[% PERL %]print $stash->get($stash->get('x'));[% END %]
 -- expect --
 ---end
 
@@ -601,7 +604,7 @@ gone
 [% MACRO drop_joint BLOCK; x.3.0 = 0; END;
    parts = [ \drop_joint, 'end' ];
    x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
-[% ${x} %] [% x.3.0 %]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.3.0 %]
 -- expect --
 1234567890123456end 0
 
@@ -615,8 +618,8 @@ gone
    h = { j => 1234567890123456 };
    k = [ 'j' ];
    parts = [ \change_joint, 'end' ];
-   x = [ 'parts', 0, 'join', h.$k ];
-   result = ${x} -%]
+   x = [ 'parts', 0, 'join', h.$k ] -%]
+[% PERL %]$stash->set('result', $stash->get($stash->get('x')));[% END -%]
 [% result.remove('B').remove('1234567890123456') %] [% h.j.length %]
 -- expect --
 end 200
@@ -628,7 +631,7 @@ end 200
    k = [ 'a', 'b', 'c', 'd' ];
    parts = [ \drop_args, 'end' ];
    x = h.$k -%]
-[% ${x} %] [% h.d %]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% h.d %]
 -- expect --
 1234567890123456end 0
 
@@ -638,13 +641,14 @@ end 200
 [% MACRO nothing BLOCK; END;
    parts = [ \import({ x => 0 }), \nothing, 'end' ];
    x = [ 'parts', 0, 'join', [ '-' ], 'length', 0 ] -%]
-[% ${x} %] [% x %]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% x %]
 -- expect --
 5 0
 
 -- test --
-[% x = [ 'h', 0, 'j', 0 ]; ${x} = 5 -%]
-[% h.j %] [% ${x} %] [% x.join(',') %]
+[% x = [ 'h', 0, 'j', 0 ] -%]
+[% PERL %]$stash->set($stash->get('x'), 5);[% END -%]
+[% h.j %] [% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.join(',') %]
 -- expect --
 5 5 h,0,j,0
 
@@ -658,8 +662,8 @@ end 200
    parts = [ \drop_args, \log_arg ];
    h = { a => 'parts', b => 0, c => 'join', d => [ '-' ], e => 'n', f => 0 };
    k = [ 'a', 'b', 'c', 'd', 'e', 'f' ];
-   x = h.$k;
-   ${x} = (x = 0) -%]
+   x = h.$k -%]
+[% PERL %]$stash->set($stash->get('x'), $stash->set('x', 0));[% END -%]
 [% log.join %] [% h.d %]
 -- expect --
 - 0

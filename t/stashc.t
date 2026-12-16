@@ -24,9 +24,16 @@ use Template::Stash::Context;
 use Template::Test;
 $^W = 1;
 
+package MyObject;
+sub new  { bless { name => $_[1] }, $_[0] }
+sub name { my $self = shift; $self->{ name } = shift if @_; $self->{ name } }
+
+package main;
+
 my $count = 20;
 my $data = {
     foo => 10,
+    obj => MyObject->new('first'),
     bar => {
 	baz => 20,
     },
@@ -130,3 +137,22 @@ refused refused
 %]
 -- expect --
 refused
+
+-- test --
+-- name assign to object method --
+[% obj.name = 'second'; obj.name %]
+-- expect --
+second
+
+-- test --
+-- name string is not a class name --
+[% class = 'Template::Document';
+   TRY;
+     class.new = { 'BLOCK' => 'die "evaluated\n"' };
+     'called';
+   CATCH;
+     error.info;
+   END
+%]
+-- expect --
+don't know how to assign to [Template::Document].[new]

@@ -70,6 +70,7 @@ package Template::Stash::Context;
 use strict;
 use warnings;
 use base 'Template::Stash';
+use Scalar::Util qw( blessed );
 
 our $VERSION = '3.106';
 our $DEBUG   = 0 unless defined $DEBUG;
@@ -634,8 +635,9 @@ sub _assign {
             return ($root->[$item] = $value)                    ## RETURN
                 unless $default && $root->[$item];
     }
-    elsif (UNIVERSAL::isa($root, 'UNIVERSAL')) {
-        # try to call the item as a method of an object
+    elsif (blessed($root)) {
+        # try to call the item as a method of an object (a plain string
+        # would be taken for a class name)
         die "invalid method name: $item\n"                      ## DIE
             if Template::Stash::_qualified($item) || $item eq 'can';
         return $root->$item(@$args, $value);                    ## RETURN

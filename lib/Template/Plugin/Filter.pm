@@ -28,7 +28,7 @@ use Template::Constants;
 use Template::Exception;
 
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DYNAMIC = 0 unless defined $DYNAMIC;
 
 

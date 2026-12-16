@@ -31,7 +31,7 @@ use base 'Template::Base';
 use Scalar::Util ();    # no imports: a sub imported here is a view method
 use Template::Stash;
 
-our $VERSION  = '3.106';
+our $VERSION  = '3.107';
 our $DEBUG    = 0 unless defined $DEBUG;
 our @BASEARGS = qw( context );
 our $AUTOLOAD;

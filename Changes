@@ -1,3 +1,32 @@
+3.107 UNRELEASED
+
+  [Security]
+  - Before restarting workers, remove all compiled templates from COMPILE_DIR
+    and any COMPILE_EXT files alongside source templates. Rebuild them from
+    trusted sources with this version. Old caches can still run unsafe Perl.
+  - Harden generated Perl, template and plugin method calls, and access to
+    private stash members. EVAL_PERL and LOAD_PERL are not a sandbox for
+    untrusted templates.
+  - Fix memory safety issues in the XS stash, virtual methods and String.
+  - Isolate cached template state between requests and tighten file lookup,
+    including Windows relative paths and compiled template paths.
+
+  [Compatibility]
+  - Template calls to can return 1 instead of a code reference on success.
+    Method names containing a colon or apostrophe are refused.
+  - Root stash slices return nothing. Private keys in slices yield undef.
+    List first, last and slice no longer pad or wrap out-of-range results.
+  - Dumper drops Freezer and get_dump_obj. Sortkeys is a boolean option.
+  - String output_filter refuses eval, evaltt, perl, evalperl, redirect,
+    file and stdout. String pop and shift now match literal text.
+  - DEBUG on requires DEBUG_DIRS. Windows RELATIVE checks backslashes too.
+  - ttree --preserve keeps special mode bits only after successful chown.
+
+  [Bug Fixes]
+  - Read WHILE_MAX at runtime and allow filename colons without PREFIX_MAP.
+  - Fix DEFAULT for array elements in the Context stash and skip the ttree
+    configuration prompt when --file=FILE is supplied.
+
 3.106 2026-05-25
 
   [Bug Fixes]

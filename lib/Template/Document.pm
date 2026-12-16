@@ -27,7 +27,7 @@ use base 'Template::Base';
 use Template::Constants;
 use Template::Directive ();
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 our $ERROR   = '';
 our ($COMPERR, $AUTOLOAD, $UNICODE);

@@ -24,7 +24,7 @@ use warnings;
 use base 'Template::Plugin';
 use Data::Dumper;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 # Data::Dumper options a template may set; Freezer is excluded because
 # Data::Dumper calls it as a method on every object it dumps.

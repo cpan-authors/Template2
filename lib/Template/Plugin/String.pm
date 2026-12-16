@@ -26,7 +26,7 @@ use Template::Exception;
 use overload q|""| => "text",
              fallback => 1;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $ERROR   = '';
 our %DENIED_FILTERS = map { $_ => 1 }
     qw( eval evaltt perl evalperl redirect file stdout );

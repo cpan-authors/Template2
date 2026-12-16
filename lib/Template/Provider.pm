@@ -56,7 +56,7 @@ use constant STAT    => 5;   # Time last stat()ed
 use constant ISPATH  => 6;   # set when NAME is the path of a file loaded by _fetch()
 use constant MSWin32 => $^O eq 'MSWin32';
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 our $ERROR   = '';
 

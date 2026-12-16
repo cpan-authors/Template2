@@ -18,7 +18,7 @@
 
 package Template::Toolkit;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 
 1;
 

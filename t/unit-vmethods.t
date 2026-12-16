@@ -192,6 +192,18 @@ subtest 'text_chunk' => sub {
     is_deeply(Template::VMethods::text_chunk('abcde', 2), ['ab', 'cd', 'e'], 'chunk with remainder');
     is_deeply(Template::VMethods::text_chunk('abcde', -2), ['a', 'bc', 'de'], 'negative chunk from right');
     is_deeply(Template::VMethods::text_chunk('abc', 10), ['abc'], 'chunk larger than string');
+    is_deeply(Template::VMethods::text_chunk('abcde', '2'), ['ab', 'cd', 'e'], 'size given as a string');
+    is_deeply(Template::VMethods::text_chunk('abcde', '-2'), ['a', 'bc', 'de'], 'negative size given as a string');
+    is_deeply(Template::VMethods::text_chunk('abcde', ' 2 '), ['ab', 'cd', 'e'], 'string size padded with whitespace');
+    is_deeply(Template::VMethods::text_chunk('abcde', 2.5), ['ab', 'cd', 'e'], 'fractional size is truncated');
+    is_deeply(Template::VMethods::text_chunk('abc'), ['a', 'b', 'c'], 'missing size defaults to 1');
+    is_deeply(Template::VMethods::text_chunk('abc', 0), ['a', 'b', 'c'], 'zero size falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abc', 'x'), ['a', 'b', 'c'], 'non-numeric size falls back to 1');
+    # the size goes into a regex quantifier, so it must never act as regex syntax
+    is_deeply(Template::VMethods::text_chunk('abcde', '2}.{1'), ['a', 'b', 'c', 'd', 'e'], 'size followed by regex syntax falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abcde', '-2}|.{1'), ['a', 'b', 'c', 'd', 'e'], 'negative size followed by regex syntax falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abcde', '2}['), ['a', 'b', 'c', 'd', 'e'], 'size followed by broken regex syntax falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abcde', '2,3'), ['a', 'b', 'c', 'd', 'e'], 'size cannot make the quantifier a range');
 };
 
 subtest 'text_substr' => sub {

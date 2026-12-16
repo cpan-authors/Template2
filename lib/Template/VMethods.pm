@@ -320,6 +320,8 @@ sub text_split {
 sub text_chunk {
     my ($string, $size) = @_;
     my @list;
+    # the size goes into a regex quantifier: reduce it to a plain integer
+    $size = looks_like_number($size) ? int($size) : 0;
     $size ||= 1;
     if ($size < 0) {
         # sexeger!  It's faster to reverse the string, search

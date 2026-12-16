@@ -86,6 +86,7 @@ static AV*      convert_dotted_string(pTHX_ const char*, I32);
 static int      get_debug_flag(pTHX_ SV*);
 static int      cmp_arg(const void *, const void *);
 static int      looks_private(pTHX_ const char*);
+static int      looks_qualified(const char*);
 static void     die_object(pTHX_ SV *);
 static struct xs_arg *find_xs_op(char *);
 static SV*      list_dot_first(pTHX_ AV*, AV*);
@@ -336,7 +337,9 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
             /* char *error_string; */
             result = NULL;
             
-            if ((gv = gv_fetchmethod_autoload(stash, item, 1))) {
+            /* a name with ':' or "'" in it would resolve in another package */
+            if (!looks_qualified(item)
+                && (gv = gv_fetchmethod_autoload(stash, item, 1))) {
                 /* eval { @result = $root->$item(@$args); }; */
                 
                 PUSHMARK(SP);
@@ -389,6 +392,10 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                     }
                 } else {
                     result = fold_results(aTHX_ n);
+                    /* can() gives a boolean, never a code reference */
+                    if (strcmp(item, "can") == 0 && SvROK(result)
+                        && SvTYPE(SvRV(result)) == SVt_PVCV)
+                        result = &PL_sv_yes;
                 }
             }
             
@@ -519,6 +526,10 @@ static SV *assign(pTHX_ SV *root, SV *key_sv, AV *args, SV *value, int flags) {
         if (sv_isobject(root) && !sv_derived_from(root, TT_STASH_PKG)) {
             HV *stash = SvSTASH((SV *) SvRV(root));
             GV *gv;
+
+            /* refuse the names dotop() refuses, and can() */
+            if (looks_qualified(key) || strcmp(key, "can") == 0)
+                croak("invalid method name: %s\n", key);
 
             /* look for the named method, or an AUTOLOAD method */
             if ((gv = gv_fetchmethod_autoload(stash, key, 1))) {
@@ -1006,6 +1017,12 @@ static int get_debug_flag (pTHX_ SV *sv) {
         return TT_DEBUG_FLAG;
     
     return 0;
+}
+
+
+/* true if a method name holds ':' or "'" (Foo::bar, SUPER::bar, :_x) */
+static int looks_qualified(const char *name) {
+    return (strchr(name, ':') || strchr(name, '\'')) ? 1 : 0;
 }
 
 

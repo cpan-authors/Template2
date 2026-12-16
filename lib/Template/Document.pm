@@ -208,6 +208,10 @@ sub AUTOLOAD {
     return if $method eq 'DESTROY';
 #    my ($pkg, $file, $line) = caller();
 #    print STDERR "called $self->AUTOLOAD($method) from $file line $line\n";
+
+    # the prefix strip above may uncover a private member name
+    return undef
+        if $Template::Stash::PRIVATE && $method =~ /$Template::Stash::PRIVATE/;
     return $self->{ $method };
 }
 

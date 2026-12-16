@@ -503,7 +503,14 @@ sub _dotop {
         # UNIVERSAL object base class) then we call the item as a method.
         # If that fails then we try to fallback on HASH behaviour if
         # possible.
-        eval { @result = $root->$item(@$args); };
+        # a name with ':' or "'" in it is never called: Perl would resolve it in
+        # another package.  can() gives a boolean, never a code reference.
+        my $qualified = _qualified($item);
+        eval {
+            die "invalid method name: $item\n" if $qualified;
+            @result = $root->$item(@$args);
+            @result = (1) if $item eq 'can' && ref $result[0] eq 'CODE';
+        };
 
         if ($@) {
             # temporary hack - required to propagate errors thrown
@@ -514,7 +521,7 @@ sub _dotop {
             my $class = ref($root) || $root;
 
             # Fail only if the function exists
-            die $@ if ( ref($@) || $root->can($item) );
+            die $@ if ( ref($@) || ( ! $qualified && $root->can($item) ) );
 
             # failed to call object method, so try some fallbacks
             if (reftype $root eq 'HASH') {
@@ -589,6 +596,20 @@ sub _dotop {
 
 
 #------------------------------------------------------------------------
+# _qualified($name)
+#
+# True if a method name holds ':' or "'" (Foo::bar, SUPER::bar, :_x).
+# Perl resolves such a name outside the object's class, so it is never
+# called as a method.  Shared by every stash and vmethod dispatch point.
+#------------------------------------------------------------------------
+
+sub _qualified {
+    my $name = shift;
+    return defined $name && $name =~ /[:']/;
+}
+
+
+#------------------------------------------------------------------------
 # _assign($root, $item, \@args, $value, $default)
 #
 # Similar to _dotop() above, but assigns a value to the given variable
@@ -624,7 +645,10 @@ sub _assign {
             unless $default && $root->[$item];
     }
     elsif (blessed($root)) {
-        # try to call the item as a method of an object
+        # try to call the item as a method of an object, refusing the
+        # names that _dotop() refuses and can()
+        die "invalid method name: $item\n"          ## DIE
+            if _qualified($item) || $item eq 'can';
 
         return $root->$item(@$args, $value)         ## RETURN
             unless $default && $root->$item();

@@ -576,7 +576,9 @@ sub _list_sort_make_key {
         @keys = map { $item->{ $_ } } @$fields;
     }
     elsif (blessed $item) {
-        @keys = map { $item->can($_) ? $item->$_() : $item } @$fields;
+        @keys = map {
+            ! Template::Stash::_qualified($_) && $item->can($_) ? $item->$_() : $item
+        } @$fields;
     }
     else {
         @keys = $item;

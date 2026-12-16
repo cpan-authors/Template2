@@ -504,9 +504,13 @@ sub _dotop {
         # possible.
         return ref $root->can($item) if ( $returnRef );       ## RETURN
         eval {
+            # as in Template::Stash::_dotop()
+            die "invalid method name: $item\n"
+                if Template::Stash::_qualified($item);
             @result = $scalarContext
                 ? scalar $root->$item(@$args)
                 : $root->$item(@$args);  ## @result
+            @result = (1) if $item eq 'can' && ref $result[0] eq 'CODE';
         };
 
         if ($@) {
@@ -632,6 +636,8 @@ sub _assign {
     }
     elsif (UNIVERSAL::isa($root, 'UNIVERSAL')) {
         # try to call the item as a method of an object
+        die "invalid method name: $item\n"                      ## DIE
+            if Template::Stash::_qualified($item) || $item eq 'can';
         return $root->$item(@$args, $value);                    ## RETURN
     }
     else {

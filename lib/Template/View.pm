@@ -28,6 +28,7 @@ package Template::View;
 use strict;
 use warnings;
 use base 'Template::Base';
+use Template::Stash;
 
 our $VERSION  = '3.106';
 our $DEBUG    = 0 unless defined $DEBUG;
@@ -226,7 +227,8 @@ sub print {
         elsif (! defined ($template = $map->{ $type })) {
             # no specific map entry for object, maybe it implements a
             # 'present' (or other) method?
-            if ( $method && UNIVERSAL::can($item, $method) ) {
+            if ( $method && ! Template::Stash::_qualified($method)
+                 && UNIVERSAL::can($item, $method) ) {
                 $present = $item->$method($self);       ## call item method
                 # undef returned indicates error, note that we expect
                 # $item to have called error() on the view

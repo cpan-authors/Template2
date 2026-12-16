@@ -633,6 +633,8 @@ EOF
 
 sub redirect_filter_factory {
     my ($context, $file, $options) = @_;
+    # read an object name with overloaded "" once: the name checked is the name written to
+    $file = "$file" if ref $file;
     my $outpath = $context->config->{ OUTPUT_PATH };
 
     return (undef, Template::Exception->new('redirect',
@@ -640,7 +642,7 @@ sub redirect_filter_factory {
         unless $outpath;
 
     $context->throw('redirect', "relative filenames are not supported: $file")
-        if $file =~ m{(^|/)\.\./};
+        if $file =~ m{(^|[\\/])\.\.([\\/]|$)};
 
     $options = { binmode => $options } unless ref $options;
 

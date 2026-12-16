@@ -179,6 +179,8 @@ sub store {
 sub load {
     my ($self, $name) = @_;
     my ($data, $error);
+    # read an object name with overloaded "" once: the name checked is the name opened
+    $name = "$name" if ref $name;
     my $path = $name;
 
     if (File::Spec->file_name_is_absolute($name)) {

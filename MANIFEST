@@ -143,6 +143,7 @@ t/math.t
 t/math_rand.t
 t/meta.t
 t/mtime-zero.t
+t/name_read_once.t
 t/object.t
 t/outline.t
 t/outline_line.t

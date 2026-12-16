@@ -85,6 +85,7 @@ our $STD_PLUGINS = {
 sub fetch {
     my ($self, $name, $args, $context) = @_;
     my ($factory, $plugin, $error);
+    $name = "$name" if ref $name;    # read an overloaded name once, before the PLUGINS lookup
 
     $self->debug("fetch($name, ",
                  defined $args ? ('[ ', join(', ', @$args), ' ]') : '<no args>', ', ',

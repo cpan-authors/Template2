@@ -477,8 +477,12 @@ sub foreach {
         $loop_save    = '$stash = $context->localise()';
 #       $loop_set     = "\$stash->set('import', \$_tt_value) "
 #                       . "if ref \$value eq 'HASH'";
-        $loop_set     = "\$stash->get(['import', [\$_tt_value]]) "
-                        . "if ref \$_tt_value eq 'HASH'";
+        # call the hash import vmethod directly and restore 'loop', so item
+        # keys named 'import' or 'loop' cannot hijack the import or iterator
+        $loop_set     = "if (ref \$_tt_value eq 'HASH') { "
+                        . "&{ \$Template::Stash::HASH_OPS->{ import } }"
+                        . "(\$stash, \$_tt_value); "
+                        . "\$stash->set('loop', \$_tt_list); }";
         $loop_restore = '$stash = $context->delocalise()';
     }
     $block = pad($block, 3) if $PRETTY;

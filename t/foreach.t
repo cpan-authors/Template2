@@ -94,7 +94,17 @@ my $ttdebug = Template->new({
     DEBUG_FORMAT => '',
 });
 
-test_expect(\*DATA, [ default => $template, debug => $ttdebug ], $params);
+# a third engine pinned to the pure-Perl stash, even where XS is the default
+require Template::Stash;
+my $ttperl = Template->new({
+    INTERPOLATE => 1,
+    POST_CHOMP  => 1,
+    ANYCASE     => 0,
+    STASH       => Template::Stash->new,
+});
+
+test_expect(\*DATA, [ default => $template, debug => $ttdebug,
+                      perl    => $ttperl ], $params);
 
 __DATA__
 -- test --
@@ -646,3 +656,44 @@ last outer
 4: 1 2 3 
 5: 1 2 3 
 6: 1 2 3 
+
+# FOREACH with no loop variable imports each hash item into the stash.  An
+# item with a key called 'import' or 'loop' must neither prevent the items
+# after it from being imported nor stand in for the loop iterator.
+
+-- test --
+-- name imported hash has item called import --
+[%  FOREACH [ { n => 'a' }, { n => 'b', import => 'x' }, { n => 'c' }, { n => 'd' } ];
+        n; import;
+    END
+%]
+-- expect --
+abxcxdx
+
+-- test --
+-- name imported hash has item called loop --
+[%  FOREACH [ { n => 'a' }, { n => 'b', loop => { count => 'X', last => 1 } }, { n => 'c' } ];
+        loop.count; n; ' '; 'last' IF loop.last;
+    END
+%]
+-- expect --
+1a 2b 3c last
+
+-- test --
+-- name imported hash has item called import, Perl stash --
+-- use perl --
+[%  FOREACH [ { n => 'a' }, { n => 'b', import => 'x' }, { n => 'c' }, { n => 'd' } ];
+        n; import;
+    END
+%]
+-- expect --
+abxcxdx
+
+-- test --
+-- name imported hash has item called loop, Perl stash --
+[%  FOREACH [ { n => 'a' }, { n => 'b', loop => { count => 'X', last => 1 } }, { n => 'c' } ];
+        loop.count; n; ' '; 'last' IF loop.last;
+    END
+%]
+-- expect --
+1a 2b 3c last

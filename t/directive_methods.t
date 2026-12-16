@@ -407,7 +407,7 @@ subtest 'try()' => sub {
     like($try, qr/return\|stop/,                 'rethrows return/stop');
     like($try, qr/# FINAL/,                      'final block present');
     like($try, qr/# DEFAULT/,                    'default catch present');
-    like($try, qr/die \$_tt_error if \$_tt_error/, 'final rethrows if unhandled');
+    like($try, qr/die \$_tt_caught if \$_tt_caught/, 'final rethrows if unhandled');
 };
 
 subtest 'try() without default catch' => sub {

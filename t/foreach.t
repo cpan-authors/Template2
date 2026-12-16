@@ -103,6 +103,11 @@ my $ttperl = Template->new({
     STASH       => Template::Stash->new,
 });
 
+# a NEXT out of the eval of a TRY or anonymous BLOCK makes perl warn
+local $SIG{__WARN__} = sub {
+    warn @_ unless $_[0] =~ /^Exiting eval via next/;
+};
+
 test_expect(\*DATA, [ default => $template, debug => $ttdebug,
                       perl    => $ttperl ], $params);
 
@@ -714,3 +719,64 @@ abxcxdx
 %]
 -- expect --
 [a],[b].
+# A NEXT taken for the last item inside TRY, CATCH, FINAL or an anonymous
+# BLOCK must finish the enclosing FOREACH; 'tries' bounds it if it does not.
+
+-- test --
+-- name NEXT inside TRY --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        TRY; NEXT UNLESS n == 1; "<$n>"; CATCH; 'error'; END;
+    END
+%] tries: [% tries %]
+-- expect --
+<1> tries: 3
+
+-- test --
+-- name NEXT inside CATCH --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        TRY; THROW odd n IF n != 2; CATCH; NEXT; END;
+        "<$n>";
+    END
+%] tries: [% tries %]
+-- expect --
+<2> tries: 3
+
+-- test --
+-- name NEXT inside FINAL --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        TRY; FINAL; NEXT; END;
+        "<$n>";
+    END
+%] tries: [% tries %]
+-- expect --
+ tries: 3
+
+-- test --
+-- name NEXT inside anonymous BLOCK --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        BLOCK; NEXT UNLESS n == 1; "<$n>"; END;
+    END
+%] tries: [% tries %]
+-- expect --
+<1> tries: 3
+
+-- test --
+-- name NEXT inside TRY in nested FOREACH --
+[%  tries = 0;
+    FOREACH m IN [ 'a', 'b' ];
+        FOREACH n IN [ 1, 2 ];
+            tries = tries + 1; LAST IF tries > 10;
+            TRY; NEXT IF n == 2; "<$m$n>"; CATCH; 'error'; END;
+        END;
+    END
+%] tries: [% tries %]
+-- expect --
+<a1><b1> tries: 4

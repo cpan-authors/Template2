@@ -98,6 +98,9 @@ EOF
 
 #------------------------------------------------------------------------
 # anon_block($block)                            [% BLOCK %] ... [% END %]
+#
+# NOTE: do not name the caught exception $_tt_error.  An enclosing
+# FOREACH owns that name and NEXT assigns to it (see next()).
 #------------------------------------------------------------------------
 
 sub anon_block {
@@ -109,14 +112,14 @@ sub anon_block {
 # BLOCK
 $OUTPUT do {
     my \$output  = '';
-    my \$_tt_error;
+    my \$_tt_caught;
 
     eval { BLOCK: {
 $block
     } };
     if (\$@) {
-        \$_tt_error = \$context->catch(\$@, \\\$output);
-        die \$_tt_error unless \$_tt_error->type eq 'return';
+        \$_tt_caught = \$context->catch(\$@, \\\$output);
+        die \$_tt_caught unless \$_tt_caught->type eq 'return';
     }
 
     \$output;
@@ -521,6 +524,10 @@ EOF
 # next()                                                       [% NEXT %]
 #
 # Next iteration of a FOREACH loop (experimental)
+#
+# NOTE: the code below writes to lexicals that the enclosing foreach()
+# declared.  Apart from a nested FOREACH, no directive that can occur
+# in a loop body may declare its own $_tt_value, $_tt_error or $_tt_list.
 #------------------------------------------------------------------------
 
 sub next {
@@ -671,6 +678,9 @@ EOF
 #                                                             [% CATCH %]
 #                                                                ...
 #                                                             [% END %]
+#
+# NOTE: do not name the caught exception $_tt_error.  An enclosing
+# FOREACH owns that name and NEXT assigns to it (see next()).
 #------------------------------------------------------------------------
 
 sub try {
@@ -683,7 +693,7 @@ sub try {
     $block = pad($block, 2) if $PRETTY;
     $final = pop @catch;
     $final = "# FINAL\n" . ($final ? "$final\n" : '')
-           . 'die $_tt_error if $_tt_error;' . "\n" . '$output;';
+           . 'die $_tt_caught if $_tt_caught;' . "\n" . '$output;';
     $final = pad($final, 1) if $PRETTY;
 
     $n = 0;
@@ -699,11 +709,11 @@ sub try {
             ? "elsif (\$_tt_handler eq '$match') {\n$mblock\n}\n"
                : "if (\$_tt_handler eq '$match') {\n$mblock\n}\n";
     }
-    $catchblock .= "\$_tt_error = 0;";
+    $catchblock .= "\$_tt_caught = 0;";
     $catchblock = pad($catchblock, 3) if $PRETTY;
     if ($default) {
         $default = pad($default, 1) if $PRETTY;
-        $default = "else {\n    # DEFAULT\n$default\n    \$_tt_error = '';\n}";
+        $default = "else {\n    # DEFAULT\n$default\n    \$_tt_caught = '';\n}";
     }
     else {
         $default = '# NO DEFAULT';
@@ -716,16 +726,16 @@ return <<EOF;
 # TRY
 $OUTPUT do {
     my \$output = '';
-    my (\$_tt_error, \$_tt_handler);
+    my (\$_tt_caught, \$_tt_handler);
     eval {
 $block
     };
     if (\$@) {
-        \$_tt_error = \$context->catch(\$@, \\\$output);
-        die \$_tt_error if \$_tt_error->type =~ /^(return|stop)\$/;
-        \$stash->set('error', \$_tt_error);
-        \$stash->set('e', \$_tt_error);
-        if (defined (\$_tt_handler = \$_tt_error->select_handler($handlers))) {
+        \$_tt_caught = \$context->catch(\$@, \\\$output);
+        die \$_tt_caught if \$_tt_caught->type =~ /^(return|stop)\$/;
+        \$stash->set('error', \$_tt_caught);
+        \$stash->set('e', \$_tt_caught);
+        if (defined (\$_tt_handler = \$_tt_caught->select_handler($handlers))) {
 $catchblock
         }
 $default

@@ -119,6 +119,7 @@ t/date_offset.t
 t/date_utf8.t
 t/debug.t
 t/directive.t
+t/directive_methods.t
 t/directry.t
 t/document.t
 t/document_class_methods.t
@@ -172,6 +173,7 @@ t/process-relative.t
 t/process.t
 t/process_dir.t
 t/provider.t
+t/provider_methods.t
 t/quoted_backslash.t
 t/quoted_empty.t
 t/provider_win32_relative.t
@@ -268,7 +270,12 @@ t/ttree_config.t
 t/ttree_link.t
 t/ttree_preserve_mode.t
 t/unicode.t
+t/unit-context.t
+t/unit-document.t
 t/unit-exception.t
+t/unit-filters.t
+t/unit-plugins.t
+t/unit-vmethods.t
 t/url.t
 t/vars.t
 t/varsv1.t

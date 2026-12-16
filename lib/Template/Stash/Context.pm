@@ -173,9 +173,9 @@ sub clone {
 
     my $clone = bless {
         %$self,                 # copy all parent members
-        %$params,               # copy all new data
         '_PARENT' => $self,     # link to parent
     }, ref $self;
+    $clone->_merge($params, 1); # copy all new data but stash members
 
     # perform hash import if defined
     &{ $HASH_OPS->{ import }}($clone, $import)
@@ -361,11 +361,11 @@ sub update {
     # look out for magical 'import' argument to import another hash
     my $import = $params->{ import };
     if (defined $import && UNIVERSAL::isa($import, 'HASH')) {
-        @$self{ keys %$import } = values %$import;
+        $self->_merge($import);
         delete $params->{ import };
     }
 
-    @$self{ keys %$params } = values %$params;
+    $self->_merge($params);
 }
 
 

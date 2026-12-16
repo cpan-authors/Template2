@@ -454,7 +454,13 @@ sub hash_delete {
 sub hash_import {
     my ($hash, $imp) = @_;
     if (ref $imp eq 'HASH') {
-        @$hash{ keys %$imp } = values %$imp;
+        if (blessed $hash && $hash->isa('Template::Stash')) {
+            # the stash copies the data itself, keeping its own members
+            $hash->_merge($imp);
+        }
+        else {
+            @$hash{ keys %$imp } = values %$imp;
+        }
     }
     return '';
 }

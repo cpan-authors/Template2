@@ -442,7 +442,10 @@ sub foreach {
     my ($loop_save, $loop_set, $loop_restore, $setiter);
     if ($target) {
         $loop_save    = 'eval { $_tt_oldloop = ' . &ident($self, ["'loop'"]) . ' }';
-        $loop_set     = "\$stash->{'$target'} = \$_tt_value";
+        # a private loop variable goes through set(), which refuses it
+        $loop_set     = $target =~ /^_/
+                      ? "\$stash->set('$target', \$_tt_value)"
+                      : "\$stash->{'$target'} = \$_tt_value";
         $loop_restore = "\$stash->set('loop', \$_tt_oldloop)";
     }
     else {

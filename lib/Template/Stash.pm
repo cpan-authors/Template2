@@ -160,9 +160,9 @@ sub clone {
 
     my $clone = bless {
         %$self,         # copy all parent members
-        %$params,       # copy all new data
         '_PARENT' => $self,     # link to parent
     }, ref $self;
+    $clone->_merge($params, 1); # copy all new data but stash members
 
     # perform hash import if defined
     &{ $HASH_OPS->{ import } }($clone, $import)
@@ -340,11 +340,31 @@ sub update {
     # look out for magical 'import' argument to import another hash
     my $import = $params->{ import };
     if (ref $import eq 'HASH') {
-        @$self{ keys %$import } = values %$import;
+        $self->_merge($import);
         delete $params->{ import };
     }
 
-    @$self{ keys %$params } = values %$params;
+    $self->_merge($params);
+}
+
+
+#------------------------------------------------------------------------
+# _merge(\%vars, $members_only)
+#
+# Copies a hash of variables into the stash, never over the stash's own
+# members (_PARENT, _STRICT, _DEBUG), which live in the same hash, and
+# unless $members_only is set, skipping private names ($PRIVATE).
+#------------------------------------------------------------------------
+
+our %MEMBERS = map { $_ => 1 } qw( _PARENT _STRICT _DEBUG );
+
+sub _merge {
+    my ($self, $vars, $members_only) = @_;
+    my @keys = grep {
+        ! $MEMBERS{ $_ } && ($members_only || ! ($PRIVATE && /$PRIVATE/))
+    } keys %$vars;
+
+    @$self{ @keys } = @$vars{ @keys };
 }
 
 
@@ -793,6 +813,11 @@ This method can be used to set or update several variables in one go.
         foo => 10,
         bar => 20,
     });
+
+Private variables, those whose names begin with C<_> or C<.>, are
+skipped, in the same way that L<set()> refuses to assign them.  The
+stash's own members (C<_PARENT>, C<_STRICT> and C<_DEBUG>) are never
+replaced, here or by the variables passed to L<clone()>.
 
 =head2 getref($variable)
 

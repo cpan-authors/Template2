@@ -27,7 +27,7 @@ my @refused = (
     vmethod => '[% got = [ ]; refs = [ \got.push ]; INCLUDE $refs.first; got.first %]',
     block   => $macro . 'template.blocks.evil = refs.first; INCLUDE evil %]',
     view    => $macro . 'VIEW v blocks={ evil = refs.first }; END; v.include("evil") %]',
-    # slicing the stash hands over the MACRO's own sub (pure Perl stashes)
+    # the root stash is never sliced, so the MACRO's own sub stays out of reach
     slice   => $macro . 'keys = [["grab"], 0]; s = ${keys}; INCLUDE $s.first %]',
 );
 
@@ -43,9 +43,9 @@ foreach my $stash (@stashes) {
         my $tt  = Template->new() || die Template->error;
         my $out = '';
         ok( ! $tt->process(\$text, { }, \$out), "$stash: $name refused" );
-        # the XS stash cannot be sliced, and template.blocks is a copy, so
+        # the root stash is not sliced, and template.blocks is a copy, so
         # INCLUDE finds no template there
-        like( $tt->error, $name eq 'block' || ($name eq 'slice' && $stash =~ /XS/)
+        like( $tt->error, $name eq 'block' || $name eq 'slice'
                 ? qr/^file error - .*not found/
                 : qr/^file error - invalid template reference: variable or macro/,
               "$stash: $name error" );

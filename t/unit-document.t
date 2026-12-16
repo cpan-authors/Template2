@@ -402,6 +402,20 @@ package main;
     like($perl, qr/'header' => sub/, 'as_perl() includes defblock entries');
 }
 
+# --- as_perl escapes defblock names ---
+{
+    my $perl = Template::Document->as_perl({
+        BLOCK     => 'sub { return "main" }',
+        DEFBLOCKS => {
+            "it's a \"test\\" => 'sub { return "hdr" }',
+        },
+        METADATA => {},
+    });
+
+    like($perl, qr/'it\\'s a "test\\\\' => sub/,
+        'as_perl() escapes quotes and backslashes in defblock names');
+}
+
 # --- as_perl escapes metadata values ---
 {
     my $perl = Template::Document->as_perl({

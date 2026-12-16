@@ -165,6 +165,19 @@ sub text {
 }
 
 #------------------------------------------------------------------------
+# _squote($text)
+#
+# Returns $text as a single-quoted Perl string literal, with ' and \
+# escaped so that the literal always ends where it should.
+#------------------------------------------------------------------------
+
+sub _squote {
+    my $text = shift;
+    $text =~ s/(['\\])/\\$1/g;
+    return "'$text'";
+}
+
+#------------------------------------------------------------------------
 # quoted(\@items)                                               "foo$bar"
 #------------------------------------------------------------------------
 
@@ -808,7 +821,7 @@ sub view {
     $block = pad($block, 1) if $PRETTY;
 
     if (%$defblocks) {
-        $defblocks = join(",\n", map { "'$_' => $defblocks->{ $_ }" }
+        $defblocks = join(",\n", map { _squote($_) . " => $defblocks->{ $_ }" }
                                 keys %$defblocks);
         $defblocks = pad($defblocks, 1) if $PRETTY;
         $defblocks = "{\n$defblocks\n}";

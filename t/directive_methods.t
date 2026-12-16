@@ -602,6 +602,16 @@ subtest 'view() with defblocks' => sub {
     like($view, qr/'greeting'/, 'block name present');
 };
 
+subtest 'view() escapes defblock names' => sub {
+    my $view = $d->view(
+        [["'v'"], [[]]],
+        '',
+        { "it's a \"test\\" => 'sub { "hi" }' },
+    );
+    like($view, qr/'it\\'s a "test\\\\' => sub/,
+        'quotes and backslashes in block name escaped');
+};
+
 #-----------------------------------------------------------------------
 # perl() / no_perl() / rawperl()
 #-----------------------------------------------------------------------

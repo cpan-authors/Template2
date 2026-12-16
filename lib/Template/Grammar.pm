@@ -5746,7 +5746,7 @@ sub
 		 'blockname', 1,
 sub
 #line 247 "Parser.yp"
-{ $_[1] =~ s/^'(.*)'$/$1/; $_[1]      }
+{ for ($_[1]) { s/^'(.*)'$/$1/s; s/\\([\\'])/$1/g } $_[1] }
 	],
 	[#Rule 86
 		 'blockargs', 1, undef

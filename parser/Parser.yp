@@ -240,7 +240,7 @@ defblockname: BLOCK blockname       { push(@{ $_[0]->{ DEFBLOCKS } }, $_[2]);
 ;
 
 blockname:  filename
-        |   LITERAL                 { $_[1] =~ s/^'(.*)'$/$1/; $_[1]      }
+        |   LITERAL                 { for ($_[1]) { s/^'(.*)'$/$1/s; s/\\([\\'])/$1/g } $_[1] }
 ;
 
 blockargs:  metadata

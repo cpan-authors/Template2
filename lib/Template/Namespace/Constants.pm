@@ -64,6 +64,9 @@ sub ident {
             return Template::Directive->ident(\@save);
         }
 
+        # the name is the body of a single-quoted Perl string: decode \' and \\
+        $ident->[$e * 2] =~ s/\\(['\\])/$1/g;
+
         # if args is non-zero then it must be eval'ed
         if ($ident->[$e * 2 + 1]) {
             my $args = $ident->[$e * 2 + 1];
@@ -97,11 +100,11 @@ sub ident {
         return $code;
     }
 
-    $result =~ s/'/\\'/g;
+    $result = Template::Directive::_squote($result);
 
-    $self->DEBUG(" * resolved => '$result'\n") if $DEBUG;
+    $self->DEBUG(" * resolved => $result\n") if $DEBUG;
 
-    return "'$result'";
+    return $result;
 }
 
 1;

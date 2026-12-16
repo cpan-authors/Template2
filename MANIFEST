@@ -125,6 +125,7 @@ t/factory.t
 t/file.t
 t/fileline.t
 t/filter.t
+t/filter_plugin_install.t
 t/foreach.t
 t/format.t
 t/grammar-factory.t

@@ -116,6 +116,28 @@ sub drop {
     return $self->{ text };
 }
 
+#-----------------------------------------------------------------------
+# objects with an item that the method of that name (or an AUTOLOAD
+# method in its place) won't hand over: it dies, quoting its argument
+#-----------------------------------------------------------------------
+
+package GuardedObject;
+
+sub secret {
+    my ($self, $key) = @_;
+    die "denied: $key\n";
+}
+
+package AutoGuardedObject;
+
+sub AUTOLOAD {
+    my ($self, $key) = @_;
+    die "denied: $key\n";
+}
+
+sub DESTROY { }
+
+
 
 
 package main;
@@ -139,6 +161,12 @@ my $data = {
     bop     => sub { return ( bless ({ name => 'an object' }, 'AnObject') ) }, 
     listobj => bless([10, 20, 30], 'ListObject'),
     hashobj => bless({ planet => 'World' }, 'HashObject'),
+    guarded => bless({ secret => 'a secret' }, 'GuardedObject'),
+    autoguarded => bless({ secret => 'a secret' }, 'AutoGuardedObject'),
+    missing => sub {
+        my ($name, $class) = @_;
+        return qq{Can't locate object method "$name" via package "$class"};
+    },
     cmp_ol  => CmpOverloadObject->new(),
     clean   => sub {
         my $error = shift;
@@ -441,6 +469,21 @@ ERROR: undef error - Can't locate object method "no_such_method" via package "Ha
 %]
 -- expect --
 ERROR: undef error - Can't locate object method "this_method_does_not_exist" via package "HashObject"
+
+# an error that only quotes a missing method error is thrown on, whether
+# it comes from a method the class defines or from an AUTOLOAD method
+
+-- test --
+[% TRY; guarded.secret(missing('secret', 'GuardedObject'));
+   CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - denied: Can't locate object method "secret" via package "GuardedObject"
+
+-- test --
+[% TRY; autoguarded.secret(missing('secret', 'AutoGuardedObject'));
+   CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - denied: Can't locate object method "secret" via package "AutoGuardedObject"
 
 -- test --
 [% foo = { "one" = "bar" "" = "empty" } -%]

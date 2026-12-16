@@ -407,9 +407,12 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                         snprintf(throw_str, THROW_SIZE, throw_fmt, item, HvNAME(stash));
                         throw_str[THROW_SIZE] = '\0';
 #endif
-                        if (
+                        /* missing only if the class defines no such method
+                         * (AUTOLOAD ran) and the error starts with Perl's
+                         * missing-method text; a defined method's die is real */
+                        if (gv_fetchmethod_autoload(stash, item, 0) ||
 #if PERL_VERSION >= 19
-                            ! strstr( SvPV(ERRSV, PL_na), throw_str)
+                            strncmp( SvPV(ERRSV, PL_na), throw_str, strlen(throw_str))
 #else
                             ! strstr( SvPV(ERRSV, PL_na), "Undefined subroutine")
 #endif

@@ -130,6 +130,7 @@ t/format.t
 t/grammar-factory.t
 t/html.t
 t/image.t
+t/ident_name.t
 t/include.t
 t/iterator.t
 t/leak.t

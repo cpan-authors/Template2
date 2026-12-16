@@ -194,6 +194,20 @@ sub quoted {
 
 
 #------------------------------------------------------------------------
+# _name($name)
+#
+# Code for a one-node variable name: a run-time name is forced to a string
+# so that a list held in a variable never reaches the stash as an identifier.
+#------------------------------------------------------------------------
+
+sub _name {
+    my $name = shift;
+    return $name if $name =~ /^'/ || ! length $name;
+    return "('' . $name)";
+}
+
+
+#------------------------------------------------------------------------
 # ident(\@ident)                                             foo.bar(baz)
 #------------------------------------------------------------------------
 
@@ -242,7 +256,7 @@ sub ident {
     }
 
     if (scalar @$ident <= 2 && ! $ident->[1]) {
-        $ident = $ident->[0];
+        $ident = _name($ident->[0]);
     }
     else {
         $ident = '[' . join(', ', @$ident) . ']';
@@ -258,7 +272,7 @@ sub identref {
     my ($self, $ident) = @_;
     return "''" unless @$ident;
     if (scalar @$ident <= 2 && ! $ident->[1]) {
-        $ident = $ident->[0];
+        $ident = _name($ident->[0]);
     }
     else {
         $ident = '[' . join(', ', @$ident) . ']';
@@ -276,7 +290,7 @@ sub assign {
 
     if (ref $var) {
         if (scalar @$var == 2 && ! $var->[1]) {
-            $var = $var->[0];
+            $var = _name($var->[0]);
         }
         else {
             $var = '[' . join(', ', @$var) . ']';
@@ -800,7 +814,7 @@ sub use {
     my ($self, $lnameargs) = @_;
     my ($file, $args, $alias) = @$lnameargs;
     $file = shift @$file;       # same production rule as INCLUDE
-    $alias ||= $file;
+    $alias = _name($alias || $file);
     $args = &args($self, $args);
     $file .= ", $args" if $args;
 #    my $set = &assign($self, $alias, '$plugin');
@@ -818,7 +832,7 @@ sub view {
     my ($self, $nameargs, $block, $defblocks) = @_;
     my ($name, $args) = @$nameargs;
     my $hash = shift @$args;
-    $name = shift @$name;       # same production rule as INCLUDE
+    $name = _name(shift @$name);    # same production rule as INCLUDE
     $block = pad($block, 1) if $PRETTY;
 
     if (%$defblocks) {
@@ -958,7 +972,7 @@ sub capture {
 
     if (ref $name) {
         if (scalar @$name == 2 && ! $name->[1]) {
-            $name = $name->[0];
+            $name = _name($name->[0]);
         }
         else {
             $name = '[' . join(', ', @$name) . ']';

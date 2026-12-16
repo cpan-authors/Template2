@@ -5465,7 +5465,7 @@ sub
 		 'atomdir', 2,
 sub
 #line 128 "Parser.yp"
-{ if ($_[2]->[0]->[0] =~ /^'(on|off)'$/) {
+{ if ($_[0]->{ ALLOW_DEBUG_DIRS } && $_[2]->[0]->[0] =~ /^'(on|off)'$/) {
                                           $_[0]->{ DEBUG_DIRS } = ($1 eq 'on');
                                           $factory->debug($_[2]);
                                       }

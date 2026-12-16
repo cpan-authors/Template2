@@ -174,6 +174,10 @@ sub new {
         $self->{ DEBUG_DIRS } = $DEBUG & Template::Constants::DEBUG_DIRS;
     }
 
+    # DEBUG on/off directives flip DEBUG_DIRS while templates are parsed, so
+    # keep a fixed note of whether the configuration enabled them at all
+    $self->{ ALLOW_DEBUG_DIRS } = $self->{ DEBUG_DIRS };
+
     $grammar = $self->{ GRAMMAR } ||= do {
         require Template::Grammar;
         Template::Grammar->new();

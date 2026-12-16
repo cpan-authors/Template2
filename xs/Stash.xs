@@ -87,6 +87,7 @@ static AV*      convert_dotted_string(pTHX_ const char*, I32);
 static int      get_debug_flag(pTHX_ SV*);
 static int      cmp_arg(const void *, const void *);
 static int      looks_private(pTHX_ const char*);
+static SV*      stable_key(pTHX_ SV*, SV*);
 static void     die_object(pTHX_ SV *);
 static struct xs_arg *find_xs_op(char *);
 static SV*      list_dot_first(pTHX_ AV*, AV*);
@@ -131,6 +132,27 @@ static const struct xs_arg {
     { "size",    list_dot_size,    NULL,            NULL                },
     { "values",  NULL,             hash_dot_values, NULL                },
 };
+
+
+
+/* Stringifies an overloaded object key once, holding root meanwhile, and
+ * returns the text as a mortal copy; any other key is returned as is.
+ * Overload code may answer differently per call or free root. */
+
+static SV *stable_key(pTHX_ SV *root, SV *key_sv) {
+    SV *copy;
+
+    if (!SvROK(key_sv) || !SvAMAGIC(key_sv))
+        return key_sv;
+
+    if (root)
+        sv_2mortal(SvREFCNT_inc(root));
+
+    copy = sv_newmortal();
+    sv_copypv(copy, key_sv);
+
+    return copy;
+}
 
 
 
@@ -213,9 +235,13 @@ static TT_RET tt_fetch_item(pTHX_ SV *root, SV *key_sv, AV *args, SV **result) {
 static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
     dSP;
     STRLEN item_len;
-    char *item = SvPV(key_sv, item_len);
+    char *item;
     SV *result = &PL_sv_undef;
     I32 atroot;
+
+    /* every later use of the key sees one stringification of it */
+    key_sv = stable_key(aTHX_ root, key_sv);
+    item = SvPV(key_sv, item_len);
 
 #ifndef WIN32
     debug("dotop(%s)\n", item);
@@ -272,6 +298,9 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                         STRLEN tlen;
                         SV **svp;
                         
+                        /* stringifying a key may free the hash: hold it */
+                        sv_2mortal(SvREFCNT_inc((SV *) r_hv));
+
                         for (i = 0; i <= av_len(k_av); i++) {
                             if ((svp = av_fetch(k_av, i, 0))) {
                                 SvGETMAGIC(*svp);
@@ -497,11 +526,14 @@ static SV *assign(pTHX_ SV *root, SV *key_sv, AV *args, SV *value, int flags) {
     HV *roothv;
     AV *rootav;
     STRLEN key_len;
-    char *key = SvPV(key_sv, key_len);
-    char *key2 = SvPV(key_sv, key_len);     /* TMP DEBUG HACK */
+    char *key;
+
+    /* the key text and its length come from one stringification */
+    key_sv = stable_key(aTHX_ root, key_sv);
+    key = SvPV(key_sv, key_len);
 
 #ifndef WIN32
-    debug("assign(%s)\n", key2);
+    debug("assign(%s)\n", key);
 #endif
 
     /* negative key_len is used to indicate UTF8 string */

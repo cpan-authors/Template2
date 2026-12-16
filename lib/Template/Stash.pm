@@ -442,6 +442,11 @@ sub _dotop {
     # return undef without an error if either side of the dot is unviable
     return undef unless defined($root) and defined($item);
 
+    # a key which is an object may stringify through an overload, which
+    # runs code and need not give the same text twice: take its text once,
+    # now, so the private check and the lookup agree on what the key is
+    $item = "$item" if blessed $item;
+
     # or if an attempt is made to access a private member, starting _ or .
     return undef if $PRIVATE && $item =~ /$PRIVATE/;
 
@@ -605,6 +610,9 @@ sub _assign {
 
     # return undef without an error if either side of the dot is unviable
     return undef unless $root and defined $item;
+
+    # take the text of an object key once, as in _dotop()
+    $item = "$item" if blessed $item;
 
     # or if an attempt is made to update a private member, starting _ or .
     return undef if $PRIVATE && $item =~ /$PRIVATE/;

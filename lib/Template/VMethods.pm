@@ -379,6 +379,8 @@ sub text_dquote {
 sub hash_item {
     my ($hash, $item) = @_;
     $item //= '';
+    # one stringification of an object key for both the check and the lookup
+    $item = "$item" if blessed $item;
     return if $PRIVATE && $item =~ /$PRIVATE/;
     $hash->{ $item };
 }

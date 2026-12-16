@@ -70,6 +70,7 @@ package Template::Stash::Context;
 use strict;
 use warnings;
 use base 'Template::Stash';
+use Scalar::Util qw( blessed );
 
 our $VERSION = '3.106';
 our $DEBUG   = 0 unless defined $DEBUG;
@@ -411,6 +412,9 @@ sub _dotop {
 #    print STDERR "_dotop(root=$root, item=$item, args=[@$args])\n"
 #       if $DEBUG;
 
+    # take the text of an object key once, as in Template::Stash::_dotop()
+    $item = "$item" if blessed $item;
+
     # return undef without an error if either side of the dot is unviable
     # or if an attempt is made to access a private member, starting _ or .
     return undef
@@ -608,6 +612,9 @@ sub _assign {
 #    print(STDERR "_assign(root=$root, item=$item, args=[@$args], \n",
 #                         "value=$value, default=$default)\n")
 #       if $DEBUG;
+
+    # take the text of an object key once, as in Template::Stash::_dotop()
+    $item = "$item" if blessed $item;
 
     # return undef without an error if either side of the dot is unviable
     # or if an attempt is made to update a private member, starting _ or .

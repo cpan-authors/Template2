@@ -64,4 +64,25 @@ foreach my $class (@stashes) {
     is( $out, 'user=', "$class: no variable left over after a parse error" );
 }
 
+{
+    package Local::FailingCleanup;
+    use base 'Template::Context';
+    sub delocalise { die "request cleanup failed\n" }
+}
+
+my $context = Local::FailingCleanup->new({ STASH => Template::Stash->new })
+    || die Local::FailingCleanup->error;
+my $original = $context->stash;
+my $engine = Template->new({ CONTEXT => $context });
+my $output = '';
+ok( ! $engine->process(\$next, { user => 'alice' }, \$output),
+    'cleanup failure prevents success' );
+like( $engine->error, qr/request cleanup failed/, 'cleanup error reported' );
+is( $context->stash, $original, 'original stash restored after cleanup failure' );
+is( $output, '', 'failed request produces no output' );
+
+my $broken = '[% THROW example "render failed" %]';
+ok( ! $engine->process(\$broken, { }, \$output), 'render and cleanup fail' );
+like( $engine->error, qr/render failed/, 'render error takes priority' );
+
 done_testing();

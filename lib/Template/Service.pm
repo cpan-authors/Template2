@@ -130,7 +130,7 @@ sub process {
     }
 
     # end on the stash this request started on, whatever the template left
-    eval { $context->delocalise() };
+    eval { $context->delocalise(); 1 } or $error ||= $@;
     $context->{ STASH } = $stash;
     delete $params->{ template };
 

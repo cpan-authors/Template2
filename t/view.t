@@ -822,3 +822,25 @@ e: 10
 -%]
 -- expect --
 view error - Invalid base specified for view
+
+-- test --
+-- name quoted block name spanning lines --
+[% VIEW multi -%]
+[% BLOCK 'foo
+bar' %]multi-line name[% END -%]
+[% BLOCK '.die("block name run as Perl").
+' %]not this[% END -%]
+[% END -%]
+[% multi.include("foo\nbar") %]
+-- expect --
+multi-line name
+
+-- test --
+-- name quoted block name with quote and backslash --
+[% VIEW quoted -%]
+[% BLOCK 'it\'s' %]quote[% END -%]
+[% BLOCK 'back\\slash' %]backslash[% END -%]
+[% END -%]
+[% quoted.include("it's") %] [% quoted.include('back\\slash') %]
+-- expect --
+quote backslash

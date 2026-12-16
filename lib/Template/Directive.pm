@@ -98,6 +98,9 @@ EOF
 
 #------------------------------------------------------------------------
 # anon_block($block)                            [% BLOCK %] ... [% END %]
+#
+# NOTE: do not name the caught exception $_tt_error.  An enclosing
+# FOREACH owns that name and NEXT assigns to it (see next()).
 #------------------------------------------------------------------------
 
 sub anon_block {
@@ -109,14 +112,14 @@ sub anon_block {
 # BLOCK
 $OUTPUT do {
     my \$output  = '';
-    my \$_tt_error;
+    my \$_tt_caught;
 
     eval { BLOCK: {
 $block
     } };
     if (\$@) {
-        \$_tt_error = \$context->catch(\$@, \\\$output);
-        die \$_tt_error unless \$_tt_error->type eq 'return';
+        \$_tt_caught = \$context->catch(\$@, \\\$output);
+        die \$_tt_caught unless \$_tt_caught->type eq 'return';
     }
 
     \$output;
@@ -165,17 +168,45 @@ sub text {
 }
 
 #------------------------------------------------------------------------
+# _squote($text)
+#
+# Returns $text as a single-quoted Perl string literal, with ' and \
+# escaped so that the literal always ends where it should.
+#------------------------------------------------------------------------
+
+sub _squote {
+    my $text = shift;
+    $text =~ s/(['\\])/\\$1/g;
+    return "'$text'";
+}
+
+#------------------------------------------------------------------------
 # quoted(\@items)                                               "foo$bar"
 #------------------------------------------------------------------------
 
 sub quoted {
     my ($self, $items) = @_;
-    return '' unless @$items;
+    # "$" or "${ }" has no items but must still yield a Perl term
+    return "''" unless @$items;
     return ("('' . " . $items->[0] . ')') if scalar @$items == 1;
     return '(' . join(' . ', @$items) . ')';
 #    my $r = '(' . join(' . ', @$items) . ' . "")';
 #    print STDERR "[$r]\n";
 #    return $r;
+}
+
+
+#------------------------------------------------------------------------
+# _name($name)
+#
+# Code for a one-node variable name: a run-time name is forced to a string
+# so that a list held in a variable never reaches the stash as an identifier.
+#------------------------------------------------------------------------
+
+sub _name {
+    my $name = shift;
+    return $name if $name =~ /^'/ || ! length $name;
+    return "('' . $name)";
 }
 
 
@@ -228,7 +259,7 @@ sub ident {
     }
 
     if (scalar @$ident <= 2 && ! $ident->[1]) {
-        $ident = $ident->[0];
+        $ident = _name($ident->[0]);
     }
     else {
         $ident = '[' . join(', ', @$ident) . ']';
@@ -244,7 +275,7 @@ sub identref {
     my ($self, $ident) = @_;
     return "''" unless @$ident;
     if (scalar @$ident <= 2 && ! $ident->[1]) {
-        $ident = $ident->[0];
+        $ident = _name($ident->[0]);
     }
     else {
         $ident = '[' . join(', ', @$ident) . ']';
@@ -262,7 +293,7 @@ sub assign {
 
     if (ref $var) {
         if (scalar @$var == 2 && ! $var->[1]) {
-            $var = $var->[0];
+            $var = _name($var->[0]);
         }
         else {
             $var = '[' . join(', ', @$var) . ']';
@@ -319,8 +350,8 @@ sub get {
 
 sub call {
     my ($self, $expr) = @_;
-    $expr .= ';';
-    return $expr;
+    # parens keep a leading '{' a hash constructor, never a bare block
+    return "($expr);";
 }
 
 
@@ -449,8 +480,12 @@ sub foreach {
         $loop_save    = '$stash = $context->localise()';
 #       $loop_set     = "\$stash->set('import', \$_tt_value) "
 #                       . "if ref \$value eq 'HASH'";
-        $loop_set     = "\$stash->get(['import', [\$_tt_value]]) "
-                        . "if ref \$_tt_value eq 'HASH'";
+        # call the hash import vmethod directly and restore 'loop', so item
+        # keys named 'import' or 'loop' cannot hijack the import or iterator
+        $loop_set     = "if (ref \$_tt_value eq 'HASH') { "
+                        . "&{ \$Template::Stash::HASH_OPS->{ import } }"
+                        . "(\$stash, \$_tt_value); "
+                        . "\$stash->set('loop', \$_tt_list); }";
         $loop_restore = '$stash = $context->delocalise()';
     }
     $block = pad($block, 3) if $PRETTY;
@@ -462,7 +497,7 @@ do {
     my (\$_tt_value, \$_tt_error, \$_tt_oldloop);
     my \$_tt_list = $list;
 
-    unless (UNIVERSAL::isa(\$_tt_list, 'Template::Iterator')) {
+    unless (ref \$_tt_list && UNIVERSAL::isa(\$_tt_list, 'Template::Iterator')) {
         \$_tt_list = Template::Config->iterator(\$_tt_list)
             || die \$Template::Config::ERROR, "\\n";
     }
@@ -489,6 +524,10 @@ EOF
 # next()                                                       [% NEXT %]
 #
 # Next iteration of a FOREACH loop (experimental)
+#
+# NOTE: the code below writes to lexicals that the enclosing foreach()
+# declared.  Apart from a nested FOREACH, no directive that can occur
+# in a loop body may declare its own $_tt_value, $_tt_error or $_tt_list.
 #------------------------------------------------------------------------
 
 sub next {
@@ -639,6 +678,9 @@ EOF
 #                                                             [% CATCH %]
 #                                                                ...
 #                                                             [% END %]
+#
+# NOTE: do not name the caught exception $_tt_error.  An enclosing
+# FOREACH owns that name and NEXT assigns to it (see next()).
 #------------------------------------------------------------------------
 
 sub try {
@@ -651,7 +693,7 @@ sub try {
     $block = pad($block, 2) if $PRETTY;
     $final = pop @catch;
     $final = "# FINAL\n" . ($final ? "$final\n" : '')
-           . 'die $_tt_error if $_tt_error;' . "\n" . '$output;';
+           . 'die $_tt_caught if $_tt_caught;' . "\n" . '$output;';
     $final = pad($final, 1) if $PRETTY;
 
     $n = 0;
@@ -667,11 +709,11 @@ sub try {
             ? "elsif (\$_tt_handler eq '$match') {\n$mblock\n}\n"
                : "if (\$_tt_handler eq '$match') {\n$mblock\n}\n";
     }
-    $catchblock .= "\$_tt_error = 0;";
+    $catchblock .= "\$_tt_caught = 0;";
     $catchblock = pad($catchblock, 3) if $PRETTY;
     if ($default) {
         $default = pad($default, 1) if $PRETTY;
-        $default = "else {\n    # DEFAULT\n$default\n    \$_tt_error = '';\n}";
+        $default = "else {\n    # DEFAULT\n$default\n    \$_tt_caught = '';\n}";
     }
     else {
         $default = '# NO DEFAULT';
@@ -684,16 +726,16 @@ return <<EOF;
 # TRY
 $OUTPUT do {
     my \$output = '';
-    my (\$_tt_error, \$_tt_handler);
+    my (\$_tt_caught, \$_tt_handler);
     eval {
 $block
     };
     if (\$@) {
-        \$_tt_error = \$context->catch(\$@, \\\$output);
-        die \$_tt_error if \$_tt_error->type =~ /^(return|stop)\$/;
-        \$stash->set('error', \$_tt_error);
-        \$stash->set('e', \$_tt_error);
-        if (defined (\$_tt_handler = \$_tt_error->select_handler($handlers))) {
+        \$_tt_caught = \$context->catch(\$@, \\\$output);
+        die \$_tt_caught if \$_tt_caught->type =~ /^(return|stop)\$/;
+        \$stash->set('error', \$_tt_caught);
+        \$stash->set('e', \$_tt_caught);
+        if (defined (\$_tt_handler = \$_tt_caught->select_handler($handlers))) {
 $catchblock
         }
 $default
@@ -786,7 +828,7 @@ sub use {
     my ($self, $lnameargs) = @_;
     my ($file, $args, $alias) = @$lnameargs;
     $file = shift @$file;       # same production rule as INCLUDE
-    $alias ||= $file;
+    $alias = _name($alias || $file);
     $args = &args($self, $args);
     $file .= ", $args" if $args;
 #    my $set = &assign($self, $alias, '$plugin');
@@ -804,11 +846,11 @@ sub view {
     my ($self, $nameargs, $block, $defblocks) = @_;
     my ($name, $args) = @$nameargs;
     my $hash = shift @$args;
-    $name = shift @$name;       # same production rule as INCLUDE
+    $name = _name(shift @$name);    # same production rule as INCLUDE
     $block = pad($block, 1) if $PRETTY;
 
     if (%$defblocks) {
-        $defblocks = join(",\n", map { "'$_' => $defblocks->{ $_ }" }
+        $defblocks = join(",\n", map { _squote($_) . " => $defblocks->{ $_ }" }
                                 keys %$defblocks);
         $defblocks = pad($defblocks, 1) if $PRETTY;
         $defblocks = "{\n$defblocks\n}";
@@ -944,7 +986,7 @@ sub capture {
 
     if (ref $name) {
         if (scalar @$name == 2 && ! $name->[1]) {
-            $name = $name->[0];
+            $name = _name($name->[0]);
         }
         else {
             $name = '[' . join(', ', @$name) . ']';

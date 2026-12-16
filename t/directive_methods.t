@@ -71,7 +71,7 @@ subtest 'textblock()' => sub {
 #-----------------------------------------------------------------------
 
 subtest 'quoted()' => sub {
-    is($d->quoted([]), '', 'empty list returns empty string');
+    is($d->quoted([]), "''", 'empty list returns an empty Perl string literal');
 
     my $single = $d->quoted(['$stash->get(\'foo\')']);
     like($single, qr/^\('' \. /,  'single item gets empty-string prefix');
@@ -208,6 +208,7 @@ subtest 'get()' => sub {
 subtest 'call()' => sub {
     my $c = $d->call('$stash->get(\'foo\')');
     like($c, qr/;$/,              'call() ends with semicolon');
+    like($c, qr/^\(.*\);$/,       'call() wraps the expression in parens');
     unlike($c, qr/\$output \.\=/, 'call() does NOT assign to output');
 };
 
@@ -406,7 +407,7 @@ subtest 'try()' => sub {
     like($try, qr/return\|stop/,                 'rethrows return/stop');
     like($try, qr/# FINAL/,                      'final block present');
     like($try, qr/# DEFAULT/,                    'default catch present');
-    like($try, qr/die \$_tt_error if \$_tt_error/, 'final rethrows if unhandled');
+    like($try, qr/die \$_tt_caught if \$_tt_caught/, 'final rethrows if unhandled');
 };
 
 subtest 'try() without default catch' => sub {
@@ -600,6 +601,16 @@ subtest 'view() with defblocks' => sub {
     );
     like($view, qr/'blocks'/, 'passes blocks hash');
     like($view, qr/'greeting'/, 'block name present');
+};
+
+subtest 'view() escapes defblock names' => sub {
+    my $view = $d->view(
+        [["'v'"], [[]]],
+        '',
+        { "it's a \"test\\" => 'sub { "hi" }' },
+    );
+    like($view, qr/'it\\'s a "test\\\\' => sub/,
+        'quotes and backslashes in block name escaped');
 };
 
 #-----------------------------------------------------------------------

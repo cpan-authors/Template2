@@ -25,6 +25,7 @@ use strict;
 use warnings;
 use base 'Template::Base';
 use Template::Constants;
+use Template::Directive ();
 
 our $VERSION = '3.106';
 our $DEBUG   = 0 unless defined $DEBUG;
@@ -238,16 +239,14 @@ sub as_perl {
     $defblocks = join('', map {
         my $code = $defblocks->{ $_ };
         $code =~ s/\s*$//;
-        "        '$_' => $code,\n";
+        '        ' . Template::Directive::_squote($_) . " => $code,\n";
     } keys %$defblocks);
     $defblocks =~ s/\s+$//;
 
     $metadata = join(
         '',
         map {
-            my $x = $metadata->{ $_ };
-            $x =~ s/(['\\])/\\$1/g;
-            "        '$_' => '$x',\n";
+            "        '$_' => " . Template::Directive::_squote($metadata->{ $_ }) . ",\n";
         }
         keys %$metadata
     );

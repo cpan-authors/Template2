@@ -121,7 +121,7 @@ atomdir:    GET expr                { $factory->get($_[2])                }
         |   NEXT                    { $_[0]->in_block('FOR')
                                         ? $factory->next($_[0]->block_label)
                                         : $_[0]->block_label('next ', ';') }
-        |   DEBUG nameargs          { if ($_[2]->[0]->[0] =~ /^'(on|off)'$/) {
+        |   DEBUG nameargs          { if ($_[0]->{ ALLOW_DEBUG_DIRS } && $_[2]->[0]->[0] =~ /^'(on|off)'$/) {
                                           $_[0]->{ DEBUG_DIRS } = ($1 eq 'on');
                                           $factory->debug($_[2]);
                                       }
@@ -240,7 +240,7 @@ defblockname: BLOCK blockname       { push(@{ $_[0]->{ DEFBLOCKS } }, $_[2]);
 ;
 
 blockname:  filename
-        |   LITERAL                 { $_[1] =~ s/^'(.*)'$/$1/; $_[1]      }
+        |   LITERAL                 { for ($_[1]) { s/^'(.*)'$/$1/s; s/\\([\\'])/$1/g } $_[1] }
 ;
 
 blockargs:  metadata

@@ -130,6 +130,7 @@ t/format.t
 t/grammar-factory.t
 t/html.t
 t/image.t
+t/ident_name.t
 t/include.t
 t/iterator.t
 t/leak.t
@@ -149,6 +150,7 @@ t/outline_line.t
 t/output.t
 t/parser.t
 t/parser2.t
+t/parser_filename.t
 t/plugin_list.t
 t/plugins.t
 t/plugins_preloaded.t
@@ -160,6 +162,8 @@ t/process-relative.t
 t/process.t
 t/process_dir.t
 t/provider.t
+t/quoted_backslash.t
+t/quoted_empty.t
 t/README
 t/ref.t
 t/scalar.t

@@ -112,6 +112,24 @@ Hello World!
 -- expect --
 <>
 
+-- test --
+[% BLOCK 'hello
+world' -%]
+Hello World!
+[% END -%]
+[% PROCESS 'hello
+world' %]
+-- expect --
+Hello World!
+
+-- test --
+[% BLOCK 'it\'s a "block"' -%]
+Hello World!
+[% END -%]
+[% PROCESS 'it\'s a "block"' %]
+-- expect --
+Hello World!
+
 -- stop --
 # these test the experimental BLOCK args feature which will hopefully allow
 # parser/eval options to be set for different blocks

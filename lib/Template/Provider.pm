@@ -53,6 +53,7 @@ use constant DATA    => 2;   # Compiled template
 use constant LOAD    => 3;   # mtime of template
 use constant NEXT    => 4;   # link to next item in cache linked list
 use constant STAT    => 5;   # Time last stat()ed
+use constant ISPATH  => 6;   # set when NAME is the path of a file loaded by _fetch()
 use constant MSWin32 => $^O eq 'MSWin32';
 
 our $VERSION = '3.106';
@@ -465,7 +466,7 @@ sub _fetch {
         my $compiled_template = $self->_load_compiled( $self->_compiled_filename($name) );
 
         # Store and return the compiled template
-        return $self->store( $name, $compiled_template, $template_mtime ) if $compiled_template;
+        return $self->_store_path( $name, $compiled_template, $template_mtime ) if $compiled_template;
 
         # Problem loading compiled template:
         # warn and continue to fetch source template
@@ -490,8 +491,24 @@ sub _fetch {
     }
     else {
         # Store compiled template and return it
-        return $self->store($name, $template->{data}) ;
+        return $self->_store_path($name, $template->{data}) ;
     }
+}
+
+
+#------------------------------------------------------------------------
+# _store_path($path, $data, $mtime)
+#
+# Stores a template _fetch() loaded from the file $path and flags its
+# slot as keyed by a file path, which _fetch_path() does not serve by name.
+#------------------------------------------------------------------------
+
+sub _store_path {
+    my ($self, $path, @args) = @_;
+    my $data = $self->store($path, @args);
+    my $slot = $self->{ LOOKUP }->{ $path };
+    $slot->[ ISPATH ] = 1 if $slot;
+    return $data;
 }
 
 
@@ -509,9 +526,11 @@ sub _fetch_path {
 
     $self->debug("_fetch_path($name)") if $self->{ DEBUG };
 
-    # the template may have been stored using a non-filename name
-    # so look for the plain name in the cache first
-    if ((my $slot = $self->{ LOOKUP }->{ $name })) {
+    # the template may have been stored using a non-filename name so look
+    # for the plain name in the cache first; a slot keyed by a file path is
+    # reached only through the INCLUDE_PATH search below
+    my $slot = $self->{ LOOKUP }->{ $name };
+    if ($slot && ! $slot->[ ISPATH ]) {
         # cached entry exists, so refresh slot and extract data
         my ($data, $error) = $self->_refresh($slot);
 

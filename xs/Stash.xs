@@ -834,8 +834,9 @@ static TT_RET hash_op(pTHX_ SV *root, char *key, AV *args, SV **result, int flag
     SV *code;
     TT_RET retval;
 
-    /* look for XS version first */
-    if ((a = find_xs_op(key)) && a->hash_f) {
+    /* look for XS version first, but not for an object: only the perl
+     * versions skip its private members */
+    if (!sv_isobject(root) && (a = find_xs_op(key)) && a->hash_f) {
         *result = a->hash_f(aTHX_ (HV *) SvRV(root), args);
         return TT_RET_CODEREF;
     }

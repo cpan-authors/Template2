@@ -227,10 +227,13 @@ subtest 'hash_item' => sub {
 };
 
 subtest 'hash_item respects PRIVATE' => sub {
-    local $Template::VMethods::PRIVATE = qr/^_/;
+    local $Template::Stash::PRIVATE = qr/^_/;
     my %h = (_secret => 'hidden', public => 'visible');
     is(Template::VMethods::hash_item(\%h, '_secret'), undef, 'private key blocked');
     is(Template::VMethods::hash_item(\%h, 'public'), 'visible', 'public key allowed');
+
+    local $Template::Stash::PRIVATE = undef;
+    is(Template::VMethods::hash_item(\%h, '_secret'), 'hidden', 'private key allowed when PRIVATE is disabled');
 };
 
 subtest 'hash_hash' => sub {
@@ -319,6 +322,28 @@ subtest 'hash_delete' => sub {
     my %h = (a => 1, b => 2, c => 3);
     Template::VMethods::hash_delete(\%h, 'a', 'c');
     is_deeply(\%h, { b => 2 }, 'deletes multiple keys');
+};
+
+subtest 'hash_exists, hash_defined and hash_delete respect PRIVATE' => sub {
+    my %h = (_secret => 'hidden', '.dot' => 'hidden', public => 'visible');
+    ok(!Template::VMethods::hash_exists(\%h, '_secret'), 'private key does not exist');
+    ok(!Template::VMethods::hash_exists(\%h, '.dot'), 'private dotted key does not exist');
+    ok(Template::VMethods::hash_exists(\%h, 'public'), 'public key exists');
+    is(Template::VMethods::hash_defined(\%h, '_secret'), '', 'private key is not defined');
+    is(Template::VMethods::hash_defined(\%h, 'public'), 1, 'public key is defined');
+    Template::VMethods::hash_delete(\%h, '_secret', '.dot', 'public');
+    is_deeply(\%h, { _secret => 'hidden', '.dot' => 'hidden' }, 'private keys not deleted');
+
+    local $Template::Stash::PRIVATE = qr/^secret/;
+    %h = (secret_x => 1, _open => 2);
+    ok(!Template::VMethods::hash_exists(\%h, 'secret_x'), 'custom PRIVATE: secret prefix blocked');
+    ok(Template::VMethods::hash_exists(\%h, '_open'), 'custom PRIVATE: _ no longer blocked');
+
+    local $Template::Stash::PRIVATE = undef;
+    ok(Template::VMethods::hash_exists(\%h, 'secret_x'), 'PRIVATE disabled: key exists');
+    is(Template::VMethods::hash_defined(\%h, 'secret_x'), 1, 'PRIVATE disabled: key is defined');
+    Template::VMethods::hash_delete(\%h, 'secret_x', '_open');
+    is_deeply(\%h, {}, 'PRIVATE disabled: keys deleted');
 };
 
 subtest 'hash_import' => sub {

@@ -170,6 +170,13 @@ Example template:
     [% thing._private %]    # no output
     [% thing..hidden %]     # ERROR: unexpected token (..)
 
+The same applies to a key passed as an argument to the C<item>,
+C<exists>, C<defined> and C<delete> hash virtual methods.
+
+    [% thing.item('_private') %]            # no output
+    [% thing.exists('_private') %]          # false
+    [% CALL thing.delete('_private') %]     # not deleted
+
 You can disable this feature by setting the C<$Template::Stash::PRIVATE>
 package variable to a false value.
 

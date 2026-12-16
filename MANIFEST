@@ -87,6 +87,7 @@ SECURITY.md
 t/anycase.t
 t/args.t
 t/assert.t
+t/assert_stash.t
 t/base.t
 t/binop.t
 t/block.t

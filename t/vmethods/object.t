@@ -19,7 +19,11 @@ use Test::More;
 use File::Spec;
 use Template;
 use Template::Config;
+use Template::Filters;
 use Template::Stash;
+
+# String refuses the eval filter in its options; reread runs the text the same way
+my $FILTERS = { reread => [ \&Template::Filters::eval_filter_factory, 1 ] };
 
 # MacOS Catalina won't allow Dynaloader to load from relative paths
 @INC = map { File::Spec->rel2abs($_) } @INC;
@@ -30,7 +34,7 @@ push @stashes, 'Template::Stash::XS'
 
 foreach my $class (@stashes) {
     local $Template::Config::STASH = $class;
-    my $tt = Template->new || die Template->error;
+    my $tt = Template->new({ FILTERS => $FILTERS }) || die Template->error;
     my $obj;
 
     my $render = sub {
@@ -104,7 +108,7 @@ foreach my $class (@stashes) {
         my $key = "[% n = 0;
                       USE key = String('[' _ '% n = n + 1;'
                                            _ ' n > $reads ? \"_secret\" : \"name\" %' _ ']',
-                                       filter => 'eval') -%]";
+                                       filter => 'reread') -%]";
         is( $render->("$key\[% obj.item(key) %]"),
             'thing', "$class: obj.item, key differs after $reads read(s)" );
         $render->("$key\[% CALL obj.delete(key) %]");

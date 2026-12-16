@@ -4,8 +4,9 @@
 #
 # Test the stash implementations with a variable key which is an object
 # whose overloaded stringification runs template code (a String plugin
-# object with an 'eval' filter).  A key like that may give different
-# text on every reading and may change the variables being resolved.
+# object with a filter that runs its text as a template).  A key like
+# that may give different text on every reading and may change the
+# variables being resolved.
 #
 # This is free software; you can redistribute it and/or modify it
 # under the same terms as Perl itself.
@@ -17,10 +18,14 @@ use warnings;
 use lib qw( ./lib ../lib ../blib/lib ../blib/arch ./blib/lib ./blib/arch );
 use Template;
 use Template::Config;
+use Template::Filters;
 use Template::Stash;
 use Template::Stash::Context;
 use File::Spec;
 use Test::More;
+
+# String refuses the eval filter in its options; reread runs the text the same way
+my $FILTERS = { reread => [ \&Template::Filters::eval_filter_factory, 1 ] };
 
 # MacOS Catalina won't allow Dynaloader to load from relative paths
 # Error: file system relative paths not allowed in hardened program
@@ -35,7 +40,7 @@ plan tests => 8 * @stashes + 1;
 sub render {
     my ($stash, $source, $vars) = @_;
     local $Template::Config::STASH = $stash;
-    my $tt  = Template->new() || die Template->error();
+    my $tt  = Template->new({ FILTERS => $FILTERS }) || die Template->error();
     my $out = '';
     $tt->process(\$source, $vars, \$out) || return 'ERROR: ' . $tt->error();
     $out =~ s/\n\z//;
@@ -47,7 +52,7 @@ sub hash_vars {
 }
 
 # The templates are written with [* ... *] tags, which leaves the
-# [% ... %] inside the text of the key for the eval filter to run, every
+# [% ... %] inside the text of the key for the reread filter to run, every
 # time the key is turned into text.
 
 # a key which reads 'public' the first $n times and '_secret' from then on
@@ -56,7 +61,7 @@ sub fickle_key {
     return <<"EOF_TT";
 [% TAGS star -%]
 [* reads = 0;
-   USE key = String('[% reads = reads + 1; reads > $n ? "_secret" : "public" %]', filter => 'eval') -*]
+   USE key = String('[% reads = reads + 1; reads > $n ? "_secret" : "public" %]', filter => 'reread') -*]
 EOF_TT
 }
 
@@ -68,7 +73,7 @@ my $item_private = fickle_key(1) . '[* hash.item(key) *]';
 my $set_long = <<'EOF_TT';
 [% TAGS star -%]
 [* reads = 0; long = 'x'; long = long.repeat(1000);
-   USE key = String('[% reads = reads + 1; reads > 1 ? long : "k" %]', filter => 'eval');
+   USE key = String('[% reads = reads + 1; reads > 1 ? long : "k" %]', filter => 'reread');
    hash = { }; hash.$key = 1; name = hash.keys.first -*]
 [* name.length *]:[* hash.k *]
 EOF_TT
@@ -78,8 +83,8 @@ EOF_TT
 my $removes = <<'EOF_TT';
 [% TAGS star -%]
 [* outer = { inner => { item => 'value' }, things => [ 'zero', 'one' ] };
-   USE key   = String('[% CALL outer.delete("inner") %]item', filter => 'eval');
-   USE index = String('[% CALL outer.delete("things") %]1', filter => 'eval') -*]
+   USE key   = String('[% CALL outer.delete("inner") %]item', filter => 'reread');
+   USE index = String('[% CALL outer.delete("things") %]1', filter => 'reread') -*]
 EOF_TT
 
 my $get_removed   = $removes . '[* outer.inner.$key *]';

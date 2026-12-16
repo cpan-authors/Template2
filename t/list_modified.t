@@ -21,7 +21,11 @@ use warnings;
 use lib qw( ./lib ../lib ../blib/lib ../blib/arch ./blib/lib ./blib/arch );
 use Template;
 use Template::Config;
+use Template::Filters;
 use Test::More;
+
+# String refuses the eval filter in its options; reread runs the text the same way
+my $FILTERS = { reread => [ \&Template::Filters::eval_filter_factory, 1 ] };
 
 # Every test starts from the list [ s, 9 ].  s is a String whose text is
 # evaluated as a template each time it is read: it comes out as 5, but
@@ -32,7 +36,7 @@ my $setup = <<'EOF';
 <*- callback = '[% CALL list.splice(1); CALL rows.splice(6); CALL obj.splice(6);
                    CALL h.delete("b"); x = 1; y = 2; z = 3; USE other = String("0") %]5';
     USE s = String(callback);
-    CALL s.output_filter('eval');
+    CALL s.output_filter('reread');
     list = [s];
     CALL list.push(9);
     rows  = [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ];
@@ -97,7 +101,7 @@ foreach my $class (qw( Template::Stash Template::Stash::XS Template::Stash::Cont
 
             # the callback changes list, rows and obj, so each test gets
             # a new engine and new data
-            my $tt   = Template->new() || die Template->error;
+            my $tt   = Template->new({ FILTERS => $FILTERS }) || die Template->error;
             my $vars = { obj => bless([ 0 .. 9 ], 'My::Rows') };
             my $text = $setup . ($more || '') . "\n    got = $expr;\n    $show -*>";
             my $out  = '';

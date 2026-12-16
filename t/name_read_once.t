@@ -15,9 +15,13 @@ use File::Spec;
 use File::Temp qw( tempdir );
 use Template;
 use Template::Provider;
+use Template::Filters;
 use Template::Plugins;
 use Template::Constants qw( :status );
 use Test::More;
+
+# String refuses the eval filter in its options; reread runs the text the same way
+my $FILTERS = { reread => [ \&Template::Filters::eval_filter_factory, 1 ] };
 
 # reads as $first for the first $limit reads, then as $later
 package ShiftyName;
@@ -134,11 +138,11 @@ subtest 'Provider load: name object read once' => sub {
         }
     }
 
-    my $tt = Template->new({ INCLUDE_PATH => [$incdir] }) || die Template->error;
+    my $tt = Template->new({ INCLUDE_PATH => [$incdir], FILTERS => $FILTERS }) || die Template->error;
     my $template = <<'EOT';
 [% open = '[' _ '%'; close = '%' _ ']'; reads = 0;
    USE name = String("$open reads = reads + 1; reads > limit ? '../outside' : 'inside' $close",
-                     filter => 'eval');
+                     filter => 'reread');
    TRY; INSERT $name; CATCH; error.info; END %]
 EOT
     foreach my $limit (0 .. 6) {

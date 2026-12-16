@@ -162,6 +162,7 @@ t/process.t
 t/process_dir.t
 t/provider.t
 t/quoted_backslash.t
+t/quoted_empty.t
 t/README
 t/ref.t
 t/scalar.t

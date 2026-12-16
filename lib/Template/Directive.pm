@@ -183,7 +183,8 @@ sub _squote {
 
 sub quoted {
     my ($self, $items) = @_;
-    return '' unless @$items;
+    # "$" or "${ }" has no items but must still yield a Perl term
+    return "''" unless @$items;
     return ("('' . " . $items->[0] . ')') if scalar @$items == 1;
     return '(' . join(' . ', @$items) . ')';
 #    my $r = '(' . join(' . ', @$items) . ' . "")';
@@ -332,8 +333,8 @@ sub get {
 
 sub call {
     my ($self, $expr) = @_;
-    $expr .= ';';
-    return $expr;
+    # parens keep a leading '{' a hash constructor, never a bare block
+    return "($expr);";
 }
 
 

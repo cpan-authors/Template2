@@ -71,7 +71,7 @@ subtest 'textblock()' => sub {
 #-----------------------------------------------------------------------
 
 subtest 'quoted()' => sub {
-    is($d->quoted([]), '', 'empty list returns empty string');
+    is($d->quoted([]), "''", 'empty list returns an empty Perl string literal');
 
     my $single = $d->quoted(['$stash->get(\'foo\')']);
     like($single, qr/^\('' \. /,  'single item gets empty-string prefix');
@@ -208,6 +208,7 @@ subtest 'get()' => sub {
 subtest 'call()' => sub {
     my $c = $d->call('$stash->get(\'foo\')');
     like($c, qr/;$/,              'call() ends with semicolon');
+    like($c, qr/^\(.*\);$/,       'call() wraps the expression in parens');
     unlike($c, qr/\$output \.\=/, 'call() does NOT assign to output');
 };
 

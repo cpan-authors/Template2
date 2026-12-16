@@ -349,8 +349,8 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
 #if PERL_VERSION >= 19
                     char throw_str[THROW_SIZE+1];
 #endif
-                    (void) POPs;                /* remove undef from stack */
-                    PUTBACK;
+                    /* a G_ARRAY call that dies under G_EVAL leaves the
+                     * stack at the mark: nothing to pop here */
                     result = NULL;
                     
                     /* if we get an exception object throw ($@ is a

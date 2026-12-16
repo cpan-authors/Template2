@@ -62,6 +62,23 @@ sub now_is_the_time_to_test_a_very_long_method_to_see_what_happens {
 }
 
 #-----------------------------------------------------------------------
+# hash based object with an AUTOLOAD that turns down every method, using
+# the wording of Perl's own "Can't locate object method" error, which
+# makes the stash fetch the hash item instead.  Perls older than 5.19
+# are matched on "Undefined subroutine", hence both in the one message.
+#-----------------------------------------------------------------------
+
+package AutoHashObject;
+our $AUTOLOAD;
+
+sub AUTOLOAD {
+    my $self = shift;
+    (my $name = $AUTOLOAD) =~ s/.*:://;
+    return if $name eq 'DESTROY';
+    die qq{Can't locate object method "$name" via package "AutoHashObject" (Undefined subroutine)\n};
+}
+
+#-----------------------------------------------------------------------
 # another object without overloaded comparison.
 # http://rt.cpan.org/Ticket/Display.html?id=24044
 #-----------------------------------------------------------------------
@@ -111,6 +128,11 @@ my $data = {
     },
     correct => sub { die @_ },
     buggy   => Buggy->new(),
+    autoobj => bless({
+        a => bless({
+            b => bless({ c => 'sea' }, 'AutoHashObject'),
+        }, 'AutoHashObject'),
+    }, 'AutoHashObject'),
     str_eval_die => sub {
         # This is to test bug RT#47929
         eval "use No::Such::Module::Exists";
@@ -132,6 +154,14 @@ match( $stash->get('baz(50).biz'), '<undef>' );   # args are ignored
 
 $stash->set( 'bar.buz' => 100 );
 match( $stash->get('bar.buz'), 100 );
+
+# when a method call fails and the hash item is fetched instead, the
+# Perl stack has to come back untouched; if each lookup took a slot,
+# the third in a row would cost the caller one of its own items (here
+# an element of the list that join is being given)
+match( $stash->get('autoobj.a.b.c'), 'sea' );
+match( join(',', 'one', 'two', 'three', $stash->get('autoobj.a.b.missing')),
+       'one,two,three,' );
 
 # test the dotop() method
 match( $stash->dotop({ foo => 10 }, 'foo'), 10 );
@@ -406,6 +436,11 @@ setting foo.one to baz
 foo is { "" = "empty" "one" = "baz" }
 setting foo."" to quux
 foo is { "" = "full" "one" = "baz" }
+
+-- test --
+[% one = 1; two = 2; one _ two _ autoobj.a.b.missing _ autoobj.a.b.c %]
+-- expect --
+12sea
 
 
 # Exercise the object with the funky overloaded comparison

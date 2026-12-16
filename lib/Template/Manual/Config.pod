@@ -557,6 +557,11 @@ processing. This prevents C<BLOCK>s defined in one processing request from
 interfering with other independent requests subsequently processed by the same
 context object.
 
+The same goes for filter aliases that a template defines (e.g.
+C<[% FILTER echo = repeat(2) %]>). They are dropped when the C<process()> call
+ends, so an alias from one request can't take the place of a filter of the
+same name in a later request.
+
 The C<BLOCKS> item may be used to specify a default set of block definitions
 for the L<Template::Context> object. Subsequent C<BLOCK> definitions in
 templates will over-ride these but they will be reinstated on each reset if

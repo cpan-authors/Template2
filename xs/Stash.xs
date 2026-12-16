@@ -88,6 +88,7 @@ static int      get_debug_flag(pTHX_ SV*);
 static int      cmp_arg(const void *, const void *);
 static int      looks_private(pTHX_ const char*);
 static SV*      stable_key(pTHX_ SV*, SV*);
+static int      looks_qualified(const char*);
 static void     die_object(pTHX_ SV *);
 static struct xs_arg *find_xs_op(char *);
 static SV*      list_dot_first(pTHX_ AV*, AV*);
@@ -306,8 +307,11 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                             if ((svp = av_fetch(k_av, i, 0))) {
                                 SvGETMAGIC(*svp);
                                 t = SvPV(*svp, tlen);
-                                /* a UTF8 key is passed to hv_fetch() as a negative length */
-                                if((svp = hv_fetch(r_hv, t, SvUTF8(*svp) ? -(I32) tlen : (I32) tlen, FALSE))) {
+                                /* a private key yields undef in place; a UTF8 key is
+                                   passed to hv_fetch() as a negative length */
+                                if (looks_private(aTHX_ t))
+                                    av_push(a_av, newSV(0));
+                                else if((svp = hv_fetch(r_hv, t, SvUTF8(*svp) ? -(I32) tlen : (I32) tlen, FALSE))) {
                                     SvGETMAGIC(*svp);
                                     av_push(a_av, SvREFCNT_inc(*svp));
                                 }
@@ -365,7 +369,9 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
             /* char *error_string; */
             result = NULL;
             
-            if ((gv = gv_fetchmethod_autoload(stash, item, 1))) {
+            /* a name with ':' or "'" in it would resolve in another package */
+            if (!looks_qualified(item)
+                && (gv = gv_fetchmethod_autoload(stash, item, 1))) {
                 /* eval { @result = $root->$item(@$args); }; */
                 
                 PUSHMARK(SP);
@@ -421,6 +427,10 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                     }
                 } else {
                     result = fold_results(aTHX_ n);
+                    /* can() gives a boolean, never a code reference */
+                    if (strcmp(item, "can") == 0 && SvROK(result)
+                        && SvTYPE(SvRV(result)) == SVt_PVCV)
+                        result = &PL_sv_yes;
                 }
             }
             
@@ -554,6 +564,10 @@ static SV *assign(pTHX_ SV *root, SV *key_sv, AV *args, SV *value, int flags) {
         if (sv_isobject(root) && !sv_derived_from(root, TT_STASH_PKG)) {
             HV *stash = SvSTASH((SV *) SvRV(root));
             GV *gv;
+
+            /* refuse the names dotop() refuses, and can() */
+            if (looks_qualified(key) || strcmp(key, "can") == 0)
+                croak("invalid method name: %s\n", key);
 
             /* look for the named method, or an AUTOLOAD method */
             if ((gv = gv_fetchmethod_autoload(stash, key, 1))) {
@@ -882,8 +896,9 @@ static TT_RET hash_op(pTHX_ SV *root, char *key, AV *args, SV **result, int flag
     SV *code;
     TT_RET retval;
 
-    /* look for XS version first */
-    if ((a = find_xs_op(key)) && a->hash_f) {
+    /* look for XS version first, but not for an object: only the perl
+     * versions skip its private members */
+    if (!sv_isobject(root) && (a = find_xs_op(key)) && a->hash_f) {
         *result = a->hash_f(aTHX_ (HV *) SvRV(root), args);
         return TT_RET_CODEREF;
     }
@@ -1065,6 +1080,12 @@ static int get_debug_flag (pTHX_ SV *sv) {
         return TT_DEBUG_FLAG;
     
     return 0;
+}
+
+
+/* true if a method name holds ':' or "'" (Foo::bar, SUPER::bar, :_x) */
+static int looks_qualified(const char *name) {
+    return (strchr(name, ':') || strchr(name, '\'')) ? 1 : 0;
 }
 
 

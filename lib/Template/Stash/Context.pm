@@ -131,7 +131,6 @@ sub new {
         %$params,
         %$ROOT_OPS,
         '_PARENT' => undef,
-        '_CLASS'  => $class,
     };
 
     bless $self, $class;
@@ -175,9 +174,9 @@ sub clone {
 
     my $clone = bless {
         %$self,                 # copy all parent members
-        %$params,               # copy all new data
         '_PARENT' => $self,     # link to parent
     }, ref $self;
+    $clone->_merge($params, 1); # copy all new data but stash members
 
     # perform hash import if defined
     &{ $HASH_OPS->{ import }}($clone, $import)
@@ -363,11 +362,11 @@ sub update {
     # look out for magical 'import' argument to import another hash
     my $import = $params->{ import };
     if (defined $import && UNIVERSAL::isa($import, 'HASH')) {
-        @$self{ keys %$import } = values %$import;
+        $self->_merge($import);
         delete $params->{ import };
     }
 
-    @$self{ keys %$params } = values %$params;
+    $self->_merge($params);
 }
 
 
@@ -428,7 +427,9 @@ sub _dotop {
         $rootref = 'ARRAY';
         $root = [$root];
     }
-    if ($rootref eq $self->{_CLASS} || $rootref eq 'HASH') {
+    # the stash class comes from ref($self): stash members are template-writable
+    my $atroot = $rootref eq ref($self);
+    if ($atroot || $rootref eq 'HASH') {
         # if $root is a regular HASH or a Template::Stash kinda HASH (the
         # *real* root of everything).  We first lookup the named key
         # in the hash, or create an empty hash in its place if undefined
@@ -446,16 +447,20 @@ sub _dotop {
             # we create an intermediate hash if this is an lvalue
             return $root->{ $item } = { };                  ## RETURN
         }
-        elsif ($value = $HASH_OPS->{ $item }) {
+        # the root stash takes no vmethod but import and is never sliced
+        elsif (($value = $HASH_OPS->{ $item })
+            && (! $atroot || $item eq 'import')) {
             @result = &$value($root, @$args);               ## @result
         }
-        elsif (ref $item eq 'ARRAY') {
-            # hash slice: take a copy of the keys and look them up one
-            # by one, see list_sort() in Template::VMethods for why
+        elsif (! $atroot && ref $item eq 'ARRAY') {
+            # hash slice: copy the keys; a private key yields undef in place
             my @keys = @$item;
-            return [ map { $root->{ $_ } } @keys ];         ## RETURN
+            return [ map {                                 ## RETURN
+                my $key = defined $_ ? "$_" : '';
+                $key =~ /^[\._]/ ? undef : $root->{ $key };
+            } @keys ];
         }
-        elsif ($value = $SCALAR_OPS->{ $item }) {
+        elsif (! $atroot && ($value = $SCALAR_OPS->{ $item })) {
             #
             # Apply scalar ops to every hash element, in place.
             #
@@ -506,9 +511,13 @@ sub _dotop {
         # possible.
         return ref $root->can($item) if ( $returnRef );       ## RETURN
         eval {
+            # as in Template::Stash::_dotop()
+            die "invalid method name: $item\n"
+                if Template::Stash::_qualified($item);
             @result = $scalarContext
                 ? scalar $root->$item(@$args)
                 : $root->$item(@$args);  ## @result
+            @result = (1) if $item eq 'can' && ref $result[0] eq 'CODE';
         };
 
         if ($@) {
@@ -625,7 +634,7 @@ sub _assign {
     return undef                                                ## RETURN
         unless $root and defined $item and $item !~ /^[\._]/;
 
-    if ($rootref eq 'HASH' || $rootref eq $self->{_CLASS}) {
+    if ($rootref eq 'HASH' || $rootref eq ref($self)) {
         # if the root is a hash we set the named key
         return ($root->{ $item } = $value)                      ## RETURN
             unless $default && $root->{ $item };
@@ -635,8 +644,11 @@ sub _assign {
             return ($root->[$item] = $value)                    ## RETURN
                 unless $default && $root->[$item];
     }
-    elsif (UNIVERSAL::isa($root, 'UNIVERSAL')) {
-        # try to call the item as a method of an object
+    elsif (blessed($root)) {
+        # try to call the item as a method of an object (a plain string
+        # would be taken for a class name)
+        die "invalid method name: $item\n"                      ## DIE
+            if Template::Stash::_qualified($item) || $item eq 'can';
         return $root->$item(@$args, $value);                    ## RETURN
     }
     else {

@@ -170,6 +170,13 @@ Example template:
     [% thing._private %]    # no output
     [% thing..hidden %]     # ERROR: unexpected token (..)
 
+The same applies to a key passed as an argument to the C<item>,
+C<exists>, C<defined> and C<delete> hash virtual methods.
+
+    [% thing.item('_private') %]            # no output
+    [% thing.exists('_private') %]          # false
+    [% CALL thing.delete('_private') %]     # not deleted
+
 You can disable this feature by setting the C<$Template::Stash::PRIVATE>
 package variable to a false value.
 
@@ -335,6 +342,16 @@ assigning value as an argument.
 equivalent to:
 
     [% myobj.method(10) %]
+
+A method is always looked up by its plain name, in the class of the
+object and in the classes that class inherits from.  A name that includes
+a package or a colon (such as C<Some::Package::method>, C<SUPER::method>
+or C<:method>) is never called as a method, so that a name worked out in a
+template cannot select a subroutine from some other package.  For the same
+reason the universal C<can> method may be used to test whether an object
+has a method, but it gives a simple true value rather than a code reference.
+
+    [% IF myobj.can('method') %]...[% END %]
 
 =head2 Passing Parameters and Returning Values
 

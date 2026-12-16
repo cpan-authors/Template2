@@ -107,7 +107,24 @@ our $LIST_VMETHODS = {
 # Template::Stash needs the above, so defer loading this module
 # until they are defined.
 require Template::Stash;
-our $PRIVATE = $Template::Stash::PRIVATE;
+
+# alias of $Template::Stash::PRIVATE, kept for compatibility
+our $PRIVATE;
+*PRIVATE = \$Template::Stash::PRIVATE;
+
+# true if $name is a private member name; the pattern is read at call time
+sub _private {
+    my $name    = shift;
+    my $private = $Template::Stash::PRIVATE;
+    return $private && defined $name && $name =~ /$private/;
+}
+
+# a plain hash as it is; for an object, a copy of its public members only
+sub _hash_public {
+    my $hash = shift;
+    return $hash unless blessed $hash && $Template::Stash::PRIVATE;
+    return { map { $_ => $hash->{ $_ } } grep { ! _private($_) } keys %$hash };
+}
 
 #========================================================================
 # root virtual methods
@@ -378,10 +395,9 @@ sub text_dquote {
 
 sub hash_item {
     my ($hash, $item) = @_;
-    $item //= '';
-    # one stringification of an object key for both the check and the lookup
-    $item = "$item" if blessed $item;
-    return if $PRIVATE && $item =~ /$PRIVATE/;
+    # stringify the key once, so the key checked is the key read
+    $item = defined $item ? "$item" : '';
+    return if _private($item);
     $hash->{ $item };
 }
 
@@ -390,7 +406,7 @@ sub hash_hash {
 }
 
 sub hash_size {
-    scalar keys %{$_[0]};
+    scalar keys %{ _hash_public($_[0]) };
 }
 
 sub hash_empty {
@@ -399,31 +415,33 @@ sub hash_empty {
 
 sub hash_each {
     # this will be changed in TT3 to do what hash_pairs() does
-    [ %{ $_[0] } ];
+    [ %{ _hash_public($_[0]) } ];
 }
 
 sub hash_keys {
-    [ keys   %{ $_[0] } ];
+    [ keys   %{ _hash_public($_[0]) } ];
 }
 
 sub hash_values {
-    [ values %{ $_[0] } ];
+    [ values %{ _hash_public($_[0]) } ];
 }
 
 sub hash_items {
-    [ %{ $_[0] } ];
+    [ %{ _hash_public($_[0]) } ];
 }
 
 sub hash_pairs {
+    my $hash = _hash_public($_[0]);
     [ map {
-        { key => $_ , value => $_[0]->{ $_ } }
+        { key => $_ , value => $hash->{ $_ } }
       }
-      sort keys %{ $_[0] }
+      sort keys %$hash
     ];
 }
 
 sub hash_list {
     my ($hash, $what) = @_;
+    $hash = _hash_public($hash);
     $what ||= '';
     return ($what eq 'keys')   ? [   keys %$hash ]
         :  ($what eq 'values') ? [ values %$hash ]
@@ -438,36 +456,50 @@ sub hash_list {
 }
 
 sub hash_exists {
-    exists $_[0]->{ $_[1] };
+    my ($hash, $item) = @_;
+    $item = defined $item ? "$item" : '';
+    return ! _private($item) && exists $hash->{ $item };
 }
 
 sub hash_defined {
     # return the item requested, or 1 if no argument
     # to indicate that the hash itself is defined
     my $hash = shift;
-    return @_ ? defined $hash->{ $_[0] } : 1;
+    return 1 unless @_;
+    my $item = defined $_[0] ? "$_[0]" : '';
+    return ! _private($item) && defined $hash->{ $item };
 }
 
 sub hash_delete {
     my $hash = shift;
-    delete $hash->{ $_ } for @_;
+    # stringify each key once, so the key checked is the key deleted
+    delete $hash->{ $_ } for grep { ! _private($_) } map { defined $_ ? "$_" : '' } @_;
 }
 
 sub hash_import {
     my ($hash, $imp) = @_;
     if (ref $imp eq 'HASH') {
-        @$hash{ keys %$imp } = values %$imp;
+        if (blessed $hash && $hash->isa('Template::Stash')) {
+            # the stash copies the data itself, keeping its own members
+            $hash->_merge($imp);
+        }
+        else {
+            # an object keeps its private members
+            my @keys = blessed $hash ? grep { ! _private($_) } keys %$imp
+                                     : keys %$imp;
+            @$hash{ @keys } = @$imp{ @keys };
+        }
     }
     return '';
 }
 
 sub hash_sort {
-    my %copy = %{ $_[0] };                  # private copy, see list_sort()
+    my %copy = %{ _hash_public($_[0]) };    # private copy, see list_sort()
     [ sort { lc $copy{$a} cmp lc $copy{$b} } (keys %copy) ];
 }
 
 sub hash_nsort {
-    my %copy = %{ $_[0] };                  # private copy, see list_sort()
+    my %copy = %{ _hash_public($_[0]) };    # private copy, see list_sort()
     [ sort { $copy{$a} <=> $copy{$b} } (keys %copy) ];
 }
 
@@ -578,10 +610,13 @@ sub _list_sort_make_key {
     my @keys;
 
     if (ref($item) eq 'HASH') {
-        @keys = map { $item->{ $_ } } @$fields;
+        @keys = map { _private($_) ? undef : $item->{ $_ } } @$fields;
     }
     elsif (blessed $item) {
-        @keys = map { $item->can($_) ? $item->$_() : $item } @$fields;
+        @keys = map {
+            ! _private($_) && ! Template::Stash::_qualified($_) && $item->can($_)
+                ? $item->$_() : $item
+        } @$fields;
     }
     else {
         @keys = $item;

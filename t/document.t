@@ -143,6 +143,20 @@ title: My Template Title
 -- expect --
 some output
 
+-- test --
+-- name private document members are not visible --
+[% META title = 'My Template Title' -%]
+[% FOREACH name IN ['title', '_BLOCK', ':_BLOCK', ':_DEFBLOCKS',
+                    'Template::Document::_BLOCK'] -%]
+[[% template.$name %]]
+[% END %]
+-- expect --
+[My Template Title]
+[]
+[]
+[]
+[]
+
 -- stop --
 # test for component.caller and component.callers patch
 -- test --

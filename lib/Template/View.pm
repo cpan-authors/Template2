@@ -29,6 +29,7 @@ use strict;
 use warnings;
 use base 'Template::Base';
 use Scalar::Util ();    # no imports: a sub imported here is a view method
+use Template::Stash;
 
 our $VERSION  = '3.106';
 our $DEBUG    = 0 unless defined $DEBUG;
@@ -257,7 +258,8 @@ sub print {
         elsif (! defined ($template = $map->{ $type })) {
             # no specific map entry for object, maybe it implements a
             # 'present' (or other) method?
-            if ( $method && $method =~ /^[A-Za-z]\w*\z/ && UNIVERSAL::can($item, $method) ) {
+            if ( $method && $method =~ /^[A-Za-z]\w*\z/ && ! Template::Stash::_qualified($method)
+                 && UNIVERSAL::can($item, $method) ) {
                 $present = $item->$method($self);       ## call item method
                 # undef returned indicates error, note that we expect
                 # $item to have called error() on the view

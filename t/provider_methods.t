@@ -636,6 +636,35 @@ subtest 'negative cache expires after STAT_TTL' => sub {
     ok($p->{NOTFOUND}{$path} >= time() - 1, 'NOTFOUND timestamp refreshed');
 };
 
+subtest 'negative cache is bounded' => sub {
+    local $Template::Provider::MAX_NOTFOUND      = 100;
+    local $Template::Provider::MAX_NOTFOUND_PATH = 1024;
+    my $tmpdir = tempdir(CLEANUP => 1);
+    my $p = Template::Provider->new({
+        INCLUDE_PATH => [$absdir],
+        COMPILE_DIR  => $tmpdir,
+        STAT_TTL     => 60,
+    });
+
+    $p->fetch("no_such_tmpl_$_") for 1 .. 1000;
+    cmp_ok(scalar keys %{ $p->{NOTFOUND} }, '<=', 100,
+        'NOTFOUND does not grow with the number of missing templates');
+    cmp_ok(scalar keys %{ $p->{COMPILEDPATH} || {} }, '<=', 100,
+        'nor does COMPILEDPATH');
+
+    my $path = File::Spec->catfile($absdir, 'no_such_tmpl_1000');
+    ok($p->{NOTFOUND}{$path}, 'most recent missing template is remembered');
+
+    my $long = 'x' x 2000;
+    my ($data, $error) = $p->fetch($long);
+    is($error, STATUS_DECLINED, 'missing template with a long name is declined');
+    ok(!exists $p->{NOTFOUND}{ File::Spec->catfile($absdir, $long) },
+        'but not remembered');
+
+    ($data, $error) = $p->fetch('foo');
+    ok(!$error, 'existing template is still found');
+};
+
 #=======================================================================
 # _compiled_filename()
 #=======================================================================
@@ -851,6 +880,107 @@ subtest 'fetch uses first matching dir' => sub {
 };
 
 #=======================================================================
+# The path of a cached file is not a template name
+#=======================================================================
+
+subtest 'path of cached file is not fetched as a template name' => sub {
+    # a relative INCLUDE_PATH directory is needed: only then does the
+    # cache key of a file pass as an ordinary template name
+    my $tmpdir = tempdir('lookup_XXXXXX', DIR => (-d 't' ? 't' : File::Spec->curdir), CLEANUP => 1);
+    my $dir1 = File::Spec->catdir($tmpdir, 'one');
+    my $dir2 = File::Spec->catdir($tmpdir, 'two');
+    mkpath($dir1);
+    mkpath($dir2);
+
+    # the string that _fetch() will use as the cache key
+    my $path = File::Spec->catfile($dir1, 'private.tt');
+    _write_file($path, 'private to one');
+
+    # the search directory comes from a dynamic path generator
+    my $current = $dir1;
+    my $p = Template::Provider->new({
+        INCLUDE_PATH => [ sub { [ $current ] } ],
+        STAT_TTL     => 3600,
+    });
+
+    my ($data, $error) = $p->fetch($path);
+    is($data, undef, 'nothing under that name while the cache is empty');
+    is($error, STATUS_DECLINED, 'declined');
+
+    my ($doc, $e1) = $p->fetch('private.tt');
+    is($e1, undef, 'fetched from its own directory');
+    isa_ok($doc, 'Template::Document');
+    ok(exists $p->{LOOKUP}{$path}, 'cache entry is keyed by the file path');
+
+    ($data, $error) = $p->fetch('private.tt');
+    is($data, $doc, 'fetched again from the cache');
+
+    ($data, $error) = $p->fetch($path);
+    is($data, undef, 'cache key does not work as a template name');
+    is($error, STATUS_DECLINED, 'declined');
+
+    $current = $dir2;
+    ($data, $error) = $p->fetch($path);
+    is($data, undef, 'nor once the generator selects another directory');
+    is($error, STATUS_DECLINED, 'declined');
+
+    # the same again, changing directory through include_path()
+    $p->include_path([$dir1]);
+    ($data, $error) = $p->fetch('private.tt');
+    is($data, $doc, 'cache still used for the proper name');
+
+    $p->include_path([$dir2]);
+    ($data, $error) = $p->fetch($path);
+    is($data, undef, 'cache key refused after include_path() moved elsewhere');
+    is($error, STATUS_DECLINED, 'declined');
+};
+
+subtest 'path of file cached from COMPILE_DIR is not fetched as a template name' => sub {
+    my $tmpdir = tempdir('lookup_XXXXXX', DIR => (-d 't' ? 't' : File::Spec->curdir), CLEANUP => 1);
+    my $dir1 = File::Spec->catdir($tmpdir, 'one');
+    my $cdir = File::Spec->catdir($tmpdir, 'compiled');
+    mkpath($dir1);
+
+    my $path = File::Spec->catfile($dir1, 'private.tt');
+    _write_file($path, 'private to one');
+
+    my %config = (
+        INCLUDE_PATH => [$dir1],
+        COMPILE_DIR  => $cdir,
+        COMPILE_EXT  => '.ttc',
+    );
+
+    # one provider writes the compiled file, a fresh one then reads it
+    my $p1 = Template::Provider->new({ %config });
+    my ($data, $error) = $p1->fetch('private.tt');
+    is($error, undef, 'compiled from the source file');
+
+    my $p2 = Template::Provider->new({ %config });
+    ($data, $error) = $p2->fetch('private.tt');
+    is($error, undef, 'loaded from the compiled file');
+    ok(exists $p2->{LOOKUP}{$path}, 'cache entry is keyed by the file path');
+
+    ($data, $error) = $p2->fetch($path);
+    is($data, undef, 'cache key does not work as a template name');
+    is($error, STATUS_DECLINED, 'declined');
+};
+
+subtest 'template stored under a name is still fetched by that name' => sub {
+    my $tmpdir = tempdir(CLEANUP => 1);
+    _write_file(File::Spec->catfile($tmpdir, 'named.tt'), 'from file');
+
+    my $p = Template::Provider->new({
+        INCLUDE_PATH => [$tmpdir],
+    });
+    my $doc = Template::Document->new({ BLOCK => sub { 'stored' } });
+    $p->store('named.tt', $doc);
+
+    my ($data, $error) = $p->fetch('named.tt');
+    is($error, undef, 'no error');
+    is($data, $doc, 'stored template takes precedence over the file');
+};
+
+#=======================================================================
 # RELATIVE path handling
 #=======================================================================
 
@@ -950,6 +1080,17 @@ subtest 'RELATIVE_PATH regex matching' => sub {
     unlike('foo',         $re, 'plain name is not relative');
     unlike('foo/bar',     $re, 'foo/bar is not relative');
     unlike('/absolute',   $re, '/absolute is not relative');
+
+    # '\' is a directory separator only where the platform says so
+    if ($^O =~ /^(?:MSWin32|cygwin|msys|os2|dos)$/) {
+        like('..\\foo',      $re, '..\\foo is relative');
+        like('foo\\..\\bar',  $re, 'foo\\..\\bar is relative');
+        like('.\\foo',       $re, '.\\foo is relative');
+    }
+    else {
+        unlike('..\\foo',    $re, '..\\foo is a plain file name');
+        unlike('foo\\..\\bar', $re, 'foo\\..\\bar is a plain file name');
+    }
 };
 
 #=======================================================================

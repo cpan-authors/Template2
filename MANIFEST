@@ -102,6 +102,7 @@ t/compile3.t
 t/compile4.t
 t/compile5.t
 t/compile6.t
+t/compile7.t
 t/compile_error.t
 t/config.t
 t/config_methods.t
@@ -148,6 +149,7 @@ t/math.t
 t/math_rand.t
 t/meta.t
 t/mtime-zero.t
+t/name_read_once.t
 t/object.t
 t/outline.t
 t/outline_line.t
@@ -168,6 +170,7 @@ t/process_dir.t
 t/provider.t
 t/quoted_backslash.t
 t/quoted_empty.t
+t/provider_win32_relative.t
 t/README
 t/ref.t
 t/scalar.t

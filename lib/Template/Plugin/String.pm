@@ -142,17 +142,33 @@ sub output_filter {
 
 
 #------------------------------------------------------------------------
+# Methods below work on a lexical copy of $self->{ text } and store it back
+# in a separate statement: an overloaded argument or text may run template
+# code that deletes $self->{ text } while an expression is using it.
+#------------------------------------------------------------------------
 
 sub push {
     my $self = shift;
-    $self->{ text } .= join('', @_);
+    my $suffix = join('', @_);
+
+    # plain text appends in place: the arguments are a plain string by now
+    if (ref $self->{ text }) {
+        my $text = $self->{ text };
+        $text .= $suffix;
+        $self->{ text } = $text;
+    }
+    else {
+        $self->{ text } .= $suffix;
+    }
     return $self;
 }
 
 
 sub unshift {
     my $self = shift;
-    $self->{ text } = join('', @_) . $self->{ text };
+    my $text = $self->{ text };
+    $text = join('', @_) . $text;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -160,7 +176,9 @@ sub unshift {
 sub pop {
     my $self = shift;
     my $strip = shift || return $self;
-    $self->{ text } =~ s/$strip$//;
+    my $text = $self->{ text };
+    $text =~ s/$strip$//;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -168,7 +186,9 @@ sub pop {
 sub shift {
     my $self = shift;
     my $strip = shift || return $self;
-    $self->{ text } =~ s/^$strip//;
+    my $text = $self->{ text };
+    $text =~ s/^$strip//;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -183,7 +203,8 @@ sub center {
     if ($len < $width) {
         my $lpad = int(($width - $len) / 2);
         my $rpad = $width - $len - $lpad;
-        $self->{ text } = (' ' x $lpad) . $self->{ text } . (' ' x $rpad);
+        $text = (' ' x $lpad) . $text . (' ' x $rpad);
+        $self->{ text } = $text;
     }
 
     return $self;
@@ -192,11 +213,14 @@ sub center {
 
 sub left {
     my ($self, $width) = @_;
-    my $len = length $self->{ text };
+    my $text = $self->{ text };
+    my $len = length $text;
     $width ||= 0;
 
-    $self->{ text } .= (' ' x ($width - $len))
-        if $width > $len;
+    if ($width > $len) {
+        $text .= ' ' x ($width - $len);
+        $self->{ text } = $text;
+    }
 
     return $self;
 }
@@ -204,11 +228,14 @@ sub left {
 
 sub right {
     my ($self, $width) = @_;
-    my $len = length $self->{ text };
+    my $text = $self->{ text };
+    my $len = length $text;
     $width ||= 0;
 
-    $self->{ text } = (' ' x ($width - $len)) . $self->{ text }
-        if $width > $len;
+    if ($width > $len) {
+        $text = (' ' x ($width - $len)) . $text;
+        $self->{ text } = $text;
+    }
 
     return $self;
 }
@@ -217,7 +244,9 @@ sub right {
 sub format {
     my ($self, $format) = @_;
     $format //= '%s';
-    $self->{ text } = sprintf($format, $self->{ text });
+    my $text = $self->{ text };
+    $text = sprintf($format, $text);
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -229,7 +258,8 @@ sub filter {
 
     my $code = $context->filter($name, \@args)
         || $self->throw($context->error());
-    return &$code($self->{ text });
+    my $text = $self->{ text };
+    return &$code($text);
 }
 
 
@@ -237,21 +267,27 @@ sub filter {
 
 sub upper {
     my $self = CORE::shift;
-    $self->{ text } = uc $self->{ text };
+    my $text = $self->{ text };
+    $text = uc $text;
+    $self->{ text } = $text;
     return $self;
 }
 
 
 sub lower {
     my $self = CORE::shift;
-    $self->{ text } = lc $self->{ text };
+    my $text = $self->{ text };
+    $text = lc $text;
+    $self->{ text } = $text;
     return $self;
 }
 
 
 sub capital {
     my $self = CORE::shift;
-    $self->{ text } =~ s/^(.)/\U$1/;
+    my $text = $self->{ text };
+    $text =~ s/^(.)/\U$1/;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -259,35 +295,43 @@ sub capital {
 
 sub chop {
     my $self = CORE::shift;
-    chop $self->{ text };
+    my $text = $self->{ text };
+    chop $text;
+    $self->{ text } = $text;
     return $self;
 }
 
 
 sub chomp {
     my $self = CORE::shift;
-    chomp $self->{ text };
+    my $text = $self->{ text };
+    chomp $text;
+    $self->{ text } = $text;
     return $self;
 }
 
 
 sub trim {
     my $self = CORE::shift;
-    for ($self->{ text }) {
+    my $text = $self->{ text };
+    for ($text) {
         s/^\s+//;
         s/\s+$//;
     }
+    $self->{ text } = $text;
     return $self;
 }
 
 
 sub collapse {
     my $self = CORE::shift;
-    for ($self->{ text }) {
+    my $text = $self->{ text };
+    for ($text) {
         s/^\s+//;
         s/\s+$//;
         s/\s+/ /g
     }
+    $self->{ text } = $text;
     return $self;
 
 }
@@ -296,7 +340,8 @@ sub collapse {
 
 sub length {
     my $self = CORE::shift;
-    return length $self->{ text };
+    my $text = $self->{ text };
+    return length $text;
 }
 
 
@@ -304,9 +349,11 @@ sub truncate {
     my ($self, $length, $suffix) = @_;
     return $self unless defined $length;
     $suffix ||= '';
-    return $self if CORE::length $self->{ text } <= $length;
-    $self->{ text } = CORE::substr($self->{ text }, 0,
-                             $length - CORE::length($suffix)) . $suffix;
+    my $text = $self->{ text };
+    return $self if CORE::length $text <= $length;
+    $text = CORE::substr($text, 0,
+                         $length - CORE::length($suffix)) . $suffix;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -314,19 +361,21 @@ sub truncate {
 sub substr {
     my ($self, $offset, $length, $replacement) = @_;
     $offset ||= 0;
+    my $text = $self->{ text };
 
     if(defined $length) {
         if (defined $replacement) {
-            my $removed = CORE::substr( $self->{text}, $offset, $length );
-            CORE::substr( $self->{text}, $offset, $length ) = $replacement;
+            my $removed = CORE::substr( $text, $offset, $length );
+            CORE::substr( $text, $offset, $length ) = $replacement;
+            $self->{ text } = $text;
             return $removed;
         }
         else {
-            return CORE::substr( $self->{text}, $offset, $length );
+            return CORE::substr( $text, $offset, $length );
         }
     }
     else {
-        return CORE::substr( $self->{text}, $offset );
+        return CORE::substr( $text, $offset );
     }
 }
 
@@ -334,7 +383,9 @@ sub substr {
 sub repeat {
     my ($self, $n) = @_;
     return $self unless defined $n;
-    $self->{ text } = $self->{ text } x $n;
+    my $text = $self->{ text };
+    $text = $text x $n;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -344,7 +395,8 @@ sub replace {
     return $self unless defined $search;
     $replace //= '';
     my $prev_end = -1;
-    $self->{ text } =~ s{$search}{
+    my $text = $self->{ text };
+    $text =~ s{$search}{
         my $s = $-[0];
         my $e = $+[0];
         if ($s == $e && $s == $prev_end) {
@@ -354,6 +406,7 @@ sub replace {
             $replace;
         }
     }eg;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -361,7 +414,9 @@ sub replace {
 sub remove {
     my ($self, $search) = @_;
     $search //= '';
-    $self->{ text } =~ s/$search//g;
+    my $text = $self->{ text };
+    $text =~ s/$search//g;
+    $self->{ text } = $text;
     return $self;
 }
 
@@ -371,19 +426,22 @@ sub split {
     my $split = CORE::shift // '\s+';
     my $limit = CORE::shift || 0;
 
-    return [ split($split, $self->{ text }, $limit) ];
+    my $text = $self->{ text };
+    return [ split($split, $text, $limit) ];
 }
 
 
 sub search {
     my ($self, $pattern) = @_;
-    return $self->{ text } =~ /$pattern/;
+    my $text = $self->{ text };
+    return $text =~ /$pattern/;
 }
 
 
 sub equals {
     my ($self, $comparison) = @_;
-    return $self->{ text } eq $comparison;
+    my $text = $self->{ text };
+    return $text eq $comparison;
 }
 
 

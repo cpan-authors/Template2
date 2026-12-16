@@ -398,6 +398,23 @@ b: play ping pong
 
 
 -- test --
+-- name first/last beyond end of list --
+[% primes = [ 2, 3, 5 ] -%]
+[% primes.first(5).size %]: [% primes.first(5).join(', ') +%]
+[% primes.last(5).size %]: [% primes.last(5).join(', ') +%]
+[% primes.first(1000000).size %], [% primes.last(1000000).size %]
+[% primes.first(0).size %], [% primes.last(0).size %]
+[% primes.first(-5).size %], [% primes.last(-5).size %]
+[% empty = [ ]; empty.first(2).size %], [% empty.last(2).size %]
+-- expect --
+3: 2, 3, 5
+3: 2, 3, 5
+3, 3
+0, 0
+0, 0
+0, 0
+
+-- test --
 -- name slice --
 [% primes = [ 2, 3, 5, 7, 11, 13 ] -%]
 [% primes.slice(0, 2).join(', ') +%]
@@ -409,6 +426,22 @@ b: play ping pong
 11, 13
 7, 11, 13
 2, 3, 5, 7, 11, 13
+
+
+-- test --
+-- name slice beyond end of list --
+[% primes = [ 2, 3, 5 ] -%]
+[% primes.slice(0, 5).size %]: [% primes.slice(0, 5).join(', ') +%]
+[% primes.slice(-5, 1).size %]: [% primes.slice(-5, 1).join(', ') +%]
+[% primes.slice(1, 1000000).size %], [% primes.slice(-1000000, 1000000).size %]
+[% primes.slice(3, 5).size %], [% primes.slice(2, 1).size %], [% primes.slice(0, -5).size %]
+[% empty = [ ]; empty.slice(0, 2).size %], [% empty.slice.size %]
+-- expect --
+3: 2, 3, 5
+2: 2, 3
+2, 3
+0, 0, 0
+0, 0
 
 
 -- test --

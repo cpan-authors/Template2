@@ -494,7 +494,7 @@ do {
     my (\$_tt_value, \$_tt_error, \$_tt_oldloop);
     my \$_tt_list = $list;
 
-    unless (UNIVERSAL::isa(\$_tt_list, 'Template::Iterator')) {
+    unless (ref \$_tt_list && UNIVERSAL::isa(\$_tt_list, 'Template::Iterator')) {
         \$_tt_list = Template::Config->iterator(\$_tt_list)
             || die \$Template::Config::ERROR, "\\n";
     }

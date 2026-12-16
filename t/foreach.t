@@ -697,3 +697,20 @@ abxcxdx
 %]
 -- expect --
 1a 2b 3c last
+
+-- test --
+-- name string naming the iterator class is one item --
+[% FOREACH name IN [ 'Template::Iterator', '::Template::Iterator' ];
+     FOREACH x IN name; "[$x]"; END;
+   END
+%]
+-- expect --
+[Template::Iterator][::Template::Iterator]
+
+-- test --
+-- name iterator object is looped over unchanged --
+[% USE iterator([ 'a', 'b' ]);
+   FOREACH x IN iterator; "[$x]"; loop.last ? '.' : ','; END
+%]
+-- expect --
+[a],[b].

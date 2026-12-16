@@ -91,10 +91,13 @@ sub filter {
 }
 
 
+# Templates can call these directly, so only an unblessed hash or list is
+# merged; an object would otherwise be flattened with its private members.
+
 sub merge_config {
     my ($self, $newcfg) = @_;
     my $owncfg = $self->{ _CONFIG };
-    return $owncfg unless $newcfg;
+    return $owncfg unless ref $newcfg eq 'HASH';
     return { %$owncfg, %$newcfg };
 }
 
@@ -102,7 +105,7 @@ sub merge_config {
 sub merge_args {
     my ($self, $newargs) = @_;
     my $ownargs = $self->{ _ARGS };
-    return $ownargs unless $newargs;
+    return $ownargs unless ref $newargs eq 'ARRAY';
     return [ @$ownargs, @$newargs ];
 }
 

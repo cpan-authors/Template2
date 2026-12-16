@@ -79,8 +79,12 @@ my $boms = [
     'UTF-16LE' => "\x{ff}\x{fe}",
 ];
 
-# regex to match relative paths
-our $RELATIVE_PATH = qr[(?:^|/)\.+/];
+# regex to match relative paths: '\' is a separator too where the platform
+# says so, and Win32 also has drive-relative names such as 'C:foo'
+our $RELATIVE_PATH
+    = MSWin32                            ? qr{(?:^|[/\\])\.+[/\\]|^[a-zA-Z]:(?![/\\])}
+    : $^O =~ /^(?:cygwin|msys|os2|dos)$/ ? qr{(?:^|[/\\])\.+[/\\]}
+    :                                      qr[(?:^|/)\.+/];
 
 #========================================================================
 #                         -- PUBLIC METHODS --

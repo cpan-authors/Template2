@@ -950,6 +950,17 @@ subtest 'RELATIVE_PATH regex matching' => sub {
     unlike('foo',         $re, 'plain name is not relative');
     unlike('foo/bar',     $re, 'foo/bar is not relative');
     unlike('/absolute',   $re, '/absolute is not relative');
+
+    # '\' is a directory separator only where the platform says so
+    if ($^O =~ /^(?:MSWin32|cygwin|msys|os2|dos)$/) {
+        like('..\\foo',      $re, '..\\foo is relative');
+        like('foo\\..\\bar',  $re, 'foo\\..\\bar is relative');
+        like('.\\foo',       $re, '.\\foo is relative');
+    }
+    else {
+        unlike('..\\foo',    $re, '..\\foo is a plain file name');
+        unlike('foo\\..\\bar', $re, 'foo\\..\\bar is a plain file name');
+    }
 };
 
 #=======================================================================

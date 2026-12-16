@@ -488,6 +488,10 @@ encountered.
 
     [% INCLUDE ../logs/error.log %]
 
+On Win32 systems the backslash separates directories as well, so a name
+like 'C<..\logs\error.log>' counts as a relative filename.  The same goes
+for names relative to the current directory of a drive (e.g. 'C<C:foo>').
+
 =head2 DEFAULT
 
 The C<DEFAULT> option can be used to specify a default template which should

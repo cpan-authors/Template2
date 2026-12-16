@@ -192,6 +192,18 @@ subtest 'text_chunk' => sub {
     is_deeply(Template::VMethods::text_chunk('abcde', 2), ['ab', 'cd', 'e'], 'chunk with remainder');
     is_deeply(Template::VMethods::text_chunk('abcde', -2), ['a', 'bc', 'de'], 'negative chunk from right');
     is_deeply(Template::VMethods::text_chunk('abc', 10), ['abc'], 'chunk larger than string');
+    is_deeply(Template::VMethods::text_chunk('abcde', '2'), ['ab', 'cd', 'e'], 'size given as a string');
+    is_deeply(Template::VMethods::text_chunk('abcde', '-2'), ['a', 'bc', 'de'], 'negative size given as a string');
+    is_deeply(Template::VMethods::text_chunk('abcde', ' 2 '), ['ab', 'cd', 'e'], 'string size padded with whitespace');
+    is_deeply(Template::VMethods::text_chunk('abcde', 2.5), ['ab', 'cd', 'e'], 'fractional size is truncated');
+    is_deeply(Template::VMethods::text_chunk('abc'), ['a', 'b', 'c'], 'missing size defaults to 1');
+    is_deeply(Template::VMethods::text_chunk('abc', 0), ['a', 'b', 'c'], 'zero size falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abc', 'x'), ['a', 'b', 'c'], 'non-numeric size falls back to 1');
+    # the size goes into a regex quantifier, so it must never act as regex syntax
+    is_deeply(Template::VMethods::text_chunk('abcde', '2}.{1'), ['a', 'b', 'c', 'd', 'e'], 'size followed by regex syntax falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abcde', '-2}|.{1'), ['a', 'b', 'c', 'd', 'e'], 'negative size followed by regex syntax falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abcde', '2}['), ['a', 'b', 'c', 'd', 'e'], 'size followed by broken regex syntax falls back to 1');
+    is_deeply(Template::VMethods::text_chunk('abcde', '2,3'), ['a', 'b', 'c', 'd', 'e'], 'size cannot make the quantifier a range');
 };
 
 subtest 'text_substr' => sub {
@@ -456,6 +468,9 @@ subtest 'list_first' => sub {
     is(Template::VMethods::list_first(\@list), 10, 'first element');
     is_deeply(Template::VMethods::list_first(\@list, 3), [10, 20, 30], 'first 3');
     is_deeply(Template::VMethods::list_first(\@list, 1), [10], 'first 1');
+    is_deeply(Template::VMethods::list_first(\@list, 9), [10, 20, 30, 40, 50], 'first 9 of 5');
+    is_deeply(Template::VMethods::list_first(\@list, 0), [], 'first 0');
+    is_deeply(Template::VMethods::list_first([], 3), [], 'first 3 of empty list');
 };
 
 subtest 'list_last' => sub {
@@ -463,6 +478,9 @@ subtest 'list_last' => sub {
     is(Template::VMethods::list_last(\@list), 50, 'last element');
     is_deeply(Template::VMethods::list_last(\@list, 3), [30, 40, 50], 'last 3');
     is_deeply(Template::VMethods::list_last(\@list, 1), [50], 'last 1');
+    is_deeply(Template::VMethods::list_last(\@list, 9), [10, 20, 30, 40, 50], 'last 9 of 5');
+    is_deeply(Template::VMethods::list_last(\@list, 0), [], 'last 0');
+    is_deeply(Template::VMethods::list_last([], 3), [], 'last 3 of empty list');
 };
 
 subtest 'list_reverse' => sub {
@@ -581,6 +599,14 @@ subtest 'list_slice' => sub {
     is_deeply(Template::VMethods::list_slice(\@list), [10, 20, 30, 40, 50], 'default: entire list');
     is_deeply(Template::VMethods::list_slice(\@list, -2), [40, 50], 'negative from');
     is_deeply(Template::VMethods::list_slice(\@list, 0, -1), [10, 20, 30, 40, 50], 'negative to');
+    is_deeply(Template::VMethods::list_slice(\@list, 3, 9), [40, 50], 'to beyond end');
+    is_deeply(Template::VMethods::list_slice(\@list, -9, 1), [10, 20], 'from before start');
+    is_deeply(Template::VMethods::list_slice(\@list, 7, 9), [], 'from beyond end');
+    is_deeply(Template::VMethods::list_slice(\@list, 3, 1), [], 'from after to');
+    is_deeply(Template::VMethods::list_slice([], 0, 2), [], 'empty list');
+    is_deeply(Template::VMethods::list_slice(\@list, 2.5, 9), [30, 40, 50], 'fractional from');
+    is_deeply(Template::VMethods::list_slice(\@list, 4.5, 4.5), [50], 'fractional from and to at the end');
+    is_deeply(Template::VMethods::list_slice(\@list, -1.5), [40, 50], 'negative fractional from');
 };
 
 subtest 'list_splice' => sub {

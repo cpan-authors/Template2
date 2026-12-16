@@ -495,6 +495,8 @@ last C<n> elements:
 
     The first 5 results are [% results.first(5).join(", ") %].
 
+If the list has fewer than C<n> elements then they are all returned.
+
 =head2 size, max
 
 Returns the size of a list (number of elements) and the maximum
@@ -643,7 +645,8 @@ The original lists are not modified.
 
 Returns a slice of items in the list between the bounds passed as
 arguments.  If the second argument, C<to>, isn't specified, then it
-defaults to the last item in the list.  The original list is not
+defaults to the last item in the list.  Bounds that fall outside the
+list are limited to its first and last items.  The original list is not
 modified.
 
     [% first_three = list.slice(0,2) %]

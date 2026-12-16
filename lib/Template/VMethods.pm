@@ -337,6 +337,8 @@ sub text_split {
 sub text_chunk {
     my ($string, $size) = @_;
     my @list;
+    # the size goes into a regex quantifier: reduce it to a plain integer
+    $size = looks_like_number($size) ? int($size) : 0;
     $size ||= 1;
     if ($size < 0) {
         # sexeger!  It's faster to reverse the string, search
@@ -578,13 +580,18 @@ sub list_defined {
 sub list_first {
     my $list = shift;
     return $list->[0] unless @_;
-    return [ @$list[0..$_[0]-1] ];
+    my $n = shift || 0;
+    $n = @$list if $n > @$list;             # can't return more than we have
+    return [ @$list[0..$n-1] ];
 }
 
 sub list_last {
     my $list = shift;
     return $list->[-1] unless @_;
-    return [ @$list[-$_[0]..-1] ];
+    my $n = shift || 0;
+    $n = @$list if $n > @$list;             # can't return more than we have
+    $n = 0      if $n < 0;                  # -$n is the start of the range
+    return [ @$list[-$n..-1] ];
 }
 
 sub list_reverse {
@@ -699,6 +706,11 @@ sub list_slice {
     $to   //= $#$list;
     $from += @$list if $from < 0;
     $to   += @$list if $to   < 0;
+    # int() as the range operator would, and never a string range
+    ($from, $to) = (int($from), int($to));
+    $from  = 0       if $from < 0;          # clamp to the items that exist,
+    $to    = $#$list if $to   > $#$list;    # never pad the result with undef
+    return [ ] if $from > $to;
     return [ @$list[$from..$to] ];
 }
 

@@ -163,19 +163,25 @@ sub format {
             ? &POSIX::setlocale(&POSIX::LC_ALL)
             : undef;
 
-        # some systems expect locales to have a particular suffix
-        for my $suffix ('', @LOCALE_SUFFIX) {
-            my $try_locale = $locale.$suffix;
-            my $setlocale = HAS_SETLOCALE
-                ? &POSIX::setlocale(&POSIX::LC_ALL, $try_locale)
-                : undef;
-            if (defined $setlocale && $try_locale eq $setlocale) {
-                $locale = $try_locale;
-                last;
+        # the locale switch affects the whole process, so an error from
+        # setlocale() or strftime() must not get past the restore below
+        eval {
+            # some systems expect locales to have a particular suffix
+            for my $suffix ('', @LOCALE_SUFFIX) {
+                my $try_locale = $locale.$suffix;
+                my $setlocale = HAS_SETLOCALE
+                    ? &POSIX::setlocale(&POSIX::LC_ALL, $try_locale)
+                    : undef;
+                if (defined $setlocale && $try_locale eq $setlocale) {
+                    $locale = $try_locale;
+                    last;
+                }
             }
-        }
-        $datestr = _strftime($format, @date);
+            $datestr = _strftime($format, @date);
+        };
+        my $error = $@;
         &POSIX::setlocale(&POSIX::LC_ALL, $old_locale) if HAS_SETLOCALE;
+        die $error if $error;
     }
     else {
         $datestr = _strftime($format, @date);

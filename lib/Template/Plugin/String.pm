@@ -184,7 +184,7 @@ sub pop {
     my $self = shift;
     my $strip = shift || return $self;
     my $text = $self->{ text };
-    $text =~ s/$strip$//;
+    $text =~ s/\Q$strip\E$//;
     $self->{ text } = $text;
     return $self;
 }
@@ -194,7 +194,7 @@ sub shift {
     my $self = shift;
     my $strip = shift || return $self;
     my $text = $self->{ text };
-    $text =~ s/^$strip//;
+    $text =~ s/^\Q$strip\E//;
     $self->{ text } = $text;
     return $self;
 }
@@ -671,6 +671,8 @@ Removes the suffix passed as an argument from the end of the String.
     [% USE String 'foo bar' %]
     [% String.pop(' bar')   %]   # => 'foo'
 
+The suffix is matched as literal text, not as a regular expression.
+
 =head2 unshift($prefix, ...) / prepend($prefix, ...)
 
 Prepends all arguments to the beginning of the string.  The
@@ -685,6 +687,8 @@ Removes the prefix passed as an argument from the start of the String.
 
     [% USE String 'foo bar' %]
     [% String.shift('foo ') %]   # => 'bar'
+
+The prefix is matched as literal text, not as a regular expression.
 
 =head2 left($pad)
 

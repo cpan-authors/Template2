@@ -100,3 +100,12 @@ tag: <img src="[% file.logo %]" width="110" height="60" alt="image" class="myima
 [% image.tag %]
 -- expect --
 <img src="other.jpg" width="110" height="60" alt="myfile" />
+
+# the name must be escaped in src, while image.name stays as given
+-- test --
+[% USE image( file= file.logo  name = 'a"b<c>&d.jpg' alt='"myfile"') -%]
+name: [% image.name %]
+[% image.tag %]
+-- expect --
+name: a"b<c>&d.jpg
+<img src="a&quot;b&lt;c&gt;&amp;d.jpg" width="110" height="60" alt="&quot;myfile&quot;" />

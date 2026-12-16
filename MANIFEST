@@ -114,6 +114,7 @@ t/context_methods.t
 t/datafile.t
 t/datafile_edge.t
 t/date.t
+t/date_locale.t
 t/date_offset.t
 t/date_utf8.t
 t/debug.t
@@ -264,6 +265,8 @@ t/trace_vars.t
 t/truncate_cer.t
 t/try.t
 t/ttree_config.t
+t/ttree_link.t
+t/ttree_preserve_mode.t
 t/unicode.t
 t/unit-exception.t
 t/url.t

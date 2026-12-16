@@ -219,6 +219,19 @@ world]
 [bar]
 
 -- test --
+-- name pop/shift take literal text, not a pattern --
+[% USE String -%]
+[[% String.new('fooXtxt').pop('.txt') %]] [[% String.new('foo.txt').pop('.txt') %]]
+[[% String.new('abc').shift('.') %]] [[% String.new('(abc').shift('(') %]]
+[[% String.new('a+b').shift('a+') %]] [[% String.new('a|b').pop('|b') %]]
+[[% String.new('C++').pop('++') %]] [[% String.new('abc').shift('.*') %]]
+-- expect --
+[fooXtxt] [foo]
+[abc] [abc]
+[b] [a]
+[C] [abc]
+
+-- test --
 [% USE str=String('Hello World') -%]
 [[% str.copy.truncate(5) %]]
 [[% str.copy.truncate(8, '...') %]]

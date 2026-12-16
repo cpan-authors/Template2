@@ -371,6 +371,22 @@ Th, eCa, tSa, ton, The, Mat
 -- expect --
 1234 5678 2468 3579
 
+-- test --
+-- name chunk size is not a regex --
+[% ccard_no = "1234567824683579";
+   ccard_no.chunk('8}|(.*){1').join
+%]
+-- expect --
+1 2 3 4 5 6 7 8 2 4 6 8 3 5 7 9
+
+-- test --
+-- name negative chunk size is not a regex --
+[% number = 1234567;
+   number.chunk('-6}|(.*){1').join(',')
+%]
+-- expect --
+1,2,3,4,5,6,7
+
 
 -- test --
 [% string = 'foo' -%]

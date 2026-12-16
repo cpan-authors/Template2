@@ -137,6 +137,7 @@ t/lib/Template/Plugin/ProcBar.pm
 t/lib/Template/Plugin/ProcFoo.pm
 t/lib/Template/Plugin/Simple.pm
 t/list.t
+t/list_modified.t
 t/load_order_vmethods_stash.t
 t/macro.t
 t/math.t

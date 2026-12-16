@@ -471,8 +471,10 @@ sub _dotop {
             @result = &$value($root, @$args);               ## @result
         }
         elsif ( ref $item eq 'ARRAY' ) {
-            # hash slice
-            return [@$root{@$item}];                        ## RETURN
+            # hash slice: take a copy of the keys and look them up one
+            # by one, see list_sort() in Template::VMethods for why
+            my @keys = @$item;
+            return [ map { $root->{ $_ } } @keys ];         ## RETURN
         }
     }
     elsif ($rootref eq 'ARRAY') {
@@ -487,8 +489,10 @@ sub _dotop {
             @result = &$value(@$args);                      ## @result
         }
         elsif ( ref $item eq 'ARRAY' ) {
-            # array slice
-            return [@$root[@$item]];                        ## RETURN
+            # array slice: take a copy of the indices and fetch them one
+            # by one, see list_sort() in Template::VMethods for why
+            my @index = @$item;
+            return [ map { $root->[$_] } @index ];          ## RETURN
         }
     }
 
@@ -540,8 +544,9 @@ sub _dotop {
                     @result = &$value(@$args);                      ## @result
                 }
                 elsif ( ref $item eq 'ARRAY' ) {
-                    # array slice
-                    return [@$root[@$item]];                        ## RETURN
+                    # array slice, done the same way as above
+                    my @index = @$item;
+                    return [ map { $root->[$_] } @index ];  ## RETURN
                 }
             }
             elsif ($value = $SCALAR_OPS->{ $item }) {

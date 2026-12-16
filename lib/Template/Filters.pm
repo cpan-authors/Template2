@@ -649,6 +649,17 @@ sub redirect_filter_factory {
 
     $options = { binmode => $options } unless ref $options;
 
+    # binmode is a true/false flag or a list of encoding-only PerlIO layers;
+    # the vetted copy is kept so later changes to the caller's hash are ignored
+    my $binmode = $options->{ binmode };
+    if ($binmode && $binmode ne '1') {
+        my $layers = io_layers($binmode);
+        $context->throw('redirect', "binmode layer is not supported: $binmode")
+            if ! $layers && $binmode =~ /[:(]/;
+        $binmode = $layers || 1;
+    }
+    $options = { binmode => $binmode };
+
     sub {
         my $text = shift;
         my $outpath = $context->config->{ OUTPUT_PATH }
@@ -659,6 +670,32 @@ sub redirect_filter_factory {
             if $error;
         return '';
     }
+}
+
+
+#------------------------------------------------------------------------
+# io_layers($layers)
+#
+# Returns $layers rebuilt from layers that only re-encode data (raw, bytes,
+# utf8, crlf, encoding(NAME) with NAME known to Encode), or undef otherwise.
+#------------------------------------------------------------------------
+
+sub io_layers {
+    my $rest = shift;
+    return undef unless defined $rest;
+    $rest = "$rest";
+    my $layers = '';
+    while ($rest =~ s/\A[:\s]*(raw|bytes|utf8|crlf|encoding\(([^():]+)\))(?=[:\s]|\z)//) {
+        my ($layer, $name) = ($1, $2);
+        if (defined $name) {
+            require Encode;
+            my $found = Encode::find_encoding($name) || return undef;
+            $layer = 'encoding(' . $found->name . ')';
+        }
+        $layers .= ":$layer";
+    }
+    return undef if $rest =~ /[^:\s]/ || ! length $layers;
+    return $layers;
 }
 
 

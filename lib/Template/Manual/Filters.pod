@@ -399,6 +399,14 @@ the output file to binary mode.
     [% PROCESS my/png/generator
          FILTER redirect("images/logo.png", binmode=1) %]
 
+In place of a true/false value, C<binmode> may list the IO layers used to
+encode the output: C<:raw>, C<:bytes>, C<:utf8>, C<:crlf>, C<:encoding(NAME)>.
+
+    [% INCLUDE userinfo
+         FILTER redirect("users/${user.id}.html", binmode=':utf8') %]
+
+Any other layer is refused with a C<redirect> exception.
+
 For backwards compatibility with earlier versions, a single true/false
 value can be used to set binary mode.
 

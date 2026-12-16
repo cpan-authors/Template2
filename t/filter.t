@@ -691,6 +691,20 @@ before
 after
 
 -- test --
+[% TRY -%]
+before
+[% FILTER redirect(outfile, binmode=':scalar(Template::Test::REDIRECTED)') -%]
+blah blah blah
+[% END -%]
+after
+[% CATCH -%]
+ERROR [% error.type %]: [% error.info %]
+[% END %]
+-- expect --
+before
+ERROR redirect: binmode layer is not supported: :scalar(Template::Test::REDIRECTED)
+
+-- test --
 [% PERL %]
 # static filter subroutine
 $Template::Filters::FILTERS->{ bar } = sub {

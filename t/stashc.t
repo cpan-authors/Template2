@@ -107,3 +107,26 @@ NEW
 -- expect --
 original
 
+-- test --
+-- name _CLASS as a macro argument does not open objects as hashes --
+[% VIEW v; END;
+   MACRO read_view  BLOCK; TRY; v.keys.size;       CATCH; 'refused'; END; END;
+   MACRO write_view BLOCK; TRY; v.prefix = 'new/'; CATCH; 'refused'; END; END;
+   read_view(_CLASS = 'Template::View');
+   ' ';
+   write_view(_CLASS = 'Template::View');
+%]
+-- expect --
+refused refused
+
+-- test --
+-- name _CLASS imported in a macro does not open objects as hashes --
+[% VIEW v; END;
+   MACRO read_view BLOCK;
+     import({ '_CLASS' => 'Template::View' });
+     TRY; v.keys.size; CATCH; 'refused'; END;
+   END;
+   read_view;
+%]
+-- expect --
+refused

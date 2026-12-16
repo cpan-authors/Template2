@@ -130,7 +130,6 @@ sub new {
         %$params,
         %$ROOT_OPS,
         '_PARENT' => undef,
-        '_CLASS'  => $class,
     };
 
     bless $self, $class;
@@ -424,7 +423,8 @@ sub _dotop {
         $rootref = 'ARRAY';
         $root = [$root];
     }
-    if ($rootref eq $self->{_CLASS} || $rootref eq 'HASH') {
+    # the stash class comes from ref($self): stash members are template-writable
+    if ($rootref eq ref($self) || $rootref eq 'HASH') {
         # if $root is a regular HASH or a Template::Stash kinda HASH (the
         # *real* root of everything).  We first lookup the named key
         # in the hash, or create an empty hash in its place if undefined
@@ -614,7 +614,7 @@ sub _assign {
     return undef                                                ## RETURN
         unless $root and defined $item and $item !~ /^[\._]/;
 
-    if ($rootref eq 'HASH' || $rootref eq $self->{_CLASS}) {
+    if ($rootref eq 'HASH' || $rootref eq ref($self)) {
         # if the root is a hash we set the named key
         return ($root->{ $item } = $value)                      ## RETURN
             unless $default && $root->{ $item };

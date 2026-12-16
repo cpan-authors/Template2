@@ -391,7 +391,7 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
             
             if (!result) {
                 /* failed to call object method, so try some fallbacks */
-                if (SvTYPE(SvRV(root)) == SVt_PVHV) {
+                if (SvROK(root) && SvTYPE(SvRV(root)) == SVt_PVHV) {
                     /* hash based object - first try to fetch item */
                     switch(tt_fetch_item(aTHX_ root, key_sv, args, &result)) {
                     case TT_RET_OK:
@@ -410,7 +410,7 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                         /* hash_op() will also try list_op([$hash]) */
                     }
                 }
-                else if (SvTYPE(SvRV(root)) == SVt_PVAV) {
+                else if (SvROK(root) && SvTYPE(SvRV(root)) == SVt_PVAV) {
                     /* list based object - first try to fetch item */
                     switch (tt_fetch_item(aTHX_ root, key_sv, args, &result)) {
                     case TT_RET_OK:
@@ -747,6 +747,14 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
     
         if (!root || !SvOK(root))
             return root;
+
+        /* the parent owns root; the next step may run code that deletes
+         * or replaces it, so walk on through a mortal ref of our own */
+        if (SvROK(root) && (value || i + 2 < end_loop)) {
+            SV *held = sv_newmortal();
+            sv_setsv_flags(held, root, SV_NOSTEAL);
+            root = held;
+        }
     }
 
     if (value && SvROK(root)) {
@@ -1058,6 +1066,9 @@ static SV *list_dot_join(pTHX_ AV *list, AV *args) {
         joint = " ";
         jlen = 1;
     }
+
+    /* code refs called below may drop the last reference to the list */
+    sv_2mortal(SvREFCNT_inc((SV *) list));
 
     retval = newSVpvn("", 0);
     size = av_len(list);

@@ -97,6 +97,25 @@ sub compare_overload {
     die "Mayhem!";
 }
 
+#-----------------------------------------------------------------------
+# an object whose stringification deletes an entry from a given hash
+#-----------------------------------------------------------------------
+
+package Dropper;
+
+use overload ('""' => 'drop', fallback => 1);
+
+sub new {
+    my ($class, $hash, $item, $text) = @_;
+    bless { hash => $hash, item => $item, text => $text }, $class;
+}
+
+sub drop {
+    my $self = shift;
+    delete $self->{ hash }->{ $self->{ item } };
+    return $self->{ text };
+}
+
 
 
 package main;
@@ -138,7 +157,9 @@ my $data = {
         eval "use No::Such::Module::Exists";
         return "str_eval_die returned";
     },
+    outer   => { inner => { a => 'A', b => 'B', c => 'C' } },
 };
+$data->{ dropkeys } = [ Dropper->new($data->{ outer }, 'inner', 'a'), 'b', 'c' ];
 
 my $stash = Template::Stash::XS->new($data);
 
@@ -469,3 +490,37 @@ After
 -- expect --
 str_eval_die returned
 
+
+#------------------------------------------------------------------------
+# a hash or list in the middle of a dotted variable has to survive the
+# step that works on it, even if code run by that step takes it out of
+# the hash that was holding it
+#------------------------------------------------------------------------
+
+-- test --
+-- name join list deleted by code ref --
+[% MACRO drop BLOCK; CALL page.delete('tags'); 'b'; END;
+   page = { tags => [ 'a', \drop, 'c', 'd', 'e', 'f', 'g', 'h' ] };
+   page.tags.join('-') %]
+[% page.tags.defined ? 'still there' : 'gone' %]
+-- expect --
+a-b-c-d-e-f-g-h
+gone
+
+-- test --
+-- name join list overwritten by code ref --
+[% page = { };
+   page.tags = [ 'a', \page.import({ tags => 'b' }), 'c', 'd', 'e', 'f', 'g', 'h' ];
+   page.tags.join('-') %]
+[% page.tags %]
+-- expect --
+a--c-d-e-f-g-h
+b
+
+-- test --
+-- name slice hash deleted by key --
+[% outer.inner.$dropkeys.join('-') %]
+[% outer.inner.defined ? 'still there' : 'gone' %]
+-- expect --
+A-B-C
+gone

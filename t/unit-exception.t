@@ -219,6 +219,41 @@ use Template::Exception;
        'exact match found even when generic appears first');
 }
 
+{
+    my $e = Template::Exception->new('foo.bar.baz', 'info');
+    is($e->select_handler('foo', 'foo.bar', 'foo.ba', 'bar'), 'foo.bar',
+       'closest parent wins, partial element does not match');
+    is($e->select_handler('foo.bar.baz.qux', '', '0'), undef,
+       'more specific and empty handlers do not match');
+}
+
+{
+    my $e = Template::Exception->new('foo..bar', 'info');
+    is($e->select_handler('foo'), 'foo', 'empty element: parent matches');
+    is($e->select_handler('foo', 'foo.'), 'foo.',
+       'empty element: closest parent matches');
+}
+
+{
+    my $e = Template::Exception->new('0.foo', 'info');
+    is($e->select_handler('0'), undef, 'false parent type is not matched');
+}
+
+{
+    # selecting a handler must stay quick however many elements the
+    # type has, since a type can be built from a variable
+    my $e = Template::Exception->new('foo' . ('.' x 100_000), 'info');
+    my $handler = eval {
+        local $SIG{ALRM} = sub { die "timeout\n" };
+        alarm 30;
+        my $h = $e->select_handler('bar', 'foo');
+        alarm 0;
+        $h;
+    };
+    alarm 0;
+    is($handler, 'foo', 'long dotted type matched in reasonable time');
+}
+
 #------------------------------------------------------------------------
 # info can hold a reference
 #------------------------------------------------------------------------

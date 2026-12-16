@@ -275,7 +275,10 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                             if ((svp = av_fetch(k_av, i, 0))) {
                                 SvGETMAGIC(*svp);
                                 t = SvPV(*svp, tlen);
-                                if((svp = hv_fetch(r_hv, t, tlen, FALSE))) {
+                                /* a private key yields undef in place */
+                                if (looks_private(aTHX_ t))
+                                    av_push(a_av, newSV(0));
+                                else if((svp = hv_fetch(r_hv, t, tlen, FALSE))) {
                                     SvGETMAGIC(*svp);
                                     av_push(a_av, SvREFCNT_inc(*svp));
                                 }

@@ -465,9 +465,13 @@ sub _dotop {
             && (! $atroot || $item eq 'import')) {
             @result = &$value($root, @$args);               ## @result
         }
-        elsif ( ref $item eq 'ARRAY' ) {
-            # hash slice
-            return [@$root{@$item}];                        ## RETURN
+        elsif ( ! $atroot && ref $item eq 'ARRAY' ) {
+            # hash slice of a plain hash: a private key yields undef in
+            # place; each key is stringified once, so the key checked is the key read
+            return [ map {                                  ## RETURN
+                my $key = defined $_ ? "$_" : '';
+                $PRIVATE && $key =~ /$PRIVATE/ ? undef : $root->{ $key };
+            } @$item ];
         }
     }
     elsif ($rootref eq 'ARRAY') {

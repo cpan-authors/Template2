@@ -169,6 +169,8 @@ t/stash-xs-unicode.t
 t/stash-xs.t
 t/stash.t
 t/stash_clone.t
+t/stash_root_slice.t
+t/stash_slice_private.t
 t/stashc.t
 t/stop.t
 t/strcat.t

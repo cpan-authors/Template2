@@ -424,7 +424,8 @@ sub _dotop {
         $root = [$root];
     }
     # the stash class comes from ref($self): stash members are template-writable
-    if ($rootref eq ref($self) || $rootref eq 'HASH') {
+    my $atroot = $rootref eq ref($self);
+    if ($atroot || $rootref eq 'HASH') {
         # if $root is a regular HASH or a Template::Stash kinda HASH (the
         # *real* root of everything).  We first lookup the named key
         # in the hash, or create an empty hash in its place if undefined
@@ -442,14 +443,19 @@ sub _dotop {
             # we create an intermediate hash if this is an lvalue
             return $root->{ $item } = { };                  ## RETURN
         }
-        elsif ($value = $HASH_OPS->{ $item }) {
+        # the root stash takes no vmethod but import and is never sliced
+        elsif (($value = $HASH_OPS->{ $item })
+            && (! $atroot || $item eq 'import')) {
             @result = &$value($root, @$args);               ## @result
         }
-        elsif (ref $item eq 'ARRAY') {
-            # hash slice
-            return [@$root{@$item}];                       ## RETURN
+        elsif (! $atroot && ref $item eq 'ARRAY') {
+            # hash slice: a private key yields undef in place
+            return [ map {                                 ## RETURN
+                my $key = defined $_ ? "$_" : '';
+                $key =~ /^[\._]/ ? undef : $root->{ $key };
+            } @$item ];
         }
-        elsif ($value = $SCALAR_OPS->{ $item }) {
+        elsif (! $atroot && ($value = $SCALAR_OPS->{ $item })) {
             #
             # Apply scalar ops to every hash element, in place.
             #

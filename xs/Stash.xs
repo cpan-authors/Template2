@@ -275,7 +275,8 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
 
                     debug("- auto-vivifying intermediate hash\n");
 
-                    if (hv_store(roothv, item, item_len, newhash, 0)) {
+                    /* a UTF8 key is passed to hv_store() as a negative length */
+                    if (hv_store(roothv, item, SvUTF8(key_sv) ? -(I32) item_len : (I32) item_len, newhash, 0)) {
                         /* trigger any tied magic to STORE value */
                         SvSETMAGIC(newhash);
                     }
@@ -305,7 +306,8 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                             if ((svp = av_fetch(k_av, i, 0))) {
                                 SvGETMAGIC(*svp);
                                 t = SvPV(*svp, tlen);
-                                if((svp = hv_fetch(r_hv, t, tlen, FALSE))) {
+                                /* a UTF8 key is passed to hv_fetch() as a negative length */
+                                if((svp = hv_fetch(r_hv, t, SvUTF8(*svp) ? -(I32) tlen : (I32) tlen, FALSE))) {
                                     SvGETMAGIC(*svp);
                                     av_push(a_av, SvREFCNT_inc(*svp));
                                 }

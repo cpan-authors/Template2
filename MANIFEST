@@ -116,6 +116,7 @@ t/debug.t
 t/directive.t
 t/directry.t
 t/document.t
+t/document_class_methods.t
 t/document_methods.t
 t/dumper.t
 t/error.t

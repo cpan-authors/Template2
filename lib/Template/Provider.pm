@@ -69,6 +69,11 @@ our $STAT_TTL = 1 unless defined $STAT_TTL;
 # maximum number of directories in an INCLUDE_PATH, to prevent runaways
 our $MAX_DIRS = 64 unless defined $MAX_DIRS;
 
+# limits on the negative (NOTFOUND) cache: how many paths it may hold,
+# and the longest path (in characters) that is worth remembering
+our $MAX_NOTFOUND      = 10000 unless defined $MAX_NOTFOUND;
+our $MAX_NOTFOUND_PATH = 1024 unless defined $MAX_NOTFOUND_PATH;
+
 # UNICODE is supported in versions of Perl from 5.007 onwards
 our $UNICODE = $] > 5.007 ? 1 : 0;
 
@@ -477,8 +482,17 @@ sub _fetch {
     ($template, $error) = $self->_load($name, $t_name);
 
     if ($error) {
-        # Template could not be fetched.  Add to the negative/notfound cache.
-        $self->{ NOTFOUND }->{ $name } = time;
+        # Template could not be fetched.  Add to the negative/notfound cache,
+        # emptied first when full so it cannot grow with each missing name.
+        if (length $name <= $MAX_NOTFOUND_PATH) {
+            my $notfound = $self->{ NOTFOUND };
+            %$notfound = () if keys %$notfound >= $MAX_NOTFOUND;
+            $notfound->{ $name } = time;
+        }
+
+        # forget the compiled filename that _compiled_is_current() cached
+        delete $self->{ COMPILEDPATH }->{ $name };
+
         return ( $template, $error );
     }
 

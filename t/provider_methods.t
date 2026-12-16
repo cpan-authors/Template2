@@ -636,6 +636,35 @@ subtest 'negative cache expires after STAT_TTL' => sub {
     ok($p->{NOTFOUND}{$path} >= time() - 1, 'NOTFOUND timestamp refreshed');
 };
 
+subtest 'negative cache is bounded' => sub {
+    local $Template::Provider::MAX_NOTFOUND      = 100;
+    local $Template::Provider::MAX_NOTFOUND_PATH = 1024;
+    my $tmpdir = tempdir(CLEANUP => 1);
+    my $p = Template::Provider->new({
+        INCLUDE_PATH => [$absdir],
+        COMPILE_DIR  => $tmpdir,
+        STAT_TTL     => 60,
+    });
+
+    $p->fetch("no_such_tmpl_$_") for 1 .. 1000;
+    cmp_ok(scalar keys %{ $p->{NOTFOUND} }, '<=', 100,
+        'NOTFOUND does not grow with the number of missing templates');
+    cmp_ok(scalar keys %{ $p->{COMPILEDPATH} || {} }, '<=', 100,
+        'nor does COMPILEDPATH');
+
+    my $path = File::Spec->catfile($absdir, 'no_such_tmpl_1000');
+    ok($p->{NOTFOUND}{$path}, 'most recent missing template is remembered');
+
+    my $long = 'x' x 2000;
+    my ($data, $error) = $p->fetch($long);
+    is($error, STATUS_DECLINED, 'missing template with a long name is declined');
+    ok(!exists $p->{NOTFOUND}{ File::Spec->catfile($absdir, $long) },
+        'but not remembered');
+
+    ($data, $error) = $p->fetch('foo');
+    ok(!$error, 'existing template is still found');
+};
+
 #=======================================================================
 # _compiled_filename()
 #=======================================================================

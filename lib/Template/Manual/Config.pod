@@ -1412,6 +1412,13 @@ of going to look for it again.  This is useful when an C<INCLUDE_PATH> includes
 multiple providers, ensuring that the request is passed down through the
 providers as quickly as possible.
 
+C<CACHE_SIZE> does not apply to the negative cache.  That cache has a limit
+of its own: it keeps at most C<$Template::Provider::MAX_NOTFOUND> paths
+(C<10000> by default) and is emptied whenever the limit is reached, so that
+it cannot grow without bound when many different missing templates are
+requested.  Paths longer than C<$Template::Provider::MAX_NOTFOUND_PATH>
+characters (C<1024> by default) are not remembered.
+
 =head2 STAT_TTL
 
 This value can be set to control how long the L<Template::Provider> will keep a

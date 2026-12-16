@@ -347,6 +347,9 @@ sub parse {
     my $variables = $self->{ VARIABLES } = { };
     $self->{ DEFBLOCKS } = [ ];
 
+    # a template that failed to parse may have left blocks open
+    $self->{ IN_BLOCK } = [ ];
+
     $self->{ _ERROR } = '';
 
     # split file into TEXT/DIRECTIVE chunks

@@ -324,6 +324,22 @@ Hello World!
 <!-- Goodbye, cruel World -->
 
 -- test --
+# the alias defined above is gone in the next process() call (AUTO_RESET)
+[% TRY; "Goodbye, cruel World" FILTER comment; CATCH; error.info; END %]
+-- expect --
+comment: filter not found
+
+-- test --
+[% FILTER html = upper; END; "<b>bold</b>" | html %]
+-- expect --
+<B>BOLD</B>
+
+-- test --
+[% "<b>bold</b>" | html %]
+-- expect --
+&lt;b&gt;bold&lt;/b&gt;
+
+-- test --
 [% FILTER format %]
 Hello World!
 [% END %]

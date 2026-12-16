@@ -164,6 +164,7 @@ t/README
 t/ref.t
 t/scalar.t
 t/service.t
+t/service_state.t
 t/skel.t
 t/stash-xs-unicode.t
 t/stash-xs.t

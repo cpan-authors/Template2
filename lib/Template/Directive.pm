@@ -995,9 +995,9 @@ sub macro {
     \$_tt_params = { \%_tt_args, %\$_tt_params };
 
     my \$stash = \$context->localise(\$_tt_params);
-    eval {
+    eval { MACRO: {
 $block
-    };
+    } };
     \$stash = \$context->delocalise();
     die \$@ if \$@;
     return \$output;
@@ -1014,9 +1014,9 @@ EOF
     my \$output = '';
 
     my \$stash = \$context->localise(\$_tt_params);
-    eval {
+    eval { MACRO: {
 $block
-    };
+    } };
     \$stash = \$context->delocalise();
     die \$@ if \$@;
     return \$output;

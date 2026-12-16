@@ -64,4 +64,13 @@ foreach my $stash (@stashes) {
     is( $out, '1,3 2', "$stash: hash slice and import" );
 }
 
+# a template's ${name} is a string, but Perl code can still pass get() a
+# list as the variable name
+foreach my $stash (@stashes) {
+    eval "require $stash; 1" || die $@;
+    my $s   = $stash->new({ grab => sub { 'out' }, a => 1 });
+    my $got = $s->get([ [ 'grab', 'a' ], 0 ]);
+    ok( ref $got ne 'ARRAY', "$stash: get() with a list name does not slice the root" );
+}
+
 done_testing();

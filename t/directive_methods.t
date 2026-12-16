@@ -354,8 +354,11 @@ subtest 'while()' => sub {
 subtest 'while() $WHILE_MAX' => sub {
     local $Template::Directive::WHILE_MAX = 500;
     my $w = $d->while('1', 'body;');
-    like($w, qr/\$_tt_failsafe = 500/, 'uses current $WHILE_MAX value');
-    like($w, qr/> 500\b/,              '$WHILE_MAX in error message');
+    like($w, qr/\$_tt_failsafe = \$Template::Directive::WHILE_MAX;/,
+         'reads $WHILE_MAX at run time');
+    like($w, qr/> \$Template::Directive::WHILE_MAX iterations/,
+         '$WHILE_MAX in error message');
+    unlike($w, qr/500/, 'compile-time value not baked in');
 };
 
 #-----------------------------------------------------------------------

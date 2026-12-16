@@ -235,7 +235,8 @@ subtest 'template() with prefix' => sub {
 subtest 'template() invalid prefix throws' => sub {
     my $ctx = Template::Context->new({
         INCLUDE_PATH => "$dir/src",
-        PREFIX_MAP => {},
+        # a prefix is only parsed when PREFIX_MAP has entries
+        PREFIX_MAP => { src => [ Template::Provider->new({ INCLUDE_PATH => "$dir/src" }) ] },
     });
     eval { $ctx->template('badprefix:foo') };
     ok($@, 'throws on invalid prefix');
@@ -476,7 +477,8 @@ subtest 'insert() with prefix' => sub {
 subtest 'insert() invalid prefix throws' => sub {
     my $ctx = Template::Context->new({
         INCLUDE_PATH => "$dir/src",
-        PREFIX_MAP => {},
+        # a prefix is only parsed when PREFIX_MAP has entries
+        PREFIX_MAP => { src => [ Template::Provider->new({ INCLUDE_PATH => "$dir/src" }) ] },
     });
     eval { $ctx->insert('badprefix:foo') };
     ok($@, 'insert throws on invalid prefix');

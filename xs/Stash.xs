@@ -82,10 +82,12 @@ static SV*      fold_results(pTHX_ I32);
 static SV*      find_perl_op(pTHX_ char*, char*);
 static AV*      mk_mortal_av(pTHX_ SV*, AV*, SV*);
 static SV*      do_getset(pTHX_ SV*, AV*, SV*, int);
+static SV*      hold_ident_key(pTHX_ SV*);
 static AV*      convert_dotted_string(pTHX_ const char*, I32);
 static int      get_debug_flag(pTHX_ SV*);
 static int      cmp_arg(const void *, const void *);
 static int      looks_private(pTHX_ const char*);
+static SV*      stable_key(pTHX_ SV*, SV*);
 static void     die_object(pTHX_ SV *);
 static struct xs_arg *find_xs_op(char *);
 static SV*      list_dot_first(pTHX_ AV*, AV*);
@@ -130,6 +132,27 @@ static const struct xs_arg {
     { "size",    list_dot_size,    NULL,            NULL                },
     { "values",  NULL,             hash_dot_values, NULL                },
 };
+
+
+
+/* Stringifies an overloaded object key once, holding root meanwhile, and
+ * returns the text as a mortal copy; any other key is returned as is.
+ * Overload code may answer differently per call or free root. */
+
+static SV *stable_key(pTHX_ SV *root, SV *key_sv) {
+    SV *copy;
+
+    if (!SvROK(key_sv) || !SvAMAGIC(key_sv))
+        return key_sv;
+
+    if (root)
+        sv_2mortal(SvREFCNT_inc(root));
+
+    copy = sv_newmortal();
+    sv_copypv(copy, key_sv);
+
+    return copy;
+}
 
 
 
@@ -212,9 +235,13 @@ static TT_RET tt_fetch_item(pTHX_ SV *root, SV *key_sv, AV *args, SV **result) {
 static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
     dSP;
     STRLEN item_len;
-    char *item = SvPV(key_sv, item_len);
+    char *item;
     SV *result = &PL_sv_undef;
     I32 atroot;
+
+    /* every later use of the key sees one stringification of it */
+    key_sv = stable_key(aTHX_ root, key_sv);
+    item = SvPV(key_sv, item_len);
 
 #ifndef WIN32
     debug("dotop(%s)\n", item);
@@ -248,7 +275,8 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
 
                     debug("- auto-vivifying intermediate hash\n");
 
-                    if (hv_store(roothv, item, item_len, newhash, 0)) {
+                    /* a UTF8 key is passed to hv_store() as a negative length */
+                    if (hv_store(roothv, item, SvUTF8(key_sv) ? -(I32) item_len : (I32) item_len, newhash, 0)) {
                         /* trigger any tied magic to STORE value */
                         SvSETMAGIC(newhash);
                     }
@@ -271,11 +299,15 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                         STRLEN tlen;
                         SV **svp;
                         
+                        /* stringifying a key may free the hash: hold it */
+                        sv_2mortal(SvREFCNT_inc((SV *) r_hv));
+
                         for (i = 0; i <= av_len(k_av); i++) {
                             if ((svp = av_fetch(k_av, i, 0))) {
                                 SvGETMAGIC(*svp);
                                 t = SvPV(*svp, tlen);
-                                if((svp = hv_fetch(r_hv, t, tlen, FALSE))) {
+                                /* a UTF8 key is passed to hv_fetch() as a negative length */
+                                if((svp = hv_fetch(r_hv, t, SvUTF8(*svp) ? -(I32) tlen : (I32) tlen, FALSE))) {
                                     SvGETMAGIC(*svp);
                                     av_push(a_av, SvREFCNT_inc(*svp));
                                 }
@@ -349,8 +381,8 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
 #if PERL_VERSION >= 19
                     char throw_str[THROW_SIZE+1];
 #endif
-                    (void) POPs;                /* remove undef from stack */
-                    PUTBACK;
+                    /* a G_ARRAY call that dies under G_EVAL leaves the
+                     * stack at the mark: nothing to pop here */
                     result = NULL;
                     
                     /* if we get an exception object throw ($@ is a
@@ -375,9 +407,12 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                         snprintf(throw_str, THROW_SIZE, throw_fmt, item, HvNAME(stash));
                         throw_str[THROW_SIZE] = '\0';
 #endif
-                        if (
+                        /* missing only if the class defines no such method
+                         * (AUTOLOAD ran) and the error starts with Perl's
+                         * missing-method text; a defined method's die is real */
+                        if (gv_fetchmethod_autoload(stash, item, 0) ||
 #if PERL_VERSION >= 19
-                            ! strstr( SvPV(ERRSV, PL_na), throw_str)
+                            strncmp( SvPV(ERRSV, PL_na), throw_str, strlen(throw_str))
 #else
                             ! strstr( SvPV(ERRSV, PL_na), "Undefined subroutine")
 #endif
@@ -391,7 +426,7 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
             
             if (!result) {
                 /* failed to call object method, so try some fallbacks */
-                if (SvTYPE(SvRV(root)) == SVt_PVHV) {
+                if (SvROK(root) && SvTYPE(SvRV(root)) == SVt_PVHV) {
                     /* hash based object - first try to fetch item */
                     switch(tt_fetch_item(aTHX_ root, key_sv, args, &result)) {
                     case TT_RET_OK:
@@ -410,7 +445,7 @@ static SV *dotop(pTHX_ SV *root, SV *key_sv, AV *args, int flags) {
                         /* hash_op() will also try list_op([$hash]) */
                     }
                 }
-                else if (SvTYPE(SvRV(root)) == SVt_PVAV) {
+                else if (SvROK(root) && SvTYPE(SvRV(root)) == SVt_PVAV) {
                     /* list based object - first try to fetch item */
                     switch (tt_fetch_item(aTHX_ root, key_sv, args, &result)) {
                     case TT_RET_OK:
@@ -496,11 +531,14 @@ static SV *assign(pTHX_ SV *root, SV *key_sv, AV *args, SV *value, int flags) {
     HV *roothv;
     AV *rootav;
     STRLEN key_len;
-    char *key = SvPV(key_sv, key_len);
-    char *key2 = SvPV(key_sv, key_len);     /* TMP DEBUG HACK */
+    char *key;
+
+    /* the key text and its length come from one stringification */
+    key_sv = stable_key(aTHX_ root, key_sv);
+    key = SvPV(key_sv, key_len);
 
 #ifndef WIN32
-    debug("assign(%s)\n", key2);
+    debug("assign(%s)\n", key);
 #endif
 
     /* negative key_len is used to indicate UTF8 string */
@@ -712,6 +750,10 @@ static SV* fold_results(pTHX_ I32 count) {
  * Skips the last if ''value'' is non-NULL.
  * If ''value'' is non-NULL, calls assign() to do the assignment.
  *
+ * The array may live in a template variable ([% ${x} %]) that code run
+ * by dotop() changes or frees, so the array, its keys and argument lists
+ * are held for the time they are used.
+ *
  * SV *root; AV *ident_av; SV *value; int flags;
  *
 */
@@ -720,6 +762,8 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
     SV *key;
     SV **svp;
     I32 end_loop, i, size = av_len(ident_av);
+
+    sv_2mortal(SvREFCNT_inc((SV *) ident_av));
 
     if (value) {
         /* make some adjustments for assign mode */
@@ -733,13 +777,13 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
         if (!(svp = av_fetch(ident_av, i, FALSE)))
             croak(TT_STASH_PKG " %cet: bad element %i", value ? 's' : 'g', i);
 
-        key = *svp;
+        key = hold_ident_key(aTHX_ *svp);
 
         if (!(svp = av_fetch(ident_av, i + 1, FALSE)))
             croak(TT_STASH_PKG " %cet: bad arg. %i", value ? 's' : 'g', i + 1);
 
         if (SvROK(*svp) && SvTYPE(SvRV(*svp)) == SVt_PVAV)
-            key_args = (AV *) SvRV(*svp);
+            key_args = (AV *) sv_2mortal(SvREFCNT_inc(SvRV(*svp)));
         else
             key_args = Nullav;
                 
@@ -747,6 +791,14 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
     
         if (!root || !SvOK(root))
             return root;
+
+        /* the parent owns root; the next step may run code that deletes
+         * or replaces it, so walk on through a mortal ref of our own */
+        if (SvROK(root) && (value || i + 2 < end_loop)) {
+            SV *held = sv_newmortal();
+            sv_setsv_flags(held, root, SV_NOSTEAL);
+            root = held;
+        }
     }
 
     if (value && SvROK(root)) {
@@ -755,13 +807,13 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
         if (!(svp = av_fetch(ident_av, size - 1, FALSE)))
             croak(TT_STASH_PKG ": set bad ident element at %i", i);
 
-        key = *svp;
+        key = hold_ident_key(aTHX_ *svp);
 
         if (!(svp = av_fetch(ident_av, size, FALSE)))
             croak(TT_STASH_PKG ": set bad ident argument at %i", i + 1);
         
         if (SvROK(*svp) && SvTYPE(SvRV(*svp)) == SVt_PVAV)
-            key_args = (AV *) SvRV(*svp);
+            key_args = (AV *) sv_2mortal(SvREFCNT_inc(SvRV(*svp)));
         else
             key_args = Nullav;
 
@@ -769,6 +821,16 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
     }
 
     return root;
+}
+
+/* Returns a mortal hold on an identifier key: a counted reference when
+ * the list owns it alone, else a copy, since a shared one (a hash slice
+ * value) may be assigned in place while dotop() reads its text. */
+static SV *hold_ident_key(pTHX_ SV *sv) {
+    if (SvREFCNT(sv) > 1)
+        return sv_mortalcopy(sv);
+
+    return sv_2mortal(SvREFCNT_inc(sv));
 }
 
 #define TT_BUFF_SIZE    64
@@ -1047,17 +1109,19 @@ static SV *list_dot_first(pTHX_ AV *list, AV *args) {
 /* list.join */
 static SV *list_dot_join(pTHX_ AV *list, AV *args) {
     SV **svp;
-    SV *item, *retval;
+    SV *item, *retval, *joint;
     I32 size, i;
-    STRLEN jlen;
-    char *joint;
 
-    if (args && (svp = av_fetch(args, 0, FALSE)) != NULL) {
-        joint = SvPV(*svp, jlen);
-    } else {
-        joint = " ";
-        jlen = 1;
-    }
+    /* code run below may drop the last reference to the list */
+    sv_2mortal(SvREFCNT_inc((SV *) list));
+
+    /* the separator is copied once: code refs called below may change it,
+     * and sv_catsv() reconciles its UTF-8 flag with that of retval */
+    joint = sv_newmortal();
+    if (args && (svp = av_fetch(args, 0, FALSE)) != NULL)
+        sv_copypv(joint, *svp);
+    else
+        sv_setpvn(joint, " ", 1);
 
     retval = newSVpvn("", 0);
     size = av_len(list);
@@ -1071,7 +1135,7 @@ static SV *list_dot_join(pTHX_ AV *list, AV *args) {
                 sv_catsv(retval, item);
             }
             if (i != size)
-                sv_catpvn(retval, joint, jlen);
+                sv_catsv(retval, joint);
         }
     }
     return sv_2mortal(retval);

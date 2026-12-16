@@ -143,6 +143,7 @@ t/lib/Template/Plugin/ProcBar.pm
 t/lib/Template/Plugin/ProcFoo.pm
 t/lib/Template/Plugin/Simple.pm
 t/list.t
+t/list_modified.t
 t/load_order_vmethods_stash.t
 t/macro.t
 t/math.t
@@ -180,6 +181,7 @@ t/stash-xs-unicode.t
 t/stash-xs.t
 t/stash.t
 t/stash_clone.t
+t/stash_key_object.t
 t/stashc.t
 t/stop.t
 t/strcat.t

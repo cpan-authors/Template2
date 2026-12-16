@@ -466,6 +466,11 @@ sub _dotop {
     # return undef without an error if either side of the dot is unviable
     return undef unless defined($root) and defined($item);
 
+    # a key which is an object may stringify through an overload, which
+    # runs code and need not give the same text twice: take its text once,
+    # now, so the private check and the lookup agree on what the key is
+    $item = "$item" if blessed $item;
+
     # or if an attempt is made to access a private member, starting _ or .
     return undef if $PRIVATE && $item =~ /$PRIVATE/;
 
@@ -490,8 +495,10 @@ sub _dotop {
             @result = &$value($root, @$args);               ## @result
         }
         elsif ( ref $item eq 'ARRAY' ) {
-            # hash slice
-            return [@$root{@$item}];                        ## RETURN
+            # hash slice: take a copy of the keys and look them up one
+            # by one, see list_sort() in Template::VMethods for why
+            my @keys = @$item;
+            return [ map { $root->{ $_ } } @keys ];         ## RETURN
         }
     }
     elsif ($rootref eq 'ARRAY') {
@@ -506,8 +513,10 @@ sub _dotop {
             @result = &$value(@$args);                      ## @result
         }
         elsif ( ref $item eq 'ARRAY' ) {
-            # array slice
-            return [@$root[@$item]];                        ## RETURN
+            # array slice: take a copy of the indices and fetch them one
+            # by one, see list_sort() in Template::VMethods for why
+            my @index = @$item;
+            return [ map { $root->[$_] } @index ];          ## RETURN
         }
     }
 
@@ -559,8 +568,9 @@ sub _dotop {
                     @result = &$value(@$args);                      ## @result
                 }
                 elsif ( ref $item eq 'ARRAY' ) {
-                    # array slice
-                    return [@$root[@$item]];                        ## RETURN
+                    # array slice, done the same way as above
+                    my @index = @$item;
+                    return [ map { $root->[$_] } @index ];  ## RETURN
                 }
             }
             elsif ($value = $SCALAR_OPS->{ $item }) {
@@ -629,6 +639,9 @@ sub _assign {
 
     # return undef without an error if either side of the dot is unviable
     return undef unless $root and defined $item;
+
+    # take the text of an object key once, as in _dotop()
+    $item = "$item" if blessed $item;
 
     # or if an attempt is made to update a private member, starting _ or .
     return undef if $PRIVATE && $item =~ /$PRIVATE/;

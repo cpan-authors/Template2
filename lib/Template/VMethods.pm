@@ -379,6 +379,8 @@ sub text_dquote {
 sub hash_item {
     my ($hash, $item) = @_;
     $item //= '';
+    # one stringification of an object key for both the check and the lookup
+    $item = "$item" if blessed $item;
     return if $PRIVATE && $item =~ /$PRIVATE/;
     $hash->{ $item };
 }
@@ -460,13 +462,13 @@ sub hash_import {
 }
 
 sub hash_sort {
-    my ($hash) = @_;
-    [ sort { lc $hash->{$a} cmp lc $hash->{$b} } (keys %$hash) ];
+    my %copy = %{ $_[0] };                  # private copy, see list_sort()
+    [ sort { lc $copy{$a} cmp lc $copy{$b} } (keys %copy) ];
 }
 
 sub hash_nsort {
-    my ($hash) = @_;
-    [ sort { $hash->{$a} <=> $hash->{$b} } (keys %$hash) ];
+    my %copy = %{ $_[0] };                  # private copy, see list_sort()
+    [ sort { $copy{$a} <=> $copy{$b} } (keys %copy) ];
 }
 
 
@@ -490,7 +492,8 @@ sub list_hash {
         return { map { ($n++, $_) } @$list };
     }
     no warnings;
-    return { @$list };
+    my @items = @$list;                     # private copy, see list_sort()
+    return { @items };
 }
 
 sub list_push {
@@ -560,12 +563,14 @@ sub list_reverse {
 sub list_grep {
     my ($list, $pattern) = @_;
     $pattern = '' unless defined $pattern;
-    return [ grep /$pattern/, @$list ];
+    my @items = @$list;                     # private copy, see list_sort()
+    return [ grep /$pattern/, @items ];
 }
 
 sub list_join {
     my ($list, $joint) = @_;
-    join($joint // ' ', map { $_ // '' } @$list);
+    my @items = @$list;                     # private copy, see list_sort()
+    join($joint // ' ', map { $_ // '' } @items);
 }
 
 sub _list_sort_make_key {
@@ -590,22 +595,28 @@ sub _list_sort_make_key {
 sub list_sort {
     my ($list, @fields) = @_;
     return $list unless @$list > 1;         # no need to sort 1 item lists
+
+    # sort a private copy: reading an item may run template code that
+    # removes items from the list, and the Perl stack does not hold them
+    my @items = @$list;
+
     return [
         @fields                          # Schwartzian Transform
         ?   map  { $_->[0] }                # for case insensitivity
             sort { $a->[1] cmp $b->[1] }
             map  { [ $_, _list_sort_make_key($_, \@fields) ] }
-            @$list
+            @items
         :   map  { $_->[0] }
             sort { $a->[1] cmp $b->[1] }
             map  { [ $_, lc $_ ] }
-            @$list,
+            @items,
     ];
 }
 
 sub list_nsort {
     my ($list, @fields) = @_;
     return $list unless @$list > 1;     # no need to sort 1 item lists
+    my @items = @$list;                     # private copy, see list_sort()
 
     my $sort = sub {
         my $cmp;
@@ -627,12 +638,13 @@ sub list_nsort {
         $cmp;
     };
 
-    return [ sort $sort @{ $list } ];
+    return [ sort $sort @items ];
 }
 
 sub list_unique {
     my %u;
-    [ grep { ++$u{$_} == 1 } @{$_[0]} ];
+    my @items = @{$_[0]};                   # private copy, see list_sort()
+    [ grep { ++$u{$_} == 1 } @items ];
 }
 
 sub list_import {

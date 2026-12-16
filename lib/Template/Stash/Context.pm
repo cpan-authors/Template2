@@ -70,6 +70,7 @@ package Template::Stash::Context;
 use strict;
 use warnings;
 use base 'Template::Stash';
+use Scalar::Util qw( blessed );
 
 our $VERSION = '3.106';
 our $DEBUG   = 0 unless defined $DEBUG;
@@ -411,6 +412,9 @@ sub _dotop {
 #    print STDERR "_dotop(root=$root, item=$item, args=[@$args])\n"
 #       if $DEBUG;
 
+    # take the text of an object key once, as in Template::Stash::_dotop()
+    $item = "$item" if blessed $item;
+
     # return undef without an error if either side of the dot is unviable
     # or if an attempt is made to access a private member, starting _ or .
     return undef
@@ -446,8 +450,10 @@ sub _dotop {
             @result = &$value($root, @$args);               ## @result
         }
         elsif (ref $item eq 'ARRAY') {
-            # hash slice
-            return [@$root{@$item}];                       ## RETURN
+            # hash slice: take a copy of the keys and look them up one
+            # by one, see list_sort() in Template::VMethods for why
+            my @keys = @$item;
+            return [ map { $root->{ $_ } } @keys ];         ## RETURN
         }
         elsif ($value = $SCALAR_OPS->{ $item }) {
             #
@@ -483,8 +489,10 @@ sub _dotop {
             return $retVal if ( $ret );                     ## RETURN
         }
         elsif (ref $item eq 'ARRAY' ) {
-            # array slice
-            return [@$root[@$item]];                        ## RETURN
+            # array slice: take a copy of the indices and fetch them one
+            # by one, see list_sort() in Template::VMethods for why
+            my @index = @$item;
+            return [ map { $root->[$_] } @index ];          ## RETURN
         }
     }
 
@@ -608,6 +616,9 @@ sub _assign {
 #    print(STDERR "_assign(root=$root, item=$item, args=[@$args], \n",
 #                         "value=$value, default=$default)\n")
 #       if $DEBUG;
+
+    # take the text of an object key once, as in Template::Stash::_dotop()
+    $item = "$item" if blessed $item;
 
     # return undef without an error if either side of the dot is unviable
     # or if an attempt is made to update a private member, starting _ or .

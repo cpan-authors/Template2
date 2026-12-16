@@ -49,7 +49,11 @@ my $data = {
         key  => 'value',
         ключ => 'значение'
     },
-    str => 'щука'
+    str => 'щука',
+    wide   => [ "\x{263a}", '', 'b' ],
+    bytes  => [ "\xE9", 'b' ],
+    latin1 => "\xB7",              # a Latin-1 byte string, UTF8 flag off
+    arrow  => "\x{2192}",
 };
 
 
@@ -86,3 +90,23 @@ hash.$value = hash.[% value %] = [% hash.$value %]
 -- expect --
 value = значение
 hash.$value = hash.значение = ключ
+
+-- test --
+-- name join UTF8 items with a non-UTF8 separator --
+[% joined = wide.join(latin1) -%]
+joined = [% joined %]
+joined.length = [% joined.length %]
+joined.substr(-2) = [% joined.substr(-2) %]
+-- expect --
+joined = ☺··b
+joined.length = 4
+joined.substr(-2) = ·b
+
+-- test --
+-- name join non-UTF8 items with a UTF8 separator --
+[% joined = bytes.join(arrow) -%]
+joined = [% joined %]
+joined.length = [% joined.length %]
+-- expect --
+joined = é→b
+joined.length = 3

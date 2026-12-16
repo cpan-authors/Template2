@@ -82,6 +82,7 @@ static SV*      fold_results(pTHX_ I32);
 static SV*      find_perl_op(pTHX_ char*, char*);
 static AV*      mk_mortal_av(pTHX_ SV*, AV*, SV*);
 static SV*      do_getset(pTHX_ SV*, AV*, SV*, int);
+static SV*      hold_ident_key(pTHX_ SV*);
 static AV*      convert_dotted_string(pTHX_ const char*, I32);
 static int      get_debug_flag(pTHX_ SV*);
 static int      cmp_arg(const void *, const void *);
@@ -712,6 +713,10 @@ static SV* fold_results(pTHX_ I32 count) {
  * Skips the last if ''value'' is non-NULL.
  * If ''value'' is non-NULL, calls assign() to do the assignment.
  *
+ * The array may live in a template variable ([% ${x} %]) that code run
+ * by dotop() changes or frees, so the array, its keys and argument lists
+ * are held for the time they are used.
+ *
  * SV *root; AV *ident_av; SV *value; int flags;
  *
 */
@@ -720,6 +725,8 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
     SV *key;
     SV **svp;
     I32 end_loop, i, size = av_len(ident_av);
+
+    sv_2mortal(SvREFCNT_inc((SV *) ident_av));
 
     if (value) {
         /* make some adjustments for assign mode */
@@ -733,13 +740,13 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
         if (!(svp = av_fetch(ident_av, i, FALSE)))
             croak(TT_STASH_PKG " %cet: bad element %i", value ? 's' : 'g', i);
 
-        key = *svp;
+        key = hold_ident_key(aTHX_ *svp);
 
         if (!(svp = av_fetch(ident_av, i + 1, FALSE)))
             croak(TT_STASH_PKG " %cet: bad arg. %i", value ? 's' : 'g', i + 1);
 
         if (SvROK(*svp) && SvTYPE(SvRV(*svp)) == SVt_PVAV)
-            key_args = (AV *) SvRV(*svp);
+            key_args = (AV *) sv_2mortal(SvREFCNT_inc(SvRV(*svp)));
         else
             key_args = Nullav;
                 
@@ -763,13 +770,13 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
         if (!(svp = av_fetch(ident_av, size - 1, FALSE)))
             croak(TT_STASH_PKG ": set bad ident element at %i", i);
 
-        key = *svp;
+        key = hold_ident_key(aTHX_ *svp);
 
         if (!(svp = av_fetch(ident_av, size, FALSE)))
             croak(TT_STASH_PKG ": set bad ident argument at %i", i + 1);
         
         if (SvROK(*svp) && SvTYPE(SvRV(*svp)) == SVt_PVAV)
-            key_args = (AV *) SvRV(*svp);
+            key_args = (AV *) sv_2mortal(SvREFCNT_inc(SvRV(*svp)));
         else
             key_args = Nullav;
 
@@ -777,6 +784,16 @@ static SV* do_getset(pTHX_ SV *root, AV *ident_av, SV *value, int flags) {
     }
 
     return root;
+}
+
+/* Returns a mortal hold on an identifier key: a counted reference when
+ * the list owns it alone, else a copy, since a shared one (a hash slice
+ * value) may be assigned in place while dotop() reads its text. */
+static SV *hold_ident_key(pTHX_ SV *sv) {
+    if (SvREFCNT(sv) > 1)
+        return sv_mortalcopy(sv);
+
+    return sv_2mortal(SvREFCNT_inc(sv));
 }
 
 #define TT_BUFF_SIZE    64
@@ -1055,20 +1072,19 @@ static SV *list_dot_first(pTHX_ AV *list, AV *args) {
 /* list.join */
 static SV *list_dot_join(pTHX_ AV *list, AV *args) {
     SV **svp;
-    SV *item, *retval;
+    SV *item, *retval, *joint;
     I32 size, i;
-    STRLEN jlen;
-    char *joint;
 
-    if (args && (svp = av_fetch(args, 0, FALSE)) != NULL) {
-        joint = SvPV(*svp, jlen);
-    } else {
-        joint = " ";
-        jlen = 1;
-    }
-
-    /* code refs called below may drop the last reference to the list */
+    /* code run below may drop the last reference to the list */
     sv_2mortal(SvREFCNT_inc((SV *) list));
+
+    /* the separator is copied once: code refs called below may change it,
+     * and sv_catsv() reconciles its UTF-8 flag with that of retval */
+    joint = sv_newmortal();
+    if (args && (svp = av_fetch(args, 0, FALSE)) != NULL)
+        sv_copypv(joint, *svp);
+    else
+        sv_setpvn(joint, " ", 1);
 
     retval = newSVpvn("", 0);
     size = av_len(list);
@@ -1082,7 +1098,7 @@ static SV *list_dot_join(pTHX_ AV *list, AV *args) {
                 sv_catsv(retval, item);
             }
             if (i != size)
-                sv_catpvn(retval, joint, jlen);
+                sv_catsv(retval, joint);
         }
     }
     return sv_2mortal(retval);

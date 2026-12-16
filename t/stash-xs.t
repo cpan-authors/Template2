@@ -524,3 +524,99 @@ b
 -- expect --
 A-B-C
 gone
+
+#------------------------------------------------------------------------
+# The identifier that the stash resolves need not be a list made by the
+# compiled template: with [% ${x} %] it is a list kept in a template
+# variable.  While it is being resolved the stash calls code (a macro, or
+# a variable reference among the items that join() goes through), and
+# that code can change the list or drop it.  Keys, arguments and argument
+# lists that were dropped or overwritten that way must not be used again.
+#------------------------------------------------------------------------
+
+-- test --
+[% MACRO drop_args BLOCK; x.3 = 0; END;
+   parts = [ \drop_args, 'end' ];
+   x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
+[% ${x} %] [% x.3 %]
+-- expect --
+1234567890123456end 0
+
+-- test --
+[% MACRO drop_args BLOCK;
+     x.3 = 0;
+     filler = [ 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010 ];
+   END;
+   MACRO show_arg(arg) BLOCK; arg; END;
+   parts = [ \drop_args, \show_arg, 'end' ];
+   x = [ 'parts', 0, 'join', [ '-' ] ] -%]
+[% ${x} %]
+-- expect --
+---end
+
+-- test --
+[% MACRO drop_joint BLOCK; x.3.0 = 0; END;
+   parts = [ \drop_joint, 'end' ];
+   x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
+[% ${x} %] [% x.3.0 %]
+-- expect --
+1234567890123456end 0
+
+# the items of a hash slice are the hash's own values, which import()
+# assigns to in place: the first test does that to the joint, the second
+# to a key and to the reference to the argument list
+
+-- test --
+[% MACRO change_joint BLOCK; CALL h.import({ j => long.repeat(200) }); END;
+   long = 'B';
+   h = { j => 1234567890123456 };
+   k = [ 'j' ];
+   parts = [ \change_joint, 'end' ];
+   x = [ 'parts', 0, 'join', h.$k ];
+   result = ${x} -%]
+[% result.remove('B').remove('1234567890123456') %] [% h.j.length %]
+-- expect --
+end 200
+
+-- test --
+[% MACRO drop_args BLOCK; CALL h.import({ c => long.repeat(200), d => 0 }); END;
+   long = 'B';
+   h = { a => 'parts', b => 0, c => 'join', d => [ 1234567890123456 ] };
+   k = [ 'a', 'b', 'c', 'd' ];
+   parts = [ \drop_args, 'end' ];
+   x = h.$k -%]
+[% ${x} %] [% h.d %]
+-- expect --
+1234567890123456end 0
+
+# the stash's own import() assigns to x in place, and the list goes with it
+
+-- test --
+[% MACRO nothing BLOCK; END;
+   parts = [ \import({ x => 0 }), \nothing, 'end' ];
+   x = [ 'parts', 0, 'join', [ '-' ], 'length', 0 ] -%]
+[% ${x} %] [% x %]
+-- expect --
+5 0
+
+-- test --
+[% x = [ 'h', 0, 'j', 0 ]; ${x} = 5 -%]
+[% h.j %] [% ${x} %] [% x.join(',') %]
+-- expect --
+5 5 h,0,j,0
+
+-- test --
+[% MACRO drop_args BLOCK;
+     CALL h.import({ d => 0 });
+     filler = [ 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010 ];
+   END;
+   MACRO log_arg(arg) BLOCK; CALL log.push(arg); END;
+   log = [ ];
+   parts = [ \drop_args, \log_arg ];
+   h = { a => 'parts', b => 0, c => 'join', d => [ '-' ], e => 'n', f => 0 };
+   k = [ 'a', 'b', 'c', 'd', 'e', 'f' ];
+   x = h.$k;
+   ${x} = (x = 0) -%]
+[% log.join %] [% h.d %]
+-- expect --
+- 0

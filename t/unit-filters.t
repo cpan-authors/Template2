@@ -497,10 +497,19 @@ subtest 'perl_filter_factory — EVAL_PERL disabled' => sub {
 };
 
 subtest 'perl_filter_factory — EVAL_PERL enabled' => sub {
-    my $ctx = MockContext->new(eval_perl => 1);
+    require Template::Context;
+    @MockRealContext::ISA = ('MockContext', 'Template::Context');
+    my $ctx = MockRealContext->new(eval_perl => 1);
     my ($filter) = Template::Filters::perl_filter_factory($ctx);
     is(ref $filter, 'CODE', 'filter returned when EVAL_PERL on');
     is($filter->('"hello"'), 'hello', 'perl eval works');
+};
+
+subtest 'perl_filter_factory — not a Template::Context' => sub {
+    my $ctx = MockContext->new(eval_perl => 1);
+    my ($filter, $error) = Template::Filters::perl_filter_factory($ctx);
+    is($filter, undef, 'no filter for an object that is not a context');
+    like($error->info(), qr/EVAL_PERL is not set/, 'error message');
 };
 
 subtest 'redirect_filter_factory — no OUTPUT_PATH' => sub {

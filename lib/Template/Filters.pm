@@ -605,6 +605,11 @@ sub eval_filter_factory {
 
 sub perl_filter_factory {
     my $context = shift;
+
+    # EVAL_PERL is only trusted when it comes from a real context
+    return (undef, Template::Exception->new('perl', 'EVAL_PERL is not set'))
+        unless blessed($context) && $context->isa('Template::Context');
+
     my $stash = $context->stash;
 
     return (undef, Template::Exception->new('perl', 'EVAL_PERL is not set'))

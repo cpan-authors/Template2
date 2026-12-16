@@ -90,6 +90,7 @@ t/assert.t
 t/base.t
 t/binop.t
 t/block.t
+t/block_context.t
 t/block_duplicate.t
 t/blocks.t
 t/capture.t
@@ -106,6 +107,7 @@ t/config.t
 t/config_methods.t
 t/constants.t
 t/context.t
+t/context_coderef.t
 t/context_methods.t
 t/datafile.t
 t/datafile_edge.t

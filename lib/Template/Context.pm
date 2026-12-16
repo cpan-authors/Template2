@@ -28,6 +28,7 @@ use Template::Base;
 use Template::Config;
 use Template::Constants;
 use Template::Exception;
+use Template::Stash;
 use Scalar::Util 'blessed';
 
 use constant DOCUMENT         => 'Template::Document';
@@ -350,9 +351,15 @@ sub process {
             }
 
             if (ref $compiled eq 'CODE') {
+                # a template-made CODE ref ([% \foo %], MACRO) is not a
+                # compiled template and never receives the context
+                $self->throw(
+                    Template::Constants::ERROR_FILE,
+                    'invalid template reference: variable or macro'
+                ) if Template::Stash::is_variable_code($compiled);
                 $tmpout = &$compiled($self);
             }
-            elsif (ref $compiled) {
+            elsif (blessed($compiled) && $compiled->isa(DOCUMENT)) {
                 $tmpout = $compiled->process($self);
             }
             else {

@@ -67,6 +67,9 @@ sub pad {
 
 #------------------------------------------------------------------------
 # template($block)
+#
+# The generated sub dies unless its argument is a Template::Context; the
+# check shares the first line so generated line numbers stay unchanged.
 #------------------------------------------------------------------------
 
 sub template {
@@ -77,7 +80,7 @@ sub template {
 
     return <<EOF;
 sub {
-    my \$context = shift || die "template sub called without context\\n";
+    my \$context = shift; die "template sub called without context\\n" unless ref \$context && UNIVERSAL::isa(\$context, 'Template::Context');
     my \$stash   = \$context->stash;
     my \$output  = '';
     my \$_tt_error;
@@ -983,7 +986,7 @@ sub macro {
         return <<EOF;
 
 # MACRO
-\$stash->set('$ident', sub {
+\$stash->set('$ident', Template::Stash::variable_code(sub {
     my \$output = '';
     my (%_tt_args, \$_tt_params);
     $args;
@@ -998,7 +1001,7 @@ $block
     \$stash = \$context->delocalise();
     die \$@ if \$@;
     return \$output;
-});
+}));
 EOF
 
     }
@@ -1006,7 +1009,7 @@ EOF
         return <<EOF;
 
 # MACRO
-\$stash->set('$ident', sub {
+\$stash->set('$ident', Template::Stash::variable_code(sub {
     my \$_tt_params = \$_[0] if ref(\$_[0]) eq 'HASH';
     my \$output = '';
 
@@ -1017,7 +1020,7 @@ $block
     \$stash = \$context->delocalise();
     die \$@ if \$@;
     return \$output;
-});
+}));
 EOF
     }
 }

@@ -404,4 +404,89 @@ $INC{'Plain/ArgCapture.pm'} //= 1;
 }
 
 #========================================================================
+# 14. fetch() leaves the caller's argument list alone
+#========================================================================
+
+# Template::Context::plugin() gives one and the same $args reference to
+# every LOAD_PLUGINS provider, one after the other.  If a provider that
+# declines left $context behind in that list, the plugin built by a
+# later provider would take the context for its first user argument.
+
+# no module for the name → provider declines
+{
+    my $declines = Template::Plugins->new({});
+    my $serves   = Template::Plugins->new({
+        PLUGINS => { greet => 'TestPlugin::Greet' },
+    });
+    my $args = ['howdy'];
+
+    my ($result, $status) = $declines->fetch('greet', $args, $ctx);
+    is($status, STATUS_DECLINED, 'provider that does not know the plugin declines');
+    is_deeply($args, ['howdy'], 'args unchanged after a provider declines');
+
+    my $obj = $serves->fetch('greet', $args, $ctx);
+    is($obj->greet, 'howdy', 'following provider hands the original args to new()');
+    is_deeply($args, ['howdy'], 'args unchanged after a provider serves');
+}
+
+# new() dies, provider is TOLERANT → provider declines
+{
+    my $p = Template::Plugins->new({
+        PLUGINS  => { dies => 'TestPlugin::Dies' },
+        TOLERANT => 1,
+    });
+    my $args = ['howdy'];
+
+    my ($result, $status) = $p->fetch('dies', $args, $ctx);
+    is($status, STATUS_DECLINED, 'TOLERANT provider declines if new() dies');
+    is_deeply($args, ['howdy'], 'args unchanged after new() dies under TOLERANT');
+}
+
+# new() dies, provider is not TOLERANT → error
+{
+    my $p = Template::Plugins->new({
+        PLUGINS => { dies => 'TestPlugin::Dies' },
+    });
+    my $args = ['howdy'];
+
+    my ($result, $status) = $p->fetch('dies', $args, $ctx);
+    is($status, STATUS_ERROR, 'provider reports an error if new() dies');
+    is_deeply($args, ['howdy'], 'args unchanged after an error');
+}
+
+# LOAD_PERL: the factory goes on dropping $context, args stay as given
+{
+    my $p = Template::Plugins->new({ LOAD_PERL => 1 });
+    my $args = ['arg1', 'arg2'];
+
+    $p->fetch('Plain::ArgCapture', $args, $ctx);
+    is_deeply(\@Plain::ArgCapture::CAPTURED, ['arg1', 'arg2'],
+        'LOAD_PERL: new() of a plain module receives the user args only');
+    is_deeply($args, ['arg1', 'arg2'], 'LOAD_PERL: args unchanged');
+}
+
+# a chain of providers, run by Template::Context::plugin() itself
+{
+    require Template::Context;
+
+    my $context = Template::Context->new({
+        LOAD_PLUGINS => [
+            Template::Plugins->new({
+                PLUGINS  => { greet => 'TestPlugin::Dies' },
+                TOLERANT => 1,
+            }),
+            Template::Plugins->new({}),
+            Template::Plugins->new({
+                PLUGINS => { greet => 'TestPlugin::Greet' },
+            }),
+        ],
+    }) || die Template::Context->error;
+
+    my $obj = $context->plugin('greet', ['howdy']);
+    isa_ok($obj, 'TestPlugin::Greet', 'last provider of the chain supplies the plugin');
+    is($obj->greet, 'howdy',
+        'plugin receives the user args, not the context, once earlier providers declined');
+}
+
+#========================================================================
 done_testing();

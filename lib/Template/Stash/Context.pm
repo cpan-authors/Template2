@@ -336,10 +336,10 @@ sub getref {
     }
 
     if (defined $root) {
-        return sub {
+        return Template::Stash::variable_code(sub {
             my @args = (@{$args||[]}, @_);
             $self->_dotop($root, $item, \@args);
-        }
+        });
     }
     else {
         return sub { '' };

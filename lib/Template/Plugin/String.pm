@@ -28,6 +28,8 @@ use overload q|""| => "text",
 
 our $VERSION = '3.106';
 our $ERROR   = '';
+our %DENIED_FILTERS = map { $_ => 1 }
+    qw( eval evaltt perl evalperl redirect file stdout );
 
 *centre  = \*center;
 *append  = \*push;
@@ -116,6 +118,11 @@ sub output_filter {
 
     while (@$filter) {
         $name = shift @$filter;
+
+        # the filter spec may come from data passed as String(value), so
+        # filters that run code or write output elsewhere are refused
+        $self->throw("filter not allowed in String options: $name")
+            if $DENIED_FILTERS{ $name };
 
         # args may follow as a reference (or empty string, e.g. { foo => '' }
         if (@$filter && (ref($filter->[0]) || ! length $filter->[0])) {

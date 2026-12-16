@@ -42,7 +42,7 @@ our @LOCALE_SUFFIX = qw( .ISO8859-1 .ISO_8859-15 .US-ASCII .UTF-8 );
 sub new {
     my ($class, $context, $params) = @_;
     bless {
-        $params ? %$params : ()
+        ref $params eq 'HASH' ? %$params : ()
     }, $class;
 }
 

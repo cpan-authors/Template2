@@ -24,6 +24,7 @@ use warnings;
 use Template::VMethods;
 use Template::Exception;
 use Scalar::Util qw( blessed reftype );
+use Hash::Util::FieldHash qw( fieldhash );
 
 our $VERSION    = '3.106';
 our $DEBUG      = 0 unless defined $DEBUG;
@@ -91,6 +92,29 @@ sub define_vmethod {
     $op->{ $name } = $sub;
 
     return 1;
+}
+
+
+#------------------------------------------------------------------------
+# variable_code(\&code)
+# is_variable_code(\&code)
+#
+# Marks a template-made CODE ref ([% \foo %] closures, MACRO subs) so that
+# Template::Context refuses to run it as a compiled template.  A field
+# hash drops the mark when the sub is freed and survives thread cloning.
+#------------------------------------------------------------------------
+
+fieldhash my %VARIABLE_CODE;
+
+sub variable_code {
+    my $code = shift;
+    $VARIABLE_CODE{ $code } = 1;
+    return $code;
+}
+
+sub is_variable_code {
+    my $code = shift;
+    return ref $code && $VARIABLE_CODE{ $code };
 }
 
 
@@ -314,10 +338,10 @@ sub getref {
     }
 
     if (defined $root) {
-        return sub {
+        return variable_code(sub {
             my @args = (@{$args||[]}, @_);
             $self->_dotop($root, $item, \@args);
-        }
+        });
     }
     else {
         return sub { '' };
@@ -774,6 +798,12 @@ evaluated lazily.
 
     [% x = \foo.bar.baz %]          # x is a reference to foo.bar.baz
     [% x %]                         # evalautes foo.bar.baz
+
+Such a closure stands for a variable and is not a compiled template.  If
+L<Template::Context> is asked to process one as a template it throws a
+C<file> exception, and likewise for the subroutine behind a C<MACRO>.  An
+example is C<[% INCLUDE $list.first %]> when the list's first item is
+C<\foo>.
 
 =head2 clone(\%params)
 

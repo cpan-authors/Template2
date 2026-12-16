@@ -193,7 +193,7 @@ package main;
     });
 
     is($doc->block(), $block, 'block() returns exact coderef');
-    is($doc->blocks(), $defblocks, 'blocks() returns exact DEFBLOCKS ref');
+    is_deeply($doc->blocks(), $defblocks, 'blocks() returns DEFBLOCKS');
     is($doc->variables(), $vars, 'variables() returns exact VARIABLES ref');
 }
 

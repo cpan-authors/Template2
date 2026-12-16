@@ -317,6 +317,37 @@ foo%20bar
 foo%20bar
 
 -- test --
+[% directive = '[' _ '% 6 * 7 %' _ ']';
+   data = { text => directive, filter => 'eval' };
+   TRY; USE String(data); String; CATCH; error; END %]
+-- expect --
+String error - filter not allowed in String options: eval
+
+-- test --
+[% data = { text => 'x', filters => [ 'html', 'perl' ] };
+   TRY; USE String data; String; CATCH; error; END %]
+-- expect --
+String error - filter not allowed in String options: perl
+
+-- test --
+[% data = { text => 'x', filters => { redirect => 'out.txt' } };
+   TRY; USE String('y', data); String; CATCH; error; END %]
+-- expect --
+String error - filter not allowed in String options: redirect
+
+-- test --
+[% USE String 'x';
+   TRY; String.output_filter('stdout'); CATCH; error; END %]
+-- expect --
+String error - filter not allowed in String options: stdout
+
+-- test --
+[% USE String text='foo < bar' filter='html' -%]
+[% String %]
+-- expect --
+foo &lt; bar
+
+-- test --
 [% USE String '   foo bar    ' filters=['trim' 'uri'] -%]
 [[% String %]]
 -- expect --

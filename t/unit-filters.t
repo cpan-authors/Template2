@@ -497,10 +497,19 @@ subtest 'perl_filter_factory — EVAL_PERL disabled' => sub {
 };
 
 subtest 'perl_filter_factory — EVAL_PERL enabled' => sub {
-    my $ctx = MockContext->new(eval_perl => 1);
+    require Template::Context;
+    @MockRealContext::ISA = ('MockContext', 'Template::Context');
+    my $ctx = MockRealContext->new(eval_perl => 1);
     my ($filter) = Template::Filters::perl_filter_factory($ctx);
     is(ref $filter, 'CODE', 'filter returned when EVAL_PERL on');
     is($filter->('"hello"'), 'hello', 'perl eval works');
+};
+
+subtest 'perl_filter_factory — not a Template::Context' => sub {
+    my $ctx = MockContext->new(eval_perl => 1);
+    my ($filter, $error) = Template::Filters::perl_filter_factory($ctx);
+    is($filter, undef, 'no filter for an object that is not a context');
+    like($error->info(), qr/EVAL_PERL is not set/, 'error message');
 };
 
 subtest 'redirect_filter_factory — no OUTPUT_PATH' => sub {
@@ -516,6 +525,49 @@ subtest 'redirect_filter_factory — directory traversal blocked' => sub {
     eval { Template::Filters::redirect_filter_factory($ctx, '../etc/passwd') };
     ok($@, 'directory traversal throws');
     like("$@", qr/relative filenames/, 'error mentions relative filenames');
+};
+
+subtest 'redirect_filter_factory — binmode layers' => sub {
+    require File::Temp;
+    require Template;       # the filter calls Template::_output()
+    my $dir = File::Temp::tempdir(CLEANUP => 1);
+    my $ctx = MockContext->new(config => { OUTPUT_PATH => $dir });
+    our $REDIRECTED = 'untouched';
+
+    # anything beyond a plain encoding layer must be rejected, however
+    # it is spelled and whether given positionally or in a hash
+    for my $layer (':scalar(main::REDIRECTED)', 'scalar(main::REDIRECTED)',
+                   "scalar(main'REDIRECTED)", ':utf8:scalar(main::REDIRECTED)',
+                   ':encoding(scalar(main::REDIRECTED))',
+                   ":raw\n:via(Foo)", 'via(Foo)', ':gzip') {
+        (my $name = $layer) =~ s/\n/\\n/g;
+        for my $options ($layer, { binmode => $layer }) {
+            my ($filter) = eval {
+                Template::Filters::redirect_filter_factory($ctx, 'a.txt', $options)
+            };
+            is($filter, undef, "no filter for binmode $name");
+            like("$@", qr/binmode layer is not supported/, "binmode refused: $name");
+        }
+    }
+    ok(! -e "$dir/a.txt", 'refused binmode leaves no file behind');
+
+    # true/false flags and encoding layers still give a filter
+    for my $layer (undef, 0, 1, 'yes', ':raw', ':utf8', 'utf8', ':crlf',
+                   ':encoding(UTF-8)', ':raw:encoding(UTF-16LE)', ':raw :utf8') {
+        my ($filter) = eval {
+            Template::Filters::redirect_filter_factory($ctx, 'a.txt', { binmode => $layer })
+        };
+        is(ref $filter, 'CODE', 'binmode accepted: ' . ($layer // 'undef'));
+    }
+
+    # the filter uses the layer as it was when checked, not as the
+    # caller's hash reads by the time the text is written
+    my $options = { binmode => ':utf8' };
+    my ($filter) = Template::Filters::redirect_filter_factory($ctx, 'b.txt', $options);
+    $options->{ binmode } = ':scalar(main::REDIRECTED)';
+    is($filter->("caf\x{e9}"), '', 'filter returns empty string');
+    is($REDIRECTED, 'untouched', 'binmode changed after the check is ignored');
+    is(-s "$dir/b.txt", 5, ':utf8 layer applied to the file written');
 };
 
 subtest 'redirect_filter_factory — valid path' => sub {

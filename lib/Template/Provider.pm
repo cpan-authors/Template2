@@ -376,6 +376,7 @@ sub _init {
             next if ref $dir;
             my $wdir = $dir;
             $wdir =~ tr[:][]d if MSWin32;
+            $wdir = $self->_compile_dir_path($wdir);
             {
                 no warnings 'syntax';
                 $wdir = each %{ { $wdir => undef } } if ${^TAINT};    #untaint
@@ -558,12 +559,28 @@ sub _compiled_filename {
     $path = $file;
     $path or die "invalid filename: $path";
     $path =~ tr[:][]d if MSWin32;
-
+    $path = $self->_compile_dir_path($path) if length $compdir;
 
     $compiled = "$path$compext";
     $self->{ COMPILEDPATH }{$file} = $compiled = File::Spec->catfile($compdir, $compiled) if length $compdir;
 
     return $compiled;
+}
+
+#------------------------------------------------------------------------
+# _compile_dir_path($path)
+#
+# Escapes '%' as '%25', then each '..' element as '%2E%2E', so that
+# $path appended to COMPILE_DIR stays below it.
+#------------------------------------------------------------------------
+
+sub _compile_dir_path {
+    my ($self, $path) = @_;
+
+    $path =~ s/%/%25/g;
+    $path =~ s{(^|[\\/])\.\.(?=[\\/]|\z)}{$1%2E%2E}g;
+
+    return $path;
 }
 
 sub _load_compiled {

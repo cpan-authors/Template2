@@ -101,6 +101,7 @@ t/compile3.t
 t/compile4.t
 t/compile5.t
 t/compile6.t
+t/compile7.t
 t/compile_error.t
 t/config.t
 t/config_methods.t

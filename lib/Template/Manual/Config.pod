@@ -1501,6 +1501,12 @@ would create the following directory structure:
 Files loaded from different C<INCLUDE_PATH> directories will have their
 compiled forms save in the relevant C<COMPILE_DIR> directory.
 
+A compiled file is never saved outside the C<COMPILE_DIR>.  Where a
+template name or an C<INCLUDE_PATH> directory has a C<..> element in it
+(a template named C<../foo> with the C<RELATIVE> option set, say, or an
+C<INCLUDE_PATH> of C<../templates>), that element appears as C<%2E%2E> in
+the name of the compiled file.  A C<%> character appears there as C<%25>.
+
 On Win32 platforms a filename may by prefixed by a drive letter and
 colon.  e.g.
 

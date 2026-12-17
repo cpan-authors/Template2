@@ -54,9 +54,7 @@ ok($comp_file && -f $comp_file, 'compiled file exists on disk after first compil
 my $compiled_content_v1 = read_file($comp_file);
 
 # Step 5: Modify the source template (with a newer mtime)
-# Sleep briefly to ensure the mtime changes
-sleep(1);
-write_file($src_file, '[% "Hello, updated" %]');
+update_file($src_file, '[% "Hello, updated" %]');
 
 # Step 6: Process the template again — this should trigger _refresh() which recompiles
 $output = '';
@@ -78,6 +76,19 @@ sub write_file {
     open(my $fh, '>', $path) or die "Cannot write $path: $!";
     print $fh $content;
     close($fh);
+}
+
+# Waits until the wall clock is 2s past the call (STAT_TTL is at least 1s),
+# rewrites the file, then sets an mtime that differs from the previous one.
+sub update_file {
+    my ($path, $content) = @_;
+    my $prev  = (stat($path))[9];
+    my $until = time + 2;
+    sleep(1) while time < $until;
+    write_file($path, $content);
+    my $mtime = time;
+    $mtime = $prev + 1 if defined $prev && $mtime <= $prev;
+    utime($mtime, $mtime, $path) or die "Cannot utime $path: $!";
 }
 
 sub read_file {

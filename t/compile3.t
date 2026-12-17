@@ -103,12 +103,19 @@ copy("$file.org", $file) || die "failed to copy $file.org to $file\n";
 
 #------------------------------------------------------------------------
 
+# Waits until the wall clock is 2s past the call (STAT_TTL is 1s), appends
+# to the file, then sets an mtime that differs from the previous one.
 sub append_file {
     local *FP;
-    sleep(2);     # ensure file time stamps are different
+    my $prev  = (stat($file))[9];
+    my $until = time + 2;
+    sleep(1) while time < $until;
     open(FP, ">>", $file) || die "$file: $!\n";
     print FP @_;
     close(FP);
+    my $mtime = time;
+    $mtime = $prev + 1 if defined $prev && $mtime <= $prev;
+    utime($mtime, $mtime, $file) || die "$file: $!\n";
 }
 
 #------------------------------------------------------------------------

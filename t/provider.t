@@ -60,12 +60,19 @@ my $vars = {
 # include it again to see if the new file contents were loaded.
 #------------------------------------------------------------------------
 
+# Waits until the wall clock is 2s past the call (STAT_TTL is 1s), rewrites
+# the file, then sets an mtime that differs from the previous one.
 sub update_file {
     local *FP;
-    sleep(2);     # ensure file time stamps are different
+    my $prev  = (stat($newfile))[9];
+    my $until = time + 2;
+    sleep(1) while time < $until;
     open(FP, ">", $newfile) || die "$newfile: $!\n";
     print(FP @_) || die "failed to write $newfile: $!\n";
     close(FP);
+    my $mtime = time;
+    $mtime = $prev + 1 if defined $prev && $mtime <= $prev;
+    utime($mtime, $mtime, $newfile) || die "$newfile: $!\n";
 }
 
 update_file('This is the old content');

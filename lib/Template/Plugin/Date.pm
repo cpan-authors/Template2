@@ -63,12 +63,16 @@ sub _strftime {
     my $str = POSIX::strftime( @args );
 
     # POSIX.pm now utf8-flags the output of strftime since perl 5.22
-    if ( $] < 5.022 ) {
-        require Encode;
-        Encode::_utf8_on( $str );
-    }
+    _decode_utf8_bytes($str) if $] < 5.022;
 
     return $str;
+}
+
+# Decodes $_[0] in place when it holds valid UTF-8 bytes; other bytes
+# (e.g. an ANSI code page on MSWin32) stay as they are, without the UTF-8 flag.
+sub _decode_utf8_bytes {
+    utf8::decode($_[0]);
+    return;
 }
 
 #------------------------------------------------------------------------

@@ -623,13 +623,13 @@ my $DEBUG = grep(/^--?d(debug)?$/, @ARGV);
     my $svc = Template::Service->new({
         INCLUDE_PATH => "$dir/src:$dir/lib",
     });
-    my $stash = $svc->context->stash;
-    $stash->set('marker', 'original');
+    $svc->context->stash->set('marker', 'original');
 
-    # Process a template that throws - localisation still unwound
+    # Process a template that throws - localisation still unwound.
+    # Read through the context: localise() swaps in a clone of the stash.
     $svc->process(\'[% THROW test "boom" %]', { marker => 'temporary' });
 
-    is($stash->get('marker'), 'original',
+    is($svc->context->stash->get('marker'), 'original',
         'stash delocalised even after exception');
 }
 

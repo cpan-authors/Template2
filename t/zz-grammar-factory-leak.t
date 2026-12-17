@@ -30,6 +30,14 @@ BEGIN {
 use Template;
 use Template::Grammar;
 
+# perl 5.16 (5.15.x) leaks the name of every statement label each time
+# code is compiled: a string eval of "sub { A1: { B1: { 1 } } }" leaves
+# the SVs "A1" and "B1" behind, on 5.16.3 only (none on 5.14 or 5.18).
+# Each compiled template carries labels (BLOCK, FOR1, ...), so only the
+# no_leaks_ok checks are skipped there; issue #442.
+my $PERL_LEAKS_LABELS = $] >= 5.015 && $] < 5.017;
+my $LABEL_SKIP = "perl $] leaks statement labels at compile time (#442)";
+
 plan tests => 8;
 
 # -----------------------------------------------------------------------
@@ -86,19 +94,25 @@ my $vars_with_stuff = {
 }
 
 # The second process call should not leak
-no_leaks_ok {
-    my $out = '';
-    local $@;
-    my $tt = Template->new();
-    eval { $tt->process( \$template_text, $vars_simple, \$out ); };
-} "no leak when processing simple template (issue #147)";
+SKIP: {
+    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    no_leaks_ok {
+        my $out = '';
+        local $@;
+        my $tt = Template->new();
+        eval { $tt->process( \$template_text, $vars_simple, \$out ); };
+    } "no leak when processing simple template (issue #147)";
+}
 
-no_leaks_ok {
-    my $out = '';
-    local $@;
-    my $tt = Template->new();
-    eval { $tt->process( \$template_text, $vars_with_stuff, \$out ); };
-} "no leak when processing template with nested data";
+SKIP: {
+    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    no_leaks_ok {
+        my $out = '';
+        local $@;
+        my $tt = Template->new();
+        eval { $tt->process( \$template_text, $vars_with_stuff, \$out ); };
+    } "no leak when processing template with nested data";
+}
 
 # -----------------------------------------------------------------------
 # Test 5-6: Multiple Template instances should not leak
@@ -113,23 +127,29 @@ no_leaks_ok {
     }
 }
 
-no_leaks_ok {
-    my $out = '';
-    local $@;
-    my $tt = Template->new();
-    eval { $tt->process( \$template_text, $vars_simple, \$out ) };
-    my $tt2 = Template->new();
-    eval { $tt2->process( \$template_text, $vars_with_stuff, \$out ) };
-} "no leak with multiple Template instances in same scope";
-
-no_leaks_ok {
-    for my $i (1..3) {
+SKIP: {
+    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    no_leaks_ok {
         my $out = '';
         local $@;
         my $tt = Template->new();
         eval { $tt->process( \$template_text, $vars_simple, \$out ) };
-    }
-} "no leak when creating and destroying Template objects in a loop";
+        my $tt2 = Template->new();
+        eval { $tt2->process( \$template_text, $vars_with_stuff, \$out ) };
+    } "no leak with multiple Template instances in same scope";
+}
+
+SKIP: {
+    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    no_leaks_ok {
+        for my $i (1..3) {
+            my $out = '';
+            local $@;
+            my $tt = Template->new();
+            eval { $tt->process( \$template_text, $vars_simple, \$out ) };
+        }
+    } "no leak when creating and destroying Template objects in a loop";
+}
 
 # -----------------------------------------------------------------------
 # Test 7: Factory is properly shared and cleaned

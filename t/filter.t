@@ -72,7 +72,8 @@ my $params = {
     'list'   => [ $a, $b, $c, $d ],
     'text'   => 'The cat sat on the mat',
     outfile  => $file,
-    stderr   => sub { $stderr },
+    # drop the warning perl prints for an unsupported locale (e.g. Japanese_Japan.932, GH 303)
+    stderr   => sub { (my $s = $stderr) =~ s/^Locale .* may not work well\..*\n(?:The following characters .*\n.*\n)?//mg; $s },
     despace  => bless(\&despace, 'anything'),
     widetext => "wide:\x{65e5}\x{672c}\x{8a9e}",
     use_rfc2732 => sub {

@@ -23,6 +23,12 @@ BEGIN {
         plan( skip_all => "Developer tests not required for installation" );
     }
 
+    # perl 5.16 leaks one SV per statement label in string-eval'd code,
+    # and every compiled template carries labels (BLOCK, FOR1, ...) (#442)
+    if ( $] >= 5.015 && $] < 5.017 ) {
+        plan( skip_all => "perl $] leaks statement labels in string eval" );
+    }
+
     eval { require Test::LeakTrace; Test::LeakTrace->import(); 1 }
         or plan( skip_all => 'Test::LeakTrace not installed' );
 }
@@ -79,13 +85,10 @@ my $vars_with_stuff = {
 };
 
 {
-    # Warm up: exercise all code paths so that one-time regex compilations
-    # and singleton allocations don't appear as leaks on older Perls.
+    # First call may allocate the grammar singleton -- run once to warm up
     my $tt_warmup = Template->new();
     my $warmup_out = '';
     $tt_warmup->process( \$template_text, $vars_simple, \$warmup_out );
-    $warmup_out = '';
-    $tt_warmup->process( \$template_text, $vars_with_stuff, \$warmup_out );
 }
 
 # The second process call should not leak
@@ -135,7 +138,7 @@ no_leaks_ok {
 } "no leak when creating and destroying Template objects in a loop";
 
 # -----------------------------------------------------------------------
-# Test 7: Factory is a persistent singleton shared across Grammar objects
+# Test 7: Factory is properly shared and cleaned
 # -----------------------------------------------------------------------
 
 {
@@ -147,8 +150,11 @@ no_leaks_ok {
     $g2->install_factory($factory1);
 
     undef $g1;
+    # factory should still be alive because g2 holds it
+    pass("partial Grammar destruction does not crash");
+
     undef $g2;
-    pass("Grammar destruction with shared factory does not crash");
+    # now factory should be cleaned up
 }
 
 # -----------------------------------------------------------------------

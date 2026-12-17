@@ -24,6 +24,11 @@ use Test::More;
 
 plan( skip_all => "Developer test" ) unless ( $ENV{AUTOMATED_TESTING} or $ENV{RELEASE_TESTING} );
 
+# perl 5.16 leaks one SV per statement label in string-eval'd code,
+# and every compiled template carries labels (BLOCK, FOR1, ...) (#442)
+plan( skip_all => "perl $] leaks statement labels in string eval" )
+    if $] >= 5.015 && $] < 5.017;
+
 eval { require Test::LeakTrace };
 if ($@) {
     plan( skip_all => 'Test::LeakTrace not installed' );
@@ -32,25 +37,6 @@ if ($@) {
 plan( tests => 6 );
 
 note "Searching for leak using Test::LeakTrace...";
-
-# Warm up: exercise all code paths once so that one-time regex
-# compilations and singleton allocations don't appear as leaks
-# on older Perls where qr// interpolation caches REGEXP SVs.
-{
-    my $warmup_text = <<'EOT';
-[% FOREACH item IN data -%]
-[% item.val %]
-[% FOREACH data IN item.stuff -%]
-... one item
-[% END -%]
-[% END -%]
-EOT
-    my $warmup_out = '';
-    my $tt = Template->new();
-    $tt->process(\$warmup_text, {
-        data => [ { val => 'x', stuff => [ { name => 'y' } ] } ]
-    }, \$warmup_out);
-}
 
 my $vars1 = {
     data => [

@@ -566,8 +566,9 @@ my $DEBUG = grep(/^--?d(debug)?$/, @ARGV);
     });
     my $output = $svc->process(\'main content', { title => 'Order Test' });
     ok(defined $output, 'multiple PRE_PROCESS templates processed');
-    # config sets 'menu', header uses it
-    like($output, qr/menu/, 'config PRE_PROCESS runs before header');
+    # config defines BLOCK menu; header's INCLUDE menu only sees it if config ran first
+    like($output, qr/This is the menu, defined in 'config'/,
+        'config PRE_PROCESS runs before header');
 }
 
 #------------------------------------------------------------------------

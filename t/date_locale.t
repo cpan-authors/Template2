@@ -44,6 +44,54 @@ ok( $tt->process(\$text, $vars, \$out), 'date in another locale' ) || diag $tt->
 is( $out, '1970', 'date is formatted' );
 is( setlocale(LC_ALL), $c_locale, 'locale restored after success' );
 
+# a name that already has a codeset is tried as it is: a second codeset
+# ('C.UTF-8.UTF-8') is an unsupported name, and some perls crash on one
+# (Strawberry Perl 5.42 on Windows); the mock never passes one on
+{
+    no warnings 'redefine';
+    my $setlocale = \&POSIX::setlocale;
+    my @tried;
+    local *POSIX::setlocale = sub {
+        push @tried, $_[1] if @_ > 1;
+        return undef if @_ > 1 && $_[1] =~ /\.[^.]*\./;
+        return $setlocale->(@_);
+    };
+    $out = '';
+    ok( $tt->process(\$text, $vars, \$out), "date in '$locale'" ) || diag $tt->error;
+    is( $out, '1970', "date in '$locale' is formatted" );
+    is( $tried[0], $locale, "'$locale' is tried first" );
+    is_deeply( [ grep { /\.[^.]*\./ } @tried ], [],
+        "no second codeset is appended to '$locale'" )
+        || diag "tried: @tried";
+}
+is( setlocale(LC_ALL), $c_locale, 'locale restored after codeset name' );
+
+# a bare name tries the codeset suffixes first (Perl 5.42 on macOS panics
+# on a bare 'en_GB'), except on Windows, where the bare name goes first;
+# the mock accepts no name, so every candidate is tried, then the restore
+{
+    no warnings 'redefine';
+    my $setlocale = \&POSIX::setlocale;
+    my @tried;
+    local *POSIX::setlocale = sub {
+        return $setlocale->(@_) if @_ < 2;
+        push @tried, $_[1];
+        return $_[1] eq $c_locale ? $setlocale->(@_) : undef;
+    };
+    my @suffixed = map { "xx_XX$_" } @Template::Plugin::Date::LOCALE_SUFFIX;
+    for my $case ( [ linux   => [ @suffixed, 'xx_XX' ] ],
+                   [ MSWin32 => [ 'xx_XX', @suffixed ] ] ) {
+        my ($os, $order) = @$case;
+        local $^O = $os;
+        @tried = ();
+        $out   = '';
+        $tt->process(\$text, { locale => 'xx_XX' }, \$out);
+        is_deeply( \@tried, [ @$order, $c_locale ],
+            "bare name tried in the $os order" ) || diag "tried: @tried";
+    }
+}
+is( setlocale(LC_ALL), $c_locale, 'locale restored after bare name' );
+
 # setlocale() switches the locale and then dies
 {
     no warnings 'redefine';

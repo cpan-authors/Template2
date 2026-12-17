@@ -41,23 +41,38 @@
     "Can't locate object method".
 
   [Bug Fixes]
+  - PR #414 Config instdir() strips a trailing backslash, and the XS stash
+    builds with the gcc shipped in Strawberry Perl (GH #412)
   - PR #417 Empty CATCH block now catches exceptions (GH #271)
   - PR #426 Use the instance DOCUMENT class instead of the package global (GH #173)
   - PR #430 Correct AUTOLOAD key lookup in Table plugin accessors
   - PR #432 ttree skips the config prompt with --file=FILE (GH #282)
   - PR #434 Read WHILE_MAX at runtime instead of compile time (GH #149)
-  - PR #443 Skip leak checks on perl 5.16, which leaks label names (GH #442)
+  - PR #450 Date plugin tries locales with a codeset suffix first, avoiding a
+    Perl 5.42 panic (GH #448)
   - PR #459 Allow colons in template filenames without PREFIX_MAP (GH #111)
   - PR #460 Correct DEFAULT assignment for array elements in Context stash
+  - PR #470 Date plugin flags locale strftime output as UTF-8 only when it is
+    valid UTF-8 (MSWin32 perl < 5.22, GH #466)
+  - PR #473 Date plugin refuses a locale holding ";", "=" or "/" instead of
+    passing it to setlocale(), where a malformed list could crash perl
+  - PR #473 On Windows, COMPILE_EXT without COMPILE_DIR writes the compiled
+    file beside its source instead of relative to the current directory
 
   [Documentation]
   - PR #440 Fix the list.import standalone example to use CALL
   - PR #463 Document Template::Stash variable_code and is_variable_code
 
   [Maintenance]
-  - PR #437 #444 #445 #446 #449 #452 #454 #455 #456 Add unit tests for
-    Iterator, Directive, Stash, Context, Filters, Provider, Document,
-    Plugins and VMethods
+  - PR #437 #444 #445 #446 #449 #452 #453 #454 #455 #456 Add unit tests for
+    Iterator, Directive, Stash, Context, Filters, Provider, Service,
+    Document, Plugins and VMethods
+  - PR #414 #473 Add a Windows CI job and fix the Windows-only test
+    failures (GH #412)
+  - PR #443 Skip leak checks on perl 5.16, which leaks label names (GH #442)
+  - PR #471 Ignore perl's unsupported-locale warnings in the stderr filter
+    test (GH #303)
+  - PR #472 Set mtimes explicitly in tests that rewrite a template (GH #468)
 
 3.106 2026-05-25
 

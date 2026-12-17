@@ -1,0 +1,6 @@
+# Enforce LF line endings on all platforms to prevent CRLF mismatches
+# in template test output on Windows.
+* text=auto eol=lf
+
+# t/chomp.t needs this fixture to keep its CRLF line endings.
+t/test/lib/dos_newlines -text

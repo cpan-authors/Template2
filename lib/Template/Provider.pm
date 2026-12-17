@@ -591,7 +591,13 @@ sub _compiled_filename {
 
     $path = $file;
     $path or die "invalid filename: $path";
-    $path =~ tr[:][]d if MSWin32;
+    if (MSWin32) {
+        # without COMPILE_DIR the compiled file goes beside its source, so a
+        # drive letter keeps its ':' and the path stays absolute
+        my $drive = !length $compdir && $path =~ s/^([a-zA-Z]:)// ? $1 : '';
+        $path =~ tr[:][]d;
+        $path = $drive . $path;
+    }
     $path = $self->_compile_dir_path($path) if length $compdir;
 
     $compiled = "$path$compext";

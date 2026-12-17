@@ -667,3 +667,28 @@ end 200
 [% log.join %] [% h.d %]
 -- expect --
 - 0
+
+#-----------------------------------------------------------------------
+# assigning to an object item calls the method if the object has it or
+# an AUTOLOAD, passing on its error, and falls back on the hash
+# otherwise; the Perl stash's _assign() does the same (see t/stash.t)
+#-----------------------------------------------------------------------
+
+-- test --
+-- use default --
+-- name assign: error from an existing method propagates --
+[% TRY; guarded.secret = 'x'; CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - denied: x
+
+-- test --
+-- name assign: error from AUTOLOAD propagates --
+[% TRY; autoguarded.secret = 'x'; CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - denied: x
+
+-- test --
+-- name assign: missing method falls back on the hash --
+[% hashobj.colour = 'red'; hashobj.colour %]
+-- expect --
+red

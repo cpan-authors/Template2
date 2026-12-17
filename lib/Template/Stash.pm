@@ -702,36 +702,30 @@ sub _assign {
     }
     elsif (blessed($root)) {
         # try to call the item as a method of an object, refusing the
-        # names that _dotop() refuses and can(); calls are wrapped in
-        # eval to catch missing methods gracefully (matching _dotop
-        # behaviour and XS stash)
+        # names that _dotop() refuses and can()
         die "invalid method name: $item\n"          ## DIE
             if _qualified($item) || $item eq 'can';
 
-        if ($default) {
-            eval { $result = $root->$item() };
-            if ($@) {
-                die $@ if ref($@) || !($@ =~ /Can't locate object method/);
-            }
-            else {
-                return undef if $result;
-            }
+        # as the XS stash does, call the method if the object has it or
+        # an AUTOLOAD, letting any error it throws propagate; otherwise
+        # fall back on the hash or list the object is built on
+        my $type = reftype $root;
+
+        if ($root->can($item) || $root->can('AUTOLOAD')) {
+            return $root->$item(@$args, $value)     ## RETURN
+                unless $default && $root->$item();
         }
-
-        eval { $result = $root->$item(@$args, $value) };
-
-        if ($@) {
-            # propagate real errors (exception objects or known methods)
-            die $@ if ref($@) || $root->can($item);
-
-            # failed to call method, fall back on hash access if possible
-            if (reftype($root) eq 'HASH') {
-                return ($root->{ $item } = $value)
-                    unless $default && $root->{ $item };
-            }
+        elsif ($type eq 'HASH') {
+            return ($root->{ $item } = $value)      ## RETURN
+                unless $default && $root->{ $item };
+        }
+        elsif ($type eq 'ARRAY') {
+            return ($root->[$item] = $value)        ## RETURN
+                if $item =~ /^-?\d+$/
+                && ! ($default && $root->[$item]);
         }
         else {
-            return $result;
+            die "don't know how to assign to [$root].[$item]\n";    ## DIE
         }
     }
     else {

@@ -281,4 +281,29 @@ yes
 -- expect --
 5, 0
 
+-- test --
+[% x = [1 + 2 3]; x.join(', ') %]
+-- expect --
+3, 3
+
+-- test --
+[% x = [1 -1]; x.size %]
+-- expect --
+2
+
+-- test --
+[% x = [1 - 1]; x.size %]:[% x.0 %]
+-- expect --
+1:0
+
+-- test --
+[% x = ['a' _ 'b' 'c']; x.join(',') %]
+-- expect --
+ab,c
+
+-- test --
+[% x = [1 .. 3]; x.join(',') %]
+-- expect --
+1,2,3
+
 

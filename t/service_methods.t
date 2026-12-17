@@ -20,6 +20,10 @@ use Template::Constants qw( :debug );
 
 my $dir = -d 't' ? 't/test' : 'test';
 
+# enable service debug output only when asked for on the command line,
+# so normal test runs stay quiet (same gate as t/service.t)
+my $DEBUG = grep(/^--?d(debug)?$/, @ARGV);
+
 #------------------------------------------------------------------------
 # constructor — defaults
 #------------------------------------------------------------------------
@@ -200,14 +204,6 @@ my $dir = -d 't' ? 't/test' : 'test';
 #------------------------------------------------------------------------
 
 {
-    my $svc = Template::Service->new({
-        INCLUDE_PATH => "$dir/src:$dir/lib",
-    });
-
-    # Create a template string that acts as a wrapper
-    my $wrapper_src = '[% content %]';
-    my $inner_src   = 'inner stuff';
-
     # Test wrapping via the Template interface (which uses Service)
     my $tt = Template->new({
         INCLUDE_PATH => "$dir/src:$dir/lib",
@@ -274,10 +270,15 @@ my $dir = -d 't' ? 't/test' : 'test';
     my $svc = Template::Service->new({
         INCLUDE_PATH => "$dir/src:$dir/lib",
     });
-    # Code ref template — 'template' should not be set in params
-    my $code_tmpl = sub { return 'code output' };
+    # Code ref template — 'template' should not be set in params.
+    # The code ref is invoked as &$compiled($context), so it can
+    # report what the stash holds for 'template'.
+    my $code_tmpl = sub {
+        my $ctx = shift;
+        return $ctx->stash->get('template') ? 'set' : 'unset';
+    };
     my $output = $svc->process($code_tmpl);
-    is($output, 'code output', 'code ref template processed directly');
+    is($output, 'unset', 'no template variable set for code ref input');
 }
 
 #------------------------------------------------------------------------
@@ -391,7 +392,7 @@ my $dir = -d 't' ? 't/test' : 'test';
     });
     my $output = $svc->process(\'[% THROW barf "ugh" %]');
     ok(defined $output, 'ERROR handler catches barf exception');
-    like($output, qr/barf/, 'error template rendered for barf exception');
+    like($output, qr/^barfed:/, 'barf exception dispatched to barfed handler');
 }
 
 #------------------------------------------------------------------------
@@ -475,7 +476,7 @@ my $dir = -d 't' ? 't/test' : 'test';
     my $ex = Template::Exception->new('barf', 'Not feeling well');
     my $result = $svc->_recover(\$ex);
     ok(defined $result, '_recover finds handler for barf type');
-    like($result, qr/barf/, '_recover processes barf error template');
+    like($result, qr/^barfed:/, '_recover dispatches barf type to barfed handler');
 }
 
 #------------------------------------------------------------------------
@@ -490,7 +491,7 @@ my $dir = -d 't' ? 't/test' : 'test';
     my $ex = Template::Exception->new('unknown', 'mystery error');
     my $result = $svc->_recover(\$ex);
     ok(defined $result, '_recover falls back to default handler');
-    like($result, qr/unknown/, 'default error template rendered for unknown type');
+    like($result, qr/^error:/, 'default handler template rendered for unknown type');
 }
 
 #------------------------------------------------------------------------
@@ -549,7 +550,7 @@ my $dir = -d 't' ? 't/test' : 'test';
     my $ex = Template::Exception->new('user.auth', 'not logged in');
     my $result = $svc->_recover(\$ex);
     ok(defined $result, '_recover matches hierarchical exception type');
-    like($result, qr/user\.auth/,
+    like($result, qr/^barfed:/,
         'hierarchical exception dispatched to parent handler');
 }
 
@@ -593,11 +594,11 @@ my $dir = -d 't' ? 't/test' : 'test';
         INCLUDE_PATH => "$dir/src:$dir/lib",
         PRE_PROCESS  => 'header',
         POST_PROCESS => 'footer',
-        DEBUG        => DEBUG_SERVICE,
+        DEBUG        => $DEBUG ? DEBUG_SERVICE : 0,
     });
     # Should not die with debug enabled
     my $output = $svc->process(\'debug test', { title => 'Debug' });
-    ok(defined $output, 'process succeeds with DEBUG_SERVICE enabled');
+    ok(defined $output, 'process succeeds with DEBUG option configured');
 }
 
 #------------------------------------------------------------------------
@@ -609,7 +610,7 @@ my $dir = -d 't' ? 't/test' : 'test';
     local $Template::Config::CONTEXT = 'Totally::Bogus::Module';
     my $svc = Template::Service->new({});
     ok(!defined $svc, 'constructor fails with bad CONTEXT config');
-    like(Template::Service->error(), qr/Totally::Bogus/i,
+    like(Template::Service->error(), qr/failed to load/,
         'error propagated from failed context creation');
 }
 

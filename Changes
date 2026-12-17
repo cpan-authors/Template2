@@ -33,6 +33,7 @@
   - Read WHILE_MAX at runtime and allow filename colons without PREFIX_MAP.
   - Fix DEFAULT for array elements in the Context stash and skip the ttree
     configuration prompt when --file=FILE is supplied.
+  - Date plugin tries locales with a codeset suffix first (Perl 5.42 panic).
 
 3.106 2026-05-25
 

@@ -41,10 +41,14 @@ subtest 'constructor defaults' => sub {
 };
 
 subtest 'INCLUDE_PATH coercion from string' => sub {
+    # on Windows a ':' before '/' or '\' is a drive letter's, not a delimiter
+    my ($string, @expect) = $^O eq 'MSWin32'
+        ? ('C:\foo:D:/bar:baz', 'C:\foo', 'D:/bar', 'baz')
+        : ('/foo:/bar:/baz',    '/foo',   '/bar',   '/baz');
     my $p = Template::Provider->new({
-        INCLUDE_PATH => "/foo:/bar:/baz",
+        INCLUDE_PATH => $string,
     });
-    is_deeply($p->{INCLUDE_PATH}, ['/foo', '/bar', '/baz'],
+    is_deeply($p->{INCLUDE_PATH}, \@expect,
         'colon-delimited string split into array');
 };
 

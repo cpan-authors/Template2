@@ -832,6 +832,23 @@ sub location {
 #========================================================================
 
 #------------------------------------------------------------------------
+# _pop_block_line()
+#
+# Called by grammar rules when a block directive (IF, FOREACH, etc.)
+# reduces at its END.  Returns the line number of the opening keyword
+# pushed onto the block line stack.  Dies if the stack is empty, as
+# that means the grammar's push/pop pairs are out of balance.
+#------------------------------------------------------------------------
+
+sub _pop_block_line {
+    my $self  = shift;
+    my $stack = $self->{ _block_line_stack };
+    die "internal parser error: block line stack is empty\n"
+        unless $stack && @$stack;
+    return pop @$stack;
+}
+
+#------------------------------------------------------------------------
 # _parse(\@tokens, \@info)
 #
 # Parses the list of input tokens passed by reference and returns a
@@ -873,6 +890,7 @@ sub _parse {
     $self->{ FILE   } = $info->{ name };
     $self->{ INPERL } = \$inperl;
     $self->{ _block_line_stack } = [];
+    delete $self->{ _chunk_line };
 
     $status = CONTINUE;
     my $in_string = 0;

@@ -21,6 +21,13 @@
     file and stdout. String pop and shift now match literal text.
   - DEBUG on requires DEBUG_DIRS. Windows RELATIVE checks backslashes too.
   - ttree --preserve keeps special mode bits only after successful chown.
+  - Template::Document blocks() returns a copy of the block table.
+  - The perl filter and compiled template subs require a Template::Context.
+  - The redirect filter binmode accepts only raw, bytes, utf8, crlf and
+    encoding(NAME) layers.
+  - BLOCK 'name' unescapes \\ and \' in the block name.
+  - The XS stash treats a method as missing only when the error starts with
+    "Can't locate object method".
 
   [Bug Fixes]
   - Read WHILE_MAX at runtime and allow filename colons without PREFIX_MAP.

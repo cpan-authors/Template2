@@ -81,10 +81,15 @@ foreach my $file (sort keys %source) {
 }
 
 # the compiled templates are the only new files, and COMPILE_DIR is the
-# only place where there are any
+# only place where there are any.  File::Find gives paths with '/' on
+# Windows, where tempdir() gives them with '\': compare them with '/'
+my %is_source = map { slashes($_) => 1 } keys %source;
+my $cache     = slashes("$root/cache/");
 my @created;
 find( { no_chdir => 1, wanted => sub {
-    push @created, $_ if -f $_ && !exists $source{$_} && index($_, "$root/cache/") != 0;
+    my $file = slashes($_);
+    push @created, $file
+        if -f $_ && !$is_source{$file} && index($file, $cache) != 0;
 } }, $root );
 is( "@created", '', 'no file created outside COMPILE_DIR' );
 
@@ -115,14 +120,19 @@ done_testing();
 
 sub write_file {
     my ($path, $text) = @_;
-    open my $fh, '>', $path or die "$path: $!";
+    open my $fh, '>:raw', $path or die "$path: $!";
     print $fh $text;
     close $fh;
+}
+
+sub slashes {
+    (my $path = shift) =~ tr{\\}{/};
+    return $path;
 }
 
 sub read_file {
     my $path = shift;
     local $/;
-    open my $fh, '<', $path or die "$path: $!";
+    open my $fh, '<:raw', $path or die "$path: $!";
     return <$fh>;
 }

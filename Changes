@@ -41,8 +41,9 @@
     "Can't locate object method".
 
   [Bug Fixes]
-  - PR #414 Config instdir() strips a trailing backslash, and the XS stash
-    builds with the gcc shipped in Strawberry Perl (GH #412)
+  - PR #414 Config instdir() strips a trailing backslash, the XS stash builds
+    with the gcc shipped in Strawberry Perl, and a Windows CI job runs the
+    test suite (GH #412)
   - PR #417 Empty CATCH block now catches exceptions (GH #271)
   - PR #426 Use the instance DOCUMENT class instead of the package global (GH #173)
   - PR #430 Correct AUTOLOAD key lookup in Table plugin accessors
@@ -55,20 +56,19 @@
   - PR #470 Date plugin flags locale strftime output as UTF-8 only when it is
     valid UTF-8 (MSWin32 perl < 5.22, GH #466)
   - PR #473 Date plugin refuses a locale holding ";", "=" or "/" instead of
-    passing it to setlocale(), where a malformed list could crash perl
-  - PR #473 On Windows, COMPILE_EXT without COMPILE_DIR writes the compiled
-    file beside its source instead of relative to the current directory
+    passing it to setlocale(), where a malformed list could crash perl. On
+    Windows, COMPILE_EXT without COMPILE_DIR writes the compiled file beside
+    its source instead of relative to the current directory, and the
+    Windows-only test failures are fixed
 
   [Documentation]
-  - PR #440 Fix the list.import standalone example to use CALL
+  - PR #440 Fix the list.import standalone example to use CALL (GH #134)
   - PR #463 Document Template::Stash variable_code and is_variable_code
 
   [Maintenance]
   - PR #437 #444 #445 #446 #449 #452 #453 #454 #455 #456 Add unit tests for
     Iterator, Directive, Stash, Context, Filters, Provider, Service,
     Document, Plugins and VMethods
-  - PR #414 #473 Add a Windows CI job and fix the Windows-only test
-    failures (GH #412)
   - PR #443 Skip leak checks on perl 5.16, which leaks label names (GH #442)
   - PR #471 Ignore perl's unsupported-locale warnings in the stderr filter
     test (GH #303)

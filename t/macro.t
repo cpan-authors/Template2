@@ -170,6 +170,7 @@ two: 2[The Title] -> one: 2[The Title]
 [% n %]
 [%- END -%]
 [% x = 5 -%]
-[% show(x) %]:[% show(x+2) %]:[% show(x-2) %]:[% show(x*2) %]:[% show(x/2) %]
+[% y = 2 -%]
+[% show(x) %]:[% show(x+2) %]:[% show(x-2) %]:[% show(x*2) %]:[% show(x/2) %]:[% show(x/y) %]
 -- expect --
-5:7:3:10:2.5
+5:7:3:10:2.5:2.5

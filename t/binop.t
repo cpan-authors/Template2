@@ -339,6 +339,25 @@ mega: 106
 8
 12
 
+-- test --
+-- name unspaced subtraction and division (GH #315) --
+[% x = 10; y = 4; list = [5, 6] %]
+[% x-3 %] [% (x)-3 %] [% list.0-1 %] [% 10-2 %] [% '5'-1 +%]
+[% x/2 %] [% x/2.5 %] [% x/y +%]
+[% l = [1 -2]; l.size %]
+-- expect --
+7 7 4 8 4
+5 4 2.5
+2
+
+-- test --
+-- name filename with a numeric path segment (GH #315) --
+[% BLOCK errors/404.html %]not found[% END -%]
+[% BLOCK errors/500 %]oops[% END -%]
+[% INCLUDE errors/404.html %] [% INCLUDE errors/404.html + errors/500 %]
+-- expect --
+not found not foundoops
+
 -- stop --
 # this is for testing the lt operator which isn't enabled by default.
 -- test --

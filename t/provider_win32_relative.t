@@ -183,4 +183,26 @@ foreach my $name (@plain) {
     like( $output, qr{^(This is the (sub )?page) / \1$}, "'$name' is the page" );
 }
 
+#------------------------------------------------------------------------
+# compiled file names: a drive letter keeps its ':' where the compiled
+# file goes beside its source, and becomes a directory below COMPILE_DIR
+#------------------------------------------------------------------------
+
+$provider = Template::Provider->new({ COMPILE_EXT => '.ttc' });
+
+is( $provider->_compiled_filename('C:\app\templates\page.tt'),
+    'C:\app\templates\page.tt.ttc',
+    'COMPILE_EXT alone: compiled file beside the source, path still absolute' );
+is( $provider->_compiled_filename('C:\app\a:b.tt'), 'C:\app\ab.tt.ttc',
+    'COMPILE_EXT alone: any other colon is still dropped' );
+
+# no INCLUDE_PATH, so that new() creates no directory below COMPILE_DIR
+$provider = Template::Provider->new({
+    INCLUDE_PATH => [], COMPILE_DIR => 'C:\cache', COMPILE_EXT => '.ttc',
+});
+
+is( $provider->_compiled_filename('C:\app\templates\page.tt'),
+    'C:\cache\C\app\templates\page.tt.ttc',
+    'COMPILE_DIR: the drive letter loses its colon below COMPILE_DIR' );
+
 done_testing();

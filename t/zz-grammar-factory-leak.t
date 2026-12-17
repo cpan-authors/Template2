@@ -36,7 +36,13 @@ use Template::Grammar;
 # Each compiled template carries labels (BLOCK, FOR1, ...), so only the
 # no_leaks_ok checks are skipped there; issue #442.
 my $PERL_LEAKS_LABELS = $] >= 5.015 && $] < 5.017;
-my $LABEL_SKIP = "perl $] leaks statement labels at compile time (#442)";
+# perl 5.10.0 leaks the "Regexp" class-name SV of every qr// it runs
+# (fixed in 5.10.1), and Template builds qr// objects per instance; #465.
+my $PERL_LEAKS_QR = $] < 5.010001;
+my $PERL_LEAKS = $PERL_LEAKS_LABELS || $PERL_LEAKS_QR;
+my $LEAK_SKIP = $PERL_LEAKS_QR
+    ? "perl $] leaks the Regexp name of each qr// (#465)"
+    : "perl $] leaks statement labels at compile time (#442)";
 
 plan tests => 8;
 
@@ -95,7 +101,7 @@ my $vars_with_stuff = {
 
 # The second process call should not leak
 SKIP: {
-    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    skip $LEAK_SKIP, 1 if $PERL_LEAKS;
     no_leaks_ok {
         my $out = '';
         local $@;
@@ -105,7 +111,7 @@ SKIP: {
 }
 
 SKIP: {
-    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    skip $LEAK_SKIP, 1 if $PERL_LEAKS;
     no_leaks_ok {
         my $out = '';
         local $@;
@@ -128,7 +134,7 @@ SKIP: {
 }
 
 SKIP: {
-    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    skip $LEAK_SKIP, 1 if $PERL_LEAKS;
     no_leaks_ok {
         my $out = '';
         local $@;
@@ -140,7 +146,7 @@ SKIP: {
 }
 
 SKIP: {
-    skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+    skip $LEAK_SKIP, 1 if $PERL_LEAKS;
     no_leaks_ok {
         for my $i (1..3) {
             my $out = '';

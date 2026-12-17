@@ -28,6 +28,10 @@ if ( $@ or !$INC{'Test/LeakTrace.pm'} ) {
     plan skip_all => 'Test::LeakTrace not installed';
 }
 
+# perl 5.10.0 leaks the "Regexp" class-name SV of every qr// it runs
+# (fixed in 5.10.1), and Template builds qr// objects per instance; #465.
+my $PERL_LEAKS_QR = $] < 5.010001;
+
 plan tests => 2;
 
 note "plugin_simple_test();";
@@ -36,8 +40,11 @@ ok plugin_simple_test(), "plugin_simple_test";
 
 note "Searching for leak using Test::LeakTrace...";
 
-
-my $no_leaks = Test::LeakTrace::no_leaks_ok( \&plugin_simple_test, 'no leak from Template::Plugin' );
+my $no_leaks = 1;
+SKIP: {
+    skip "perl $] leaks the Regexp name of each qr// (#465)", 1 if $PERL_LEAKS_QR;
+    $no_leaks = Test::LeakTrace::no_leaks_ok( \&plugin_simple_test, 'no leak from Template::Plugin' );
+}
 
 if ( !$no_leaks ) {
     diag "Memory leak detected...";

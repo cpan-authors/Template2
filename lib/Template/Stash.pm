@@ -927,6 +927,18 @@ will silently return an empty string.
 The method can be redefined in a subclass to implement alternate handling
 of undefined values.
 
+=head2 variable_code(\&code)
+
+Marks a code reference made by a template (a C<\foo> reference or a
+C<MACRO> subroutine) and returns it.  The generated Perl code of a
+compiled template calls this function.
+
+=head2 is_variable_code(\&code)
+
+Returns true if the code reference was marked by L<variable_code()>.
+L<Template::Context> refuses to process such a code reference as a
+compiled template.
+
 =head1 AUTHOR
 
 Andy Wardley E<lt>abw@wardley.orgE<gt> L<http://wardley.org/>

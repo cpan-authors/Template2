@@ -21,11 +21,17 @@ my $vars = {
     letters => [ 'a', 'b', 'c' ],
 };
 
-my $config = {
-    FOREACH_LOCALISE => 1,
-};
+# the package variable is read when each parser is created, so it must
+# stay set while the templates are compiled
+$Template::Directive::FOREACH_LOCALISE = 1;
 
-test_expect(\*DATA, $config, $vars);
+my $engines = [
+    localise => Template->new({ FOREACH_LOCALISE => 1 }),
+    global   => Template->new(),
+    off      => Template->new({ FOREACH_LOCALISE => 0 }),
+];
+
+test_expect(\*DATA, $engines, $vars);
 
 __DATA__
 
@@ -67,3 +73,44 @@ Andy Wardley Simon Matthews user=fred
 n=[% n %]
 -- expect --
 1 2 3 n=hello
+
+-- test --
+-- name iterator variable restored after LAST --
+[% x = 'original' -%]
+[% FOREACH x = letters; LAST IF x == 'b'; x; ' '; END -%]
+x=[% x %]
+-- expect --
+a x=original
+
+-- test --
+-- name iterator variable restored after an exception --
+[% x = 'original' -%]
+[% TRY; FOREACH x = letters; THROW foo 'bar'; END; CATCH; "caught "; END -%]
+x=[% x %]
+-- expect --
+caught x=original
+
+-- test --
+-- name private loop variable is not exposed --
+[% FOREACH _x = [1, 2] %][% END -%]
+_x='[% _x %]'
+-- expect --
+_x=''
+
+-- test --
+-- name package variable enables the option --
+-- use global --
+[% x = 'original' -%]
+[% FOREACH x = letters %][% x %] [% END -%]
+x=[% x %]
+-- expect --
+a b c x=original
+
+-- test --
+-- name explicit 0 overrides the package variable --
+-- use off --
+[% x = 'original' -%]
+[% FOREACH x = letters %][% x %] [% END -%]
+x=[% x %]
+-- expect --
+a b c x=c

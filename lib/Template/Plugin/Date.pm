@@ -156,9 +156,9 @@ sub format {
         }
     }
 
-    # a locale name holds no ';' or '=': those make a list of per-category
-    # settings, and a malformed list crashes some perls (Windows 5.42)
-    if ($locale && $locale =~ /[;=]/) {
+    # a locale name holds no ';', '=' or '/': those make a list of
+    # per-category settings, and a malformed list crashes some perls (5.42)
+    if ($locale && $locale =~ m{[;=/]}) {
         return (
             undef,
             Template::Exception->new('date', "invalid locale: '$locale'")

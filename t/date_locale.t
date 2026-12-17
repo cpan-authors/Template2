@@ -71,9 +71,10 @@ is( setlocale(LC_ALL), $c_locale, 'locale restored after success' );
 
 # lists of per-category settings are refused before setlocale(): some perls
 # apply the leading entries of a malformed list and then panic, with part
-# of the locale already changed, and some crash outright (Windows)
+# of the locale already changed, and some crash outright (Windows, and
+# the '/' lists of macOS and the BSDs)
 for my $list ("LC_TIME=$locale;;", "LC_NUMERIC=$locale;LC_TIME=$locale",
-              "$locale;", ";") {
+              "$locale;", ";", join('/', ($locale) x 7), "$locale/", "/") {
     for my $template (
         q{[% USE date; date.format(86400, '%Y', locale, 1) %]},
         q{[% USE date(locale = locale); date.format(86400, '%Y', gmt = 1) %]},

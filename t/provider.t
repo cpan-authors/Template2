@@ -17,8 +17,9 @@
 #========================================================================
 
 use strict;
-use lib qw( ./lib ../lib );
+use lib qw( t/lib ./lib ../lib );
 use Template::Test;
+use Template::Test::File;
 use Template::Config;
 use Template::Provider;
 use Cwd 'abs_path';
@@ -60,12 +61,10 @@ my $vars = {
 # include it again to see if the new file contents were loaded.
 #------------------------------------------------------------------------
 
+# update_file() delegates to the shared clock-safe rewrite helper,
+# fixing the target path -- see t/lib/Template/Test/File.pm.
 sub update_file {
-    local *FP;
-    sleep(2);     # ensure file time stamps are different
-    open(FP, ">", $newfile) || die "$newfile: $!\n";
-    print(FP @_) || die "failed to write $newfile: $!\n";
-    close(FP);
+    rewrite_file($newfile, @_);
 }
 
 update_file('This is the old content');

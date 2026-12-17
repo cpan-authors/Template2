@@ -140,8 +140,8 @@ t/foreach.t
 t/format.t
 t/grammar-factory.t
 t/html.t
-t/image.t
 t/ident_name.t
+t/image.t
 t/include.t
 t/iterator.t
 t/iterator_methods.t
@@ -149,6 +149,7 @@ t/leak.t
 t/lib/Template/Plugin/ProcBar.pm
 t/lib/Template/Plugin/ProcFoo.pm
 t/lib/Template/Plugin/Simple.pm
+t/lib/Template/Test/File.pm
 t/list.t
 t/list_modified.t
 t/load_order_vmethods_stash.t
@@ -177,9 +178,9 @@ t/process.t
 t/process_dir.t
 t/provider.t
 t/provider_methods.t
+t/provider_win32_relative.t
 t/quoted_backslash.t
 t/quoted_empty.t
-t/provider_win32_relative.t
 t/README
 t/ref.t
 t/scalar.t
@@ -190,8 +191,8 @@ t/stash-xs-unicode.t
 t/stash-xs.t
 t/stash.t
 t/stash_clone.t
-t/stash_key_object.t
 t/stash_import_private.t
+t/stash_key_object.t
 t/stash_method_name.t
 t/stash_root_slice.t
 t/stash_slice_private.t
@@ -285,8 +286,8 @@ t/vars.t
 t/varsv1.t
 t/view.t
 t/vmethods/hash.t
-t/vmethods/object.t
 t/vmethods/list.t
+t/vmethods/object.t
 t/vmethods/private.t
 t/vmethods/replace.t
 t/vmethods/text.t

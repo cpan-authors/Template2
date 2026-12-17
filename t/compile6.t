@@ -14,7 +14,8 @@
 
 use strict;
 use warnings;
-use lib qw( ./lib ../lib );
+use lib qw( t/lib ./lib ../lib );
+use Template::Test::File;
 use File::Temp qw( tempdir );
 use File::Path qw( mkpath rmtree );
 use File::Spec;
@@ -54,9 +55,7 @@ ok($comp_file && -f $comp_file, 'compiled file exists on disk after first compil
 my $compiled_content_v1 = read_file($comp_file);
 
 # Step 5: Modify the source template (with a newer mtime)
-# Sleep briefly to ensure the mtime changes
-sleep(1);
-write_file($src_file, '[% "Hello, updated" %]');
+rewrite_file($src_file, '[% "Hello, updated" %]');
 
 # Step 6: Process the template again — this should trigger _refresh() which recompiles
 $output = '';
@@ -79,6 +78,10 @@ sub write_file {
     print $fh $content;
     close($fh);
 }
+
+# rewrite_file() (and append_file(), from the same module) are shared
+# helpers that wait for the clock and set a fresh mtime -- see
+# t/lib/Template/Test/File.pm.
 
 sub read_file {
     my ($path) = @_;

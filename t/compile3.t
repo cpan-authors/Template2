@@ -19,8 +19,9 @@
 
 use strict;
 use warnings;
-use lib qw( ./lib ../lib );
+use lib qw( t/lib ./lib ../lib );
 use Template::Test;
+use Template::Test::File;
 use File::Copy;
 use File::Spec;
 
@@ -68,12 +69,12 @@ sleep(2);
 
 # append a harmless newline to the end of the source file to change
 # its modification time
-append_file("\n");
+append_file($file, "\n");
 
 # define 'bust_it' to append a lone "[% TRY %]" onto the end of the 
 # source file to cause re-compilation to fail
 my $replace = {
-    bust_it   => sub { append_file('[% TRY %]') },
+    bust_it   => sub { append_file($file, '[% TRY %]') },
     near_line => sub {
         my ($warning, $n) = @_;
         if ($warning =~ s/line (\d+)/line ${n}ish/) {
@@ -103,13 +104,9 @@ copy("$file.org", $file) || die "failed to copy $file.org to $file\n";
 
 #------------------------------------------------------------------------
 
-sub append_file {
-    local *FP;
-    sleep(2);     # ensure file time stamps are different
-    open(FP, ">>", $file) || die "$file: $!\n";
-    print FP @_;
-    close(FP);
-}
+# append_file() (and rewrite_file(), from the same module) are shared
+# helpers that wait for the clock and set a fresh mtime -- see
+# t/lib/Template/Test/File.pm.  $file is the template source path.
 
 #------------------------------------------------------------------------
 

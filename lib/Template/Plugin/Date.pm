@@ -179,8 +179,13 @@ sub format {
         # the locale switch affects the whole process, so an error from
         # setlocale() or strftime() must not get past the restore below
         eval {
-            # some systems expect locales to have a particular suffix
-            for my $suffix (@LOCALE_SUFFIX, '') {
+            # some systems expect locales to have a particular suffix: a
+            # bare name tries them first (macOS panics on 'en_GB'), Windows
+            # tries the bare name first, a name with a codeset tries no suffix
+            my @suffixes = $locale =~ /\./      ? ('')
+                         : $^O eq 'MSWin32'     ? ('', @LOCALE_SUFFIX)
+                         :                        (@LOCALE_SUFFIX, '');
+            for my $suffix (@suffixes) {
                 my $try_locale = $locale.$suffix;
                 my $setlocale = HAS_SETLOCALE
                     ? &POSIX::setlocale(&POSIX::LC_ALL, $try_locale)

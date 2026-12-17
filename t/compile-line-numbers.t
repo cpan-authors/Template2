@@ -17,7 +17,7 @@ use lib qw( ./lib ../lib );
 use File::Path qw( rmtree mkpath );
 use File::Spec;
 use Template;
-use Test::More tests => 8;
+use Test::More tests => 18;
 
 my $tmpdir      = File::Spec->catdir(File::Spec->tmpdir(), "tt-line-test-$$");
 my $src_dir     = File::Spec->catdir($tmpdir, 'src');
@@ -27,6 +27,9 @@ mkpath($src_dir);
 mkpath($compile_dir);
 
 END { rmtree($tmpdir) if $tmpdir && -d $tmpdir }
+
+# Output of the most recent compiled_lines() call
+my $last_output;
 
 # Helper: write a template file, compile it, and return the #line numbers
 sub compiled_lines {
@@ -45,6 +48,7 @@ sub compiled_lines {
     });
     my $output;
     $tt->process($name, {}, \$output) or die $tt->error;
+    $last_output = $output;
 
     # Find the compiled file
     my @compiled;
@@ -119,4 +123,67 @@ TMPL
 [% END %]
 TMPL
     is($lines[0], 1, 'nested IF: outer IF on line 1');
+    is($lines[1], 2, 'nested IF: inner IF on line 2');
+}
+
+# Test 5: UNLESS
+{
+    my @lines = compiled_lines('unless_test.tt', <<'TMPL');
+[% x = 1 %]
+[% UNLESS x %]
+    no
+[% END %]
+TMPL
+    is($lines[1], 2, 'UNLESS template: UNLESS on line 2 (not END line)');
+}
+
+# Test 6: SWITCH
+{
+    my @lines = compiled_lines('switch_test.tt', <<'TMPL');
+[% x = 'b' %]
+[% SWITCH x %]
+[% CASE 'a' %]A
+[% CASE 'b' %]B
+[% END %]
+TMPL
+    is($lines[1], 2, 'SWITCH template: SWITCH on line 2 (not END line)');
+    like($last_output, qr/B/, 'SWITCH template: matching CASE rendered');
+    unlike($last_output, qr/A/, 'SWITCH template: other CASE not rendered');
+}
+
+# Test 7: TRY
+{
+    my @lines = compiled_lines('try_test.tt', <<'TMPL');
+[% x = 1 %]
+[% TRY %]
+    [% THROW foo 'bar' %]
+[% CATCH foo %]caught [% error.info %]
+[% END %]
+TMPL
+    is($lines[1], 2, 'TRY template: TRY on line 2 (not END line)');
+    like($last_output, qr/caught bar/, 'TRY template: CATCH block rendered');
+}
+
+# Test 8: WRAPPER
+{
+    my @lines = compiled_lines('wrapper_test.tt', <<'TMPL');
+[% BLOCK w %]<[% content %]>[% END %]
+[% WRAPPER w %]
+    inner
+[% END %]
+TMPL
+    # BLOCK definitions are hoisted out and emit no #line in the main body
+    is($lines[0], 2, 'WRAPPER template: WRAPPER on line 2 (not END line)');
+}
+
+# Test 9: FILTER
+{
+    my @lines = compiled_lines('filter_test.tt', <<'TMPL');
+[% x = 1 %]
+[% FILTER upper %]
+    hello
+[% END %]
+TMPL
+    is($lines[1], 2, 'FILTER template: FILTER on line 2 (not END line)');
+    like($last_output, qr/HELLO/, 'FILTER template: block filtered');
 }

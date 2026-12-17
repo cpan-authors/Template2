@@ -43,17 +43,18 @@ my ($factory, $rawstart);
 
 BEGIN {
 @RESERVED = qw(
-    GET CALL SET DEFAULT INSERT INCLUDE PROCESS WRAPPER BLOCK END
-    USE PLUGIN FILTER MACRO PERL RAWPERL TO STEP AND OR NOT DIV MOD
-    IF UNLESS ELSE ELSIF FOR NEXT WHILE SWITCH CASE META IN
-    TRY THROW CATCH FINAL LAST RETURN STOP CLEAR VIEW DEBUG
-);
+	GET CALL SET DEFAULT INSERT INCLUDE PROCESS WRAPPER BLOCK END
+	USE PLUGIN FILTER MACRO PERL RAWPERL TO STEP AND OR NOT DIV MOD
+	IF UNLESS ELSE ELSIF FOR NEXT WHILE SWITCH CASE META IN
+	TRY THROW CATCH FINAL LAST RETURN STOP CLEAR VIEW DEBUG
+    );
 
 # for historical reasons, != and == are converted to ne and eq to perform
 # stringwise comparison (mainly because it doesn't generate "non-numerical
 # comparison" warnings which != and == can) but the others (e.g. < > <= >=)
 # are not converted to their stringwise equivalents.  I added 'gt' et al,
 # briefly for v2.04d and then took them out again in 2.04e.
+
 
 %CMPOP = qw(
     != ne
@@ -104,7 +105,7 @@ $LEXTABLE = {
 
     # fill lexer table, slice by slice, with reserved words and operators
     @$LEXTABLE{ @RESERVED, @cmpop, @binop, @tokens }
-        = ( @RESERVED, ('CMPOP') x @cmpop, ('BINOP') x @binop, @tokens );
+			= ( @RESERVED, ('CMPOP') x @cmpop, ('BINOP') x @binop, @tokens );
 }
 
 } # --- END BEGIN
@@ -116,9 +117,9 @@ $LEXTABLE = {
 sub new {
     my $class = shift;
     bless {
-        LEXTABLE => $LEXTABLE,
-        STATES   => $STATES,
-        RULES    => $RULES,
+		LEXTABLE => $LEXTABLE,
+		STATES   => $STATES,
+		RULES    => $RULES,
     }, $class;
 }
 

@@ -98,6 +98,7 @@ t/capture.t
 t/case.t
 t/chomp.t
 t/colon_filename.t
+t/compile-line-numbers.t
 t/compile1.t
 t/compile2.t
 t/compile3.t

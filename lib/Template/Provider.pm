@@ -625,7 +625,10 @@ sub _compile_dir_path {
 sub _load_compiled {
     my ($self, $file) = @_;
 
-    # Force absolute path to avoid any relative path ambiguity.
+    # Force an absolute path.  Like require(), do() searches @INC
+    # for any path not starting with '/' or './', and relative paths
+    # only traditionally worked prior to Perl 5.26 due to the
+    # presence of '.' in @INC.  We never want @INC traversal here.
     my $fpath = File::Spec->rel2abs( $file );
 
     return $self->error("compiled template missing path") unless defined $fpath;
@@ -637,10 +640,15 @@ sub _load_compiled {
     # Unlike require(), do() doesn't consult or modify %INC,
     # so we avoid the previous hack of deleting %INC entries
     # to force reloads (see GH #177).
+    # do() reports a compile/runtime error in $@, a failure to read
+    # the file in $!, and otherwise returns the last expression, which
+    # may be false: treat any false return as a failure.  Clear $!
+    # first so a stale errno is not reported as the reason.
+    local $! = 0;
     my $compiled = do $fpath;
-    return $self->error("compiled template $fpath: $@")
-        if $@;
-    return $compiled;
+    return $compiled if $compiled;
+    return $self->error("compiled template $fpath: "
+        . ($@ || ($! ? "$!" : 'did not return a true value')));
 }
 
 #------------------------------------------------------------------------

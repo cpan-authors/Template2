@@ -24,15 +24,18 @@ use Test::More;
 
 plan( skip_all => "Developer test" ) unless ( $ENV{AUTOMATED_TESTING} or $ENV{RELEASE_TESTING} );
 
-# perl 5.16 leaks one SV per statement label in string-eval'd code,
-# and every compiled template carries labels (BLOCK, FOR1, ...) (#442)
-plan( skip_all => "perl $] leaks statement labels in string eval" )
-    if $] >= 5.015 && $] < 5.017;
-
 eval { require Test::LeakTrace };
 if ($@) {
     plan( skip_all => 'Test::LeakTrace not installed' );
 }
+
+# perl 5.16 (5.15.x) leaks the name of every statement label each time
+# code is compiled: a string eval of "sub { A1: { B1: { 1 } } }" leaves
+# the SVs "A1" and "B1" behind, on 5.16.3 only (none on 5.14 or 5.18).
+# Each compiled template carries labels (BLOCK, FOR1, ...), so only the
+# no_leaks_ok checks are skipped there; issue #442.
+my $PERL_LEAKS_LABELS = $] >= 5.015 && $] < 5.017;
+my $LABEL_SKIP = "perl $] leaks statement labels at compile time (#442)";
 
 plan( tests => 6 );
 
@@ -77,7 +80,12 @@ foreach my $t (@TESTS) {
     $VARS = $t->{vars};
     ++$c;
 
-    my $no_leaks = Test::LeakTrace::no_leaks_ok( \&check_leak, "no leak when using for var$c" );
+    my $no_leaks = 1;
+    SKIP: {
+        skip $LABEL_SKIP, 1 if $PERL_LEAKS_LABELS;
+        $no_leaks = Test::LeakTrace::no_leaks_ok( \&check_leak, "no leak when using for var$c" );
+    }
+    check_leak() if $PERL_LEAKS_LABELS;
     is $OUT, $t->{expect}, "output matches what we expect for var$c" or diag $OUT;
 
     if ( !$no_leaks ) {

@@ -96,3 +96,55 @@ a%20b
 [% SET foo = "hello"; SET bar = "a b" | uri %]foo=[% foo %] bar=[% bar %]
 -- expect --
 foo=hello bar=a%20b
+
+#------------------------------------------------------------------------
+# chained filters (every filter applies to the value)
+#------------------------------------------------------------------------
+
+-- test --
+[% SET foo = "a b" | uri | upper %][% foo %]
+-- expect --
+A%20B
+
+-- test --
+[% SET foo = "<b>" | html | uri %][% foo %]
+-- expect --
+%26lt%3Bb%26gt%3B
+
+-- test --
+[% DEFAULT foo = "a b" | uri | upper %][% foo %]
+-- expect --
+A%20B
+
+#------------------------------------------------------------------------
+# filters with arguments and aliases
+#------------------------------------------------------------------------
+
+-- test --
+[% SET foo = "a" | format('<%s>') %][% foo %]
+-- expect --
+<a>
+
+-- test --
+[% SET foo = "a" | f = format('[%s]') %][% foo %]|[% "x" | f %]
+-- expect --
+[a]|[x]
+
+#------------------------------------------------------------------------
+# dotted target
+#------------------------------------------------------------------------
+
+-- test --
+[% SET h.k = "a b" | uri %][% h.k %]
+-- expect --
+a%20b
+
+#------------------------------------------------------------------------
+# the directive itself outputs nothing (previously the filter was
+# applied to the empty output, e.g. format printed '<>')
+#------------------------------------------------------------------------
+
+-- test --
+[% SET x = 1 | format('<%s>') %]|[% x %]
+-- expect --
+|<1>

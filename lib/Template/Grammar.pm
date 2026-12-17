@@ -43,17 +43,18 @@ my ($factory, $rawstart);
 
 BEGIN {
 @RESERVED = qw(
-    GET CALL SET DEFAULT INSERT INCLUDE PROCESS WRAPPER BLOCK END
-    USE PLUGIN FILTER MACRO PERL RAWPERL TO STEP AND OR NOT DIV MOD
-    IF UNLESS ELSE ELSIF FOR NEXT WHILE SWITCH CASE META IN
-    TRY THROW CATCH FINAL LAST RETURN STOP CLEAR VIEW DEBUG
-);
+	GET CALL SET DEFAULT INSERT INCLUDE PROCESS WRAPPER BLOCK END
+	USE PLUGIN FILTER MACRO PERL RAWPERL TO STEP AND OR NOT DIV MOD
+	IF UNLESS ELSE ELSIF FOR NEXT WHILE SWITCH CASE META IN
+	TRY THROW CATCH FINAL LAST RETURN STOP CLEAR VIEW DEBUG
+    );
 
 # for historical reasons, != and == are converted to ne and eq to perform
 # stringwise comparison (mainly because it doesn't generate "non-numerical
 # comparison" warnings which != and == can) but the others (e.g. < > <= >=)
 # are not converted to their stringwise equivalents.  I added 'gt' et al,
 # briefly for v2.04d and then took them out again in 2.04e.
+
 
 %CMPOP = qw(
     != ne
@@ -104,7 +105,7 @@ $LEXTABLE = {
 
     # fill lexer table, slice by slice, with reserved words and operators
     @$LEXTABLE{ @RESERVED, @cmpop, @binop, @tokens }
-        = ( @RESERVED, ('CMPOP') x @cmpop, ('BINOP') x @binop, @tokens );
+			= ( @RESERVED, ('CMPOP') x @cmpop, ('BINOP') x @binop, @tokens );
 }
 
 } # --- END BEGIN
@@ -116,9 +117,9 @@ $LEXTABLE = {
 sub new {
     my $class = shift;
     bless {
-        LEXTABLE => $LEXTABLE,
-        STATES   => $STATES,
-        RULES    => $RULES,
+		LEXTABLE => $LEXTABLE,
+		STATES   => $STATES,
+		RULES    => $RULES,
     }, $class;
 }
 
@@ -197,4905 +198,4953 @@ BEGIN {
 $STATES = [
 	{#State 0
 		ACTIONS => {
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'RAWPERL' => 38,
-			"(" => 1,
-			'TRY' => 2,
-			'CALL' => 43,
-			'FOR' => 44,
-			'INCLUDE' => 41,
-			'META' => 8,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'WRAPPER' => 9,
-			'REF' => 42,
+			"\"" => 72,
+			'FOR' => 73,
+			'VIEW' => 69,
+			"(" => 70,
+			'WRAPPER' => 71,
+			'STOP' => 62,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			"{" => 59,
+			'BLOCK' => 60,
+			'PERL' => 53,
+			'NOT' => 54,
+			'WHILE' => 55,
+			'GET' => 48,
+			'MACRO' => 50,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			"\$" => 35,
+			'FILTER' => 37,
+			'SET' => 38,
+			'RAWPERL' => 28,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			'SWITCH' => 23,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			"[" => 14,
+			'LAST' => 12,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
 			";" => -18,
-			'VIEW' => 64,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			'STOP' => 30,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34,
-			'PERL' => 69,
-			'SET' => 70,
-			'IF' => 36,
-			"\${" => 72,
-			'USE' => 37,
-			"{" => 55,
-			'DEBUG' => 58,
-			'LAST' => 21,
-			'NOT' => 22,
-			'IDENT' => 60,
-			'WHILE' => 23,
-			'GET' => 59,
-			'INSERT' => 62,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'FILTER' => 61
+			'META' => 1,
+			"\${" => 3,
+			'IDENT' => 4
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'atomexpr' => 10,
-			'node' => 47,
-			'defblockname' => 12,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'block' => 16,
-			'term' => 19,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16,
+			'rawperl' => 11,
+			'setlist' => 13,
+			'lterm' => 49,
 			'statement' => 51,
-			'perl' => 53,
-			'condition' => 20,
-			'sterm' => 40,
-			'defblock' => 39,
-			'atomdir' => 3,
-			'lterm' => 6,
-			'try' => 4,
-			'capture' => 46,
-			'setlist' => 45,
-			'expr' => 29,
-			'macro' => 66,
-			'assign' => 32,
-			'wrapper' => 33,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'ident' => 71,
-			'switch' => 73,
-			'use' => 57,
-			'directive' => 56,
-			'template' => 54,
-			'chunk' => 24,
-			'view' => 27,
-			'chunks' => 63
+			'chunks' => 44,
+			'view' => 5,
+			'macro' => 7,
+			'chunk' => 46,
+			'term' => 9,
+			'loop' => 47,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2,
+			'switch' => 36,
+			'ident' => 67,
+			'anonblock' => 26,
+			'template' => 27,
+			'assign' => 68,
+			'sterm' => 29,
+			'condition' => 31,
+			'item' => 21,
+			'block' => 22,
+			'try' => 63,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'node' => 19,
+			'capture' => 61,
+			'use' => 20
 		}
 	},
 	{#State 1
 		ACTIONS => {
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			'NOT' => 22,
-			"(" => 1,
-			"{" => 55,
-			"\${" => 72,
-			'LITERAL' => 52,
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67
+			'IDENT' => 76
 		},
 		GOTOS => {
-			'ident' => 74,
-			'term' => 19,
-			'lterm' => 6,
-			'item' => 14,
-			'sterm' => 40,
-			'assign' => 75,
-			'node' => 47,
-			'expr' => 76
+			'metadata' => 74,
+			'meta' => 75
 		}
 	},
 	{#State 2
 		ACTIONS => {
-			";" => 77
+			'WHILE' => 79,
+			'FOR' => 81,
+			'IF' => 82,
+			'UNLESS' => 77,
+			'FILTER' => 78,
+			'WRAPPER' => 80
 		}
 	},
 	{#State 3
+		ACTIONS => {
+			'IDENT' => 4,
+			'LITERAL' => 84,
+			"\${" => 3,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\$" => 35,
+			"\"" => 72
+		},
+		GOTOS => {
+			'item' => 21,
+			'ident' => 83,
+			'sterm' => 85,
+			'node' => 19
+		}
+	},
+	{#State 4
+		DEFAULT => -132
+	},
+	{#State 5
+		DEFAULT => -14
+	},
+	{#State 6
+		DEFAULT => -6
+	},
+	{#State 7
+		DEFAULT => -12
+	},
+	{#State 8
+		ACTIONS => {
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4,
+			"(" => 70,
+			'LITERAL' => 84,
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54,
+			"\$" => 35,
+			'REF' => 66,
+			'NUMBER' => 45
+		},
+		GOTOS => {
+			'term' => 9,
+			'expr' => 86,
+			'item' => 21,
+			'sterm' => 29,
+			'node' => 19,
+			'lterm' => 49,
+			'ident' => 83
+		}
+	},
+	{#State 9
+		DEFAULT => -148
+	},
+	{#State 10
+		ACTIONS => {
+			"\"" => 89,
+			'FILENAME' => 97,
+			'NUMBER' => 88,
+			"\$" => 93,
+			'IDENT' => 91,
+			'LITERAL' => 95
+		},
+		GOTOS => {
+			'names' => 96,
+			'name' => 94,
+			'nameargs' => 87,
+			'filepart' => 92,
+			'filename' => 90
+		}
+	},
+	{#State 11
+		DEFAULT => -15
+	},
+	{#State 12
+		DEFAULT => -41
+	},
+	{#State 13
+		ACTIONS => {
+			"\$" => 35,
+			'LITERAL' => 101,
+			'IDENT' => 4,
+			"\${" => 3,
+			'COMMA' => 100
+		},
+		DEFAULT => -19,
+		GOTOS => {
+			'assign' => 99,
+			'node' => 19,
+			'item' => 21,
+			'ident' => 98
+		}
+	},
+	{#State 14
+		ACTIONS => {
+			"{" => 59,
+			'LITERAL' => 84,
+			"]" => 106,
+			'IDENT' => 4,
+			"\${" => 3,
+			"[" => 14,
+			"\"" => 72,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\$" => 35
+		},
+		GOTOS => {
+			'term' => 102,
+			'range' => 104,
+			'list' => 105,
+			'item' => 21,
+			'sterm' => 103,
+			'lterm' => 49,
+			'node' => 19,
+			'ident' => 83
+		}
+	},
+	{#State 15
+		DEFAULT => -25
+	},
+	{#State 16
+		ACTIONS => {
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			"+" => 113,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'OR' => 108,
+			'BINOP' => 114,
+			'AND' => 110,
+			";" => -16,
+			"?" => 109
+		},
+		DEFAULT => -26
+	},
+	{#State 17
+		ACTIONS => {
+			";" => 117
+		}
+	},
+	{#State 18
+		ACTIONS => {
+			'IDENT' => 4,
+			'LITERAL' => 101,
+			"\$" => 35,
+			"\${" => 3
+		},
+		GOTOS => {
+			'setlist' => 118,
+			'assign' => 68,
+			'node' => 19,
+			'ident' => 120,
+			'setfilter' => 119,
+			'item' => 21
+		}
+	},
+	{#State 19
+		DEFAULT => -129
+	},
+	{#State 20
+		DEFAULT => -13
+	},
+	{#State 21
+		ACTIONS => {
+			"(" => 121
+		},
+		DEFAULT => -130
+	},
+	{#State 22
+		DEFAULT => -1
+	},
+	{#State 23
+		ACTIONS => {
+			'REF' => 66,
+			'NUMBER' => 45,
+			"{" => 59,
+			'IDENT' => 4,
+			"\${" => 3,
+			"[" => 14,
+			"\"" => 72,
+			'NOT' => 54,
+			"\$" => 35,
+			"(" => 70,
+			'LITERAL' => 84
+		},
+		GOTOS => {
+			'term' => 9,
+			'expr' => 122,
+			'item' => 21,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19,
+			'ident' => 83
+		}
+	},
+	{#State 24
+		DEFAULT => -38
+	},
+	{#State 25
+		ACTIONS => {
+			"\$" => 93,
+			'NUMBER' => 88,
+			'FILENAME' => 97,
+			"\"" => 89,
+			'IDENT' => 91,
+			'LITERAL' => 95
+		},
+		GOTOS => {
+			'filepart' => 92,
+			'filename' => 90,
+			'names' => 96,
+			'name' => 94,
+			'nameargs' => 123
+		}
+	},
+	{#State 26
+		DEFAULT => -10
+	},
+	{#State 27
+		ACTIONS => {
+			'' => 124
+		}
+	},
+	{#State 28
+		DEFAULT => -80,
+		GOTOS => {
+			'@5-1' => 125
+		}
+	},
+	{#State 29
+		DEFAULT => -106
+	},
+	{#State 30
+		ACTIONS => {
+			"\$" => 93,
+			'NUMBER' => 88,
+			'FILENAME' => 97,
+			"\"" => 89,
+			'LITERAL' => 95,
+			'IDENT' => 91
+		},
+		GOTOS => {
+			'nameargs' => 126,
+			'name' => 94,
+			'names' => 96,
+			'filename' => 90,
+			'filepart' => 92
+		}
+	},
+	{#State 31
+		DEFAULT => -21
+	},
+	{#State 32
+		ACTIONS => {
+			'ASSIGN' => 127
+		},
+		DEFAULT => -114
+	},
+	{#State 33
+		ACTIONS => {
+			'FILENAME' => 97,
+			"\"" => 89,
+			'NUMBER' => 88,
+			"\$" => 93,
+			'IDENT' => 91,
+			'LITERAL' => 95
+		},
+		GOTOS => {
+			'names' => 96,
+			'name' => 94,
+			'nameargs' => 128,
+			'filepart' => 92,
+			'filename' => 90
+		}
+	},
+	{#State 34
+		ACTIONS => {
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\$" => 35,
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54,
+			'IDENT' => 4,
+			"(" => 70,
+			'LITERAL' => 84,
+			"\${" => 3,
+			"{" => 59
+		},
+		GOTOS => {
+			'expr' => 129,
+			'term' => 9,
+			'item' => 21,
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29,
+			'ident' => 83
+		}
+	},
+	{#State 35
+		ACTIONS => {
+			'IDENT' => 130
+		}
+	},
+	{#State 36
+		DEFAULT => -22
+	},
+	{#State 37
+		ACTIONS => {
+			'NUMBER' => 88,
+			"\$" => 134,
+			'FILENAME' => 97,
+			"\"" => 138,
+			'IDENT' => 131,
+			'LITERAL' => 133,
+			"\${" => 3
+		},
+		GOTOS => {
+			'lnameargs' => 136,
+			'name' => 94,
+			'lvalue' => 135,
+			'item' => 132,
+			'filename' => 90,
+			'nameargs' => 137,
+			'names' => 96,
+			'filepart' => 92
+		}
+	},
+	{#State 38
+		ACTIONS => {
+			'IDENT' => 4,
+			'LITERAL' => 101,
+			"\${" => 3,
+			"\$" => 35
+		},
+		GOTOS => {
+			'ident' => 120,
+			'item' => 21,
+			'setfilter' => 140,
+			'assign' => 68,
+			'node' => 19,
+			'setlist' => 139
+		}
+	},
+	{#State 39
+		DEFAULT => -44
+	},
+	{#State 40
+		ACTIONS => {
+			'IDENT' => 76
+		},
+		DEFAULT => -89,
+		GOTOS => {
+			'blockargs' => 142,
+			'meta' => 75,
+			'metadata' => 141
+		}
+	},
+	{#State 41
+		DEFAULT => -40
+	},
+	{#State 42
+		ACTIONS => {
+			"\$" => 134,
+			'NUMBER' => 88,
+			'FILENAME' => 97,
+			"\"" => 138,
+			"\${" => 3,
+			'LITERAL' => 133,
+			'IDENT' => 131
+		},
+		GOTOS => {
+			'names' => 96,
+			'nameargs' => 137,
+			'filepart' => 92,
+			'lvalue' => 135,
+			'lnameargs' => 143,
+			'name' => 94,
+			'filename' => 90,
+			'item' => 132
+		}
+	},
+	{#State 43
+		DEFAULT => -42
+	},
+	{#State 44
+		ACTIONS => {
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
+			'META' => 1,
+			"\${" => 3,
+			'IDENT' => 4,
+			";" => -18,
+			"[" => 14,
+			'LAST' => 12,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'SWITCH' => 23,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			"\$" => 35,
+			'FILTER' => 37,
+			'SET' => 38,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			'RAWPERL' => 28,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'PERL' => 53,
+			'NOT' => 54,
+			'WHILE' => 55,
+			'MACRO' => 50,
+			'GET' => 48,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			'STOP' => 62,
+			'BLOCK' => 60,
+			"{" => 59,
+			"\"" => 72,
+			'FOR' => 73,
+			'VIEW' => 69,
+			"(" => 70,
+			'WRAPPER' => 71
+		},
+		DEFAULT => -2,
+		GOTOS => {
+			'defblock' => 56,
+			'filter' => 58,
+			'directive' => 57,
+			'use' => 20,
+			'node' => 19,
+			'capture' => 61,
+			'item' => 21,
+			'try' => 63,
+			'anonblock' => 26,
+			'ident' => 67,
+			'condition' => 31,
+			'sterm' => 29,
+			'assign' => 68,
+			'switch' => 36,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2,
+			'view' => 5,
+			'chunk' => 144,
+			'term' => 9,
+			'loop' => 47,
+			'macro' => 7,
+			'rawperl' => 11,
+			'statement' => 51,
+			'lterm' => 49,
+			'setlist' => 13,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16
+		}
+	},
+	{#State 45
+		DEFAULT => -115
+	},
+	{#State 46
+		DEFAULT => -5
+	},
+	{#State 47
+		DEFAULT => -23
+	},
+	{#State 48
+		ACTIONS => {
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\$" => 35,
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54,
+			'IDENT' => 4,
+			"(" => 70,
+			'LITERAL' => 84,
+			"\${" => 3,
+			"{" => 59
+		},
+		GOTOS => {
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29,
+			'ident' => 83,
+			'expr' => 145,
+			'term' => 9,
+			'item' => 21
+		}
+	},
+	{#State 49
+		DEFAULT => -105
+	},
+	{#State 50
+		ACTIONS => {
+			'IDENT' => 146
+		}
+	},
+	{#State 51
+		ACTIONS => {
+			";" => 147
+		}
+	},
+	{#State 52
 		ACTIONS => {
 			";" => -20
 		},
 		DEFAULT => -27
 	},
-	{#State 4
-		DEFAULT => -24
-	},
-	{#State 5
-		ACTIONS => {
-			'IDENT' => 78
-		}
-	},
-	{#State 6
-		DEFAULT => -105
-	},
-	{#State 7
-		ACTIONS => {
-			'LITERAL' => 84,
-			'FILENAME' => 88,
-			'NUMBER' => 86,
-			'IDENT' => 79
-		},
-		DEFAULT => -89,
-		GOTOS => {
-			'meta' => 85,
-			'metadata' => 80,
-			'blockargs' => 82,
-			'blockname' => 87,
-			'filename' => 81,
-			'filepart' => 83
-		}
-	},
-	{#State 8
-		ACTIONS => {
-			'IDENT' => 89
-		},
-		GOTOS => {
-			'metadata' => 90,
-			'meta' => 85
-		}
-	},
-	{#State 9
-		ACTIONS => {
-			'NUMBER' => 86,
-			"\"" => 96,
-			"\$" => 91,
-			'IDENT' => 98,
-			'FILENAME' => 88,
-			'LITERAL' => 93
-		},
-		GOTOS => {
-			'names' => 95,
-			'name' => 92,
-			'filename' => 97,
-			'filepart' => 83,
-			'nameargs' => 94
-		}
-	},
-	{#State 10
-		ACTIONS => {
-			'FOR' => 100,
-			'UNLESS' => 103,
-			'WRAPPER' => 104,
-			'WHILE' => 102,
-			'FILTER' => 99,
-			'IF' => 101
-		}
-	},
-	{#State 11
-		ACTIONS => {
-			'LITERAL' => 93,
-			'FILENAME' => 88,
-			'IDENT' => 98,
-			"\$" => 91,
-			"\"" => 96,
-			'NUMBER' => 86
-		},
-		GOTOS => {
-			'filepart' => 83,
-			'filename' => 97,
-			'name' => 92,
-			'nameargs' => 105,
-			'names' => 95
-		}
-	},
-	{#State 12
-		ACTIONS => {
-			'IDENT' => 89
-		},
-		DEFAULT => -89,
-		GOTOS => {
-			'meta' => 85,
-			'metadata' => 80,
-			'blockargs' => 106
-		}
-	},
-	{#State 13
-		ACTIONS => {
-			'IDENT' => 107
-		}
-	},
-	{#State 14
-		ACTIONS => {
-			"(" => 108
-		},
-		DEFAULT => -130
-	},
-	{#State 15
-		DEFAULT => -40
-	},
-	{#State 16
-		DEFAULT => -1
-	},
-	{#State 17
-		ACTIONS => {
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34,
-			'LITERAL' => 109,
-			"\${" => 72,
-			"{" => 55,
-			'NOT' => 22,
-			"(" => 1,
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 60
-		},
-		GOTOS => {
-			'expr' => 111,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40,
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19
-		}
-	},
-	{#State 18
-		DEFAULT => -38
-	},
-	{#State 19
-		DEFAULT => -148
-	},
-	{#State 20
-		DEFAULT => -21
-	},
-	{#State 21
-		DEFAULT => -41
-	},
-	{#State 22
-		ACTIONS => {
-			"(" => 1,
-			"[" => 34,
-			'NOT' => 22,
-			"\"" => 67,
-			"{" => 55,
-			'NUMBER' => 31,
-			"\${" => 72,
-			'LITERAL' => 109,
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 60
-		},
-		GOTOS => {
-			'node' => 47,
-			'expr' => 112,
-			'item' => 14,
-			'sterm' => 40,
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19
-		}
-	},
-	{#State 23
-		ACTIONS => {
-			"{" => 55,
-			'NOT' => 22,
-			"(" => 1,
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 60,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34,
-			'LITERAL' => 109,
-			"\${" => 72
-		},
-		GOTOS => {
-			'term' => 19,
-			'ident' => 110,
-			'lterm' => 6,
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47,
-			'expr' => 113
-		}
-	},
-	{#State 24
-		DEFAULT => -5
-	},
-	{#State 25
-		DEFAULT => -42
-	},
-	{#State 26
-		DEFAULT => -6
-	},
-	{#State 27
-		DEFAULT => -14
-	},
-	{#State 28
-		ACTIONS => {
-			'IDENT' => 60,
-			"\$" => 5,
-			'LITERAL' => 114,
-			"\${" => 72
-		},
-		GOTOS => {
-			'node' => 47,
-			'assign' => 32,
-			'ident' => 116,
-			'item' => 14,
-			'setlist' => 115
-		}
-	},
-	{#State 29
-		ACTIONS => {
-			'AND' => 123,
-			'CMPOP' => 120,
-			"/" => 125,
-			"?" => 117,
-			";" => -16,
-			'OR' => 121,
-			"+" => 126,
-			'BINOP' => 118,
-			'CAT' => 119,
-			'DIV' => 124,
-			'MOD' => 122
-		},
-		DEFAULT => -26
-	},
-	{#State 30
-		DEFAULT => -39
-	},
-	{#State 31
-		DEFAULT => -115
-	},
-	{#State 32
-		DEFAULT => -151
-	},
-	{#State 33
-		DEFAULT => -44
-	},
-	{#State 34
-		ACTIONS => {
-			'NUMBER' => 31,
-			"\"" => 67,
-			"{" => 55,
-			"[" => 34,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			"]" => 131,
-			'LITERAL' => 109,
-			"\${" => 72
-		},
-		GOTOS => {
-			'node' => 47,
-			'range' => 127,
-			'item' => 14,
-			'sterm' => 128,
-			'lterm' => 6,
-			'list' => 130,
-			'ident' => 110,
-			'term' => 129
-		}
-	},
-	{#State 35
-		DEFAULT => -15
-	},
-	{#State 36
-		ACTIONS => {
-			"\"" => 67,
-			'NUMBER' => 31,
-			"{" => 55,
-			"(" => 1,
-			"[" => 34,
-			'NOT' => 22,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			"\${" => 72,
-			'LITERAL' => 109
-		},
-		GOTOS => {
-			'item' => 14,
-			'sterm' => 40,
-			'node' => 47,
-			'expr' => 132,
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6
-		}
-	},
-	{#State 37
-		ACTIONS => {
-			'FILENAME' => 88,
-			"\"" => 138,
-			'NUMBER' => 86,
-			"\${" => 72,
-			'LITERAL' => 135,
-			'IDENT' => 139,
-			"\$" => 134
-		},
-		GOTOS => {
-			'nameargs' => 136,
-			'name' => 92,
-			'filepart' => 83,
-			'filename' => 97,
-			'lvalue' => 137,
-			'lnameargs' => 140,
-			'names' => 95,
-			'item' => 133
-		}
-	},
-	{#State 38
-		DEFAULT => -80,
-		GOTOS => {
-			'@5-1' => 141
-		}
-	},
-	{#State 39
-		DEFAULT => -9
-	},
-	{#State 40
-		DEFAULT => -106
-	},
-	{#State 41
-		ACTIONS => {
-			"\$" => 91,
-			'IDENT' => 98,
-			'LITERAL' => 93,
-			"\"" => 96,
-			'NUMBER' => 86,
-			'FILENAME' => 88
-		},
-		GOTOS => {
-			'name' => 92,
-			'filename' => 97,
-			'filepart' => 83,
-			'nameargs' => 142,
-			'names' => 95
-		}
-	},
-	{#State 42
-		ACTIONS => {
-			"\${" => 72,
-			'IDENT' => 60,
-			"\$" => 5
-		},
-		GOTOS => {
-			'ident' => 143,
-			'item' => 14,
-			'node' => 47
-		}
-	},
-	{#State 43
-		ACTIONS => {
-			'LITERAL' => 109,
-			"\${" => 72,
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55
-		},
-		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'expr' => 144,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40
-		}
-	},
-	{#State 44
-		ACTIONS => {
-			"\${" => 72,
-			'LITERAL' => 109,
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 145,
-			"[" => 34,
-			'NUMBER' => 31,
-			"{" => 55,
-			"\"" => 67
-		},
-		GOTOS => {
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47,
-			'loopvar' => 147,
-			'term' => 146,
-			'ident' => 110,
-			'lterm' => 6
-		}
-	},
-	{#State 45
-		ACTIONS => {
-			'LITERAL' => 114,
-			"\${" => 72,
-			"\$" => 5,
-			'IDENT' => 60,
-			'COMMA' => 150
-		},
-		DEFAULT => -19,
-		GOTOS => {
-			'ident' => 149,
-			'item' => 14,
-			'node' => 47,
-			'assign' => 148
-		}
-	},
-	{#State 46
-		DEFAULT => -11
-	},
-	{#State 47
-		DEFAULT => -129
-	},
-	{#State 48
-		DEFAULT => -45
-	},
-	{#State 49
-		DEFAULT => -23
-	},
-	{#State 50
-		ACTIONS => {
-			'LITERAL' => 93,
-			"\$" => 91,
-			'IDENT' => 98,
-			'FILENAME' => 88,
-			'NUMBER' => 86,
-			"\"" => 96
-		},
-		GOTOS => {
-			'names' => 95,
-			'filepart' => 83,
-			'filename' => 97,
-			'name' => 92,
-			'nameargs' => 151
-		}
-	},
-	{#State 51
-		ACTIONS => {
-			";" => 152
-		}
-	},
-	{#State 52
-		ACTIONS => {
-			'ASSIGN' => 153
-		},
-		DEFAULT => -114
-	},
 	{#State 53
-		DEFAULT => -25
+		ACTIONS => {
+			";" => 148
+		}
 	},
 	{#State 54
 		ACTIONS => {
-			'' => 154
+			'LITERAL' => 84,
+			"(" => 70,
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			"\$" => 35,
+			"{" => 59,
+			'IDENT' => 4,
+			"\${" => 3,
+			'REF' => 66,
+			'NUMBER' => 45
+		},
+		GOTOS => {
+			'sterm' => 29,
+			'node' => 19,
+			'lterm' => 49,
+			'ident' => 83,
+			'term' => 9,
+			'expr' => 149,
+			'item' => 21
 		}
 	},
 	{#State 55
 		ACTIONS => {
-			'LITERAL' => 155,
-			"\${" => 72,
-			"\$" => 5,
-			'IDENT' => 60
+			'LITERAL' => 84,
+			"(" => 70,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			"\$" => 35,
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4,
+			'REF' => 66,
+			'NUMBER' => 45
 		},
-		DEFAULT => -121,
 		GOTOS => {
-			'hash' => 157,
-			'params' => 156,
-			'item' => 158,
-			'param' => 159
+			'term' => 9,
+			'expr' => 150,
+			'item' => 21,
+			'sterm' => 29,
+			'node' => 19,
+			'lterm' => 49,
+			'ident' => 83
 		}
 	},
 	{#State 56
-		DEFAULT => -8
+		DEFAULT => -9
 	},
 	{#State 57
-		DEFAULT => -13
+		DEFAULT => -8
 	},
 	{#State 58
-		ACTIONS => {
-			'NUMBER' => 86,
-			"\"" => 96,
-			"\$" => 91,
-			'IDENT' => 98,
-			'FILENAME' => 88,
-			'LITERAL' => 93
-		},
-		GOTOS => {
-			'nameargs' => 160,
-			'filename' => 97,
-			'name' => 92,
-			'filepart' => 83,
-			'names' => 95
-		}
+		DEFAULT => -45
 	},
 	{#State 59
 		ACTIONS => {
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			"{" => 55,
-			'NOT' => 22,
-			"(" => 1,
-			'LITERAL' => 109,
-			"\${" => 72,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34
+			'IDENT' => 4,
+			'LITERAL' => 154,
+			"\${" => 3,
+			"\$" => 35
 		},
+		DEFAULT => -121,
 		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'expr' => 161,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40
+			'item' => 155,
+			'hash' => 151,
+			'params' => 152,
+			'param' => 153
 		}
 	},
 	{#State 60
-		DEFAULT => -132
+		ACTIONS => {
+			'LITERAL' => 157,
+			'NUMBER' => 88,
+			'IDENT' => 159,
+			'FILENAME' => 97
+		},
+		DEFAULT => -89,
+		GOTOS => {
+			'blockargs' => 156,
+			'meta' => 75,
+			'filepart' => 92,
+			'metadata' => 141,
+			'blockname' => 160,
+			'filename' => 158
+		}
 	},
 	{#State 61
-		ACTIONS => {
-			'LITERAL' => 135,
-			"\${" => 72,
-			'IDENT' => 139,
-			"\$" => 134,
-			'FILENAME' => 88,
-			'NUMBER' => 86,
-			"\"" => 138
-		},
-		GOTOS => {
-			'name' => 92,
-			'filepart' => 83,
-			'filename' => 97,
-			'lvalue' => 137,
-			'nameargs' => 136,
-			'item' => 133,
-			'names' => 95,
-			'lnameargs' => 162
-		}
+		DEFAULT => -11
 	},
 	{#State 62
-		ACTIONS => {
-			'IDENT' => 98,
-			"\$" => 91,
-			'LITERAL' => 93,
-			"\"" => 96,
-			'NUMBER' => 86,
-			'FILENAME' => 88
-		},
-		GOTOS => {
-			'filepart' => 83,
-			'filename' => 97,
-			'name' => 92,
-			'nameargs' => 163,
-			'names' => 95
-		}
+		DEFAULT => -39
 	},
 	{#State 63
-		ACTIONS => {
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'BLOCK' => 7,
-			"\$" => 5,
-			'META' => 8,
-			'WRAPPER' => 9,
-			";" => -18,
-			'TRY' => 2,
-			"(" => 1,
-			'IF' => 36,
-			'USE' => 37,
-			'DEFAULT' => 28,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"[" => 34,
-			'WHILE' => 23,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'LAST' => 21,
-			'NOT' => 22,
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'CALL' => 43,
-			'FOR' => 44,
-			'INCLUDE' => 41,
-			'REF' => 42,
-			'RAWPERL' => 38,
-			'PERL' => 69,
-			'SET' => 70,
-			"\${" => 72,
-			'VIEW' => 64,
-			'SWITCH' => 65,
-			"\"" => 67,
-			'IDENT' => 60,
-			'GET' => 59,
-			'INSERT' => 62,
-			'FILTER' => 61,
-			"{" => 55,
-			'DEBUG' => 58
-		},
-		DEFAULT => -2,
-		GOTOS => {
-			'ident' => 71,
-			'switch' => 73,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'wrapper' => 33,
-			'macro' => 66,
-			'expr' => 29,
-			'assign' => 32,
-			'view' => 27,
-			'chunk' => 164,
-			'use' => 57,
-			'directive' => 56,
-			'statement' => 51,
-			'term' => 19,
-			'perl' => 53,
-			'condition' => 20,
-			'item' => 14,
-			'filter' => 48,
-			'loop' => 49,
-			'node' => 47,
-			'atomexpr' => 10,
-			'defblockname' => 12,
-			'setlist' => 45,
-			'capture' => 46,
-			'try' => 4,
-			'lterm' => 6,
-			'defblock' => 39,
-			'sterm' => 40,
-			'atomdir' => 3
-		}
+		DEFAULT => -24
 	},
 	{#State 64
 		ACTIONS => {
-			'FILENAME' => 88,
-			'LITERAL' => 93,
-			'IDENT' => 98,
-			'NUMBER' => 86,
-			"\"" => 96,
-			"\$" => 91
+			'IDENT' => 91,
+			'LITERAL' => 95,
+			"\$" => 93,
+			'NUMBER' => 88,
+			'FILENAME' => 97,
+			"\"" => 89
 		},
 		GOTOS => {
-			'names' => 95,
-			'nameargs' => 165,
-			'filename' => 97,
-			'name' => 92,
-			'filepart' => 83
+			'filename' => 90,
+			'filepart' => 92,
+			'nameargs' => 161,
+			'names' => 96,
+			'name' => 94
 		}
 	},
 	{#State 65
 		ACTIONS => {
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 109
+			'LITERAL' => 84,
+			"(" => 70,
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			"\$" => 35,
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4,
+			'REF' => 66,
+			'NUMBER' => 45
 		},
 		GOTOS => {
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6,
-			'item' => 14,
-			'sterm' => 40,
-			'expr' => 166,
-			'node' => 47
+			'term' => 9,
+			'expr' => 162,
+			'item' => 21,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19,
+			'ident' => 83
 		}
 	},
 	{#State 66
-		DEFAULT => -12
-	},
-	{#State 67
-		DEFAULT => -178,
+		ACTIONS => {
+			"\$" => 35,
+			"\${" => 3,
+			'IDENT' => 4
+		},
 		GOTOS => {
-			'quoted' => 167
+			'node' => 19,
+			'item' => 21,
+			'ident' => 163
 		}
 	},
+	{#State 67
+		ACTIONS => {
+			'ASSIGN' => 164,
+			'DOT' => 165
+		},
+		DEFAULT => -111
+	},
 	{#State 68
-		DEFAULT => -10
+		DEFAULT => -151
 	},
 	{#State 69
 		ACTIONS => {
-			";" => 168
+			'IDENT' => 91,
+			'LITERAL' => 95,
+			'FILENAME' => 97,
+			"\"" => 89,
+			"\$" => 93,
+			'NUMBER' => 88
+		},
+		GOTOS => {
+			'names' => 96,
+			'name' => 94,
+			'nameargs' => 166,
+			'filepart' => 92,
+			'filename' => 90
 		}
 	},
 	{#State 70
 		ACTIONS => {
-			"\$" => 5,
-			'IDENT' => 60,
-			'LITERAL' => 114,
-			"\${" => 72
+			"(" => 70,
+			'LITERAL' => 32,
+			"\$" => 35,
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54,
+			"\${" => 3,
+			'IDENT' => 4,
+			"{" => 59,
+			'NUMBER' => 45,
+			'REF' => 66
 		},
 		GOTOS => {
-			'setlist' => 169,
-			'item' => 14,
-			'ident' => 170,
-			'assign' => 32,
-			'node' => 47
+			'ident' => 168,
+			'sterm' => 29,
+			'node' => 19,
+			'assign' => 167,
+			'lterm' => 49,
+			'item' => 21,
+			'term' => 9,
+			'expr' => 169
 		}
 	},
 	{#State 71
 		ACTIONS => {
-			'DOT' => 171,
-			'ASSIGN' => 172
-		},
-		DEFAULT => -111
-	},
-	{#State 72
-		ACTIONS => {
-			"\"" => 67,
-			'NUMBER' => 31,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			'LITERAL' => 109,
-			"\${" => 72
+			'LITERAL' => 95,
+			'IDENT' => 91,
+			'NUMBER' => 88,
+			"\$" => 93,
+			"\"" => 89,
+			'FILENAME' => 97
 		},
 		GOTOS => {
-			'node' => 47,
-			'sterm' => 173,
-			'item' => 14,
-			'ident' => 110
+			'names' => 96,
+			'name' => 94,
+			'nameargs' => 170,
+			'filepart' => 92,
+			'filename' => 90
+		}
+	},
+	{#State 72
+		DEFAULT => -180,
+		GOTOS => {
+			'quoted' => 171
 		}
 	},
 	{#State 73
-		DEFAULT => -22
+		ACTIONS => {
+			"\${" => 3,
+			'IDENT' => 173,
+			'LITERAL' => 84,
+			"{" => 59,
+			"\$" => 35,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"[" => 14,
+			"\"" => 72
+		},
+		GOTOS => {
+			'sterm' => 29,
+			'node' => 19,
+			'lterm' => 49,
+			'ident' => 83,
+			'loopvar' => 172,
+			'term' => 174,
+			'item' => 21
+		}
 	},
 	{#State 74
 		ACTIONS => {
-			'ASSIGN' => 174,
-			'DOT' => 171
+			'IDENT' => 76,
+			'COMMA' => 176
 		},
-		DEFAULT => -111
+		DEFAULT => -17,
+		GOTOS => {
+			'meta' => 175
+		}
 	},
 	{#State 75
-		ACTIONS => {
-			")" => 175
-		}
+		DEFAULT => -101
 	},
 	{#State 76
 		ACTIONS => {
-			'MOD' => 122,
-			")" => 176,
-			'DIV' => 124,
-			'CAT' => 119,
-			'BINOP' => 118,
-			"+" => 126,
-			'OR' => 121,
-			"?" => 117,
-			"/" => 125,
-			'CMPOP' => 120,
-			'AND' => 123
+			'ASSIGN' => 177
 		}
 	},
 	{#State 77
 		ACTIONS => {
-			'DEBUG' => 58,
-			"{" => 55,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'GET' => 59,
-			'IDENT' => 60,
-			"\"" => 67,
-			'VIEW' => 64,
-			'SWITCH' => 65,
-			"\${" => 72,
-			'SET' => 70,
-			'PERL' => 69,
-			'RAWPERL' => 38,
-			'REF' => 42,
-			'INCLUDE' => 41,
-			'FOR' => 44,
-			'CALL' => 43,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'NOT' => 22,
-			'LAST' => 21,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'WHILE' => 23,
-			"[" => 34,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			'DEFAULT' => 28,
-			'USE' => 37,
-			'IF' => 36,
-			'TRY' => 2,
-			"(" => 1,
-			";" => -18,
-			'WRAPPER' => 9,
-			"\$" => 5,
-			'META' => 8,
-			'BLOCK' => 7,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			'RETURN' => 18,
-			'UNLESS' => 17
+			'LITERAL' => 84,
+			"(" => 70,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			"\$" => 35,
+			"{" => 59,
+			'IDENT' => 4,
+			"\${" => 3,
+			'NUMBER' => 45,
+			'REF' => 66
 		},
-		DEFAULT => -3,
 		GOTOS => {
-			'wrapper' => 33,
-			'expr' => 29,
-			'macro' => 66,
-			'assign' => 32,
-			'ident' => 71,
-			'switch' => 73,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'use' => 57,
-			'directive' => 56,
-			'view' => 27,
-			'chunks' => 63,
-			'chunk' => 24,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'atomexpr' => 10,
-			'node' => 47,
-			'defblockname' => 12,
-			'term' => 19,
-			'statement' => 51,
-			'condition' => 20,
-			'perl' => 53,
-			'block' => 177,
-			'sterm' => 40,
-			'defblock' => 39,
-			'atomdir' => 3,
-			'capture' => 46,
-			'setlist' => 45,
-			'lterm' => 6,
-			'try' => 4
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29,
+			'ident' => 83,
+			'expr' => 178,
+			'term' => 9,
+			'item' => 21
 		}
 	},
 	{#State 78
-		DEFAULT => -134
+		ACTIONS => {
+			"\${" => 3,
+			'LITERAL' => 133,
+			'IDENT' => 131,
+			"\$" => 134,
+			'NUMBER' => 88,
+			"\"" => 138,
+			'FILENAME' => 97
+		},
+		GOTOS => {
+			'lvalue' => 135,
+			'name' => 94,
+			'lnameargs' => 179,
+			'filename' => 90,
+			'item' => 132,
+			'names' => 96,
+			'nameargs' => 137,
+			'filepart' => 92
+		}
 	},
 	{#State 79
 		ACTIONS => {
-			'ASSIGN' => 178
+			"(" => 70,
+			'LITERAL' => 84,
+			"\$" => 35,
+			"[" => 14,
+			"\"" => 72,
+			'NOT' => 54,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59,
+			'NUMBER' => 45,
+			'REF' => 66
 		},
-		DEFAULT => -175
+		GOTOS => {
+			'ident' => 83,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19,
+			'item' => 21,
+			'term' => 9,
+			'expr' => 180
+		}
 	},
 	{#State 80
 		ACTIONS => {
-			'COMMA' => 180,
-			'IDENT' => 89
+			'NUMBER' => 88,
+			'IDENT' => 91,
+			'LITERAL' => 95,
+			"\$" => 93,
+			'FILENAME' => 97,
+			"\"" => 89
 		},
-		DEFAULT => -88,
 		GOTOS => {
-			'meta' => 179
+			'filename' => 90,
+			'filepart' => 92,
+			'nameargs' => 181,
+			'name' => 94,
+			'names' => 96
 		}
 	},
 	{#State 81
 		ACTIONS => {
-			'DOT' => 181
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35,
+			"[" => 14,
+			"\"" => 72,
+			'LITERAL' => 84,
+			'IDENT' => 173,
+			"\${" => 3,
+			"{" => 59
 		},
-		DEFAULT => -86
+		GOTOS => {
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29,
+			'ident' => 83,
+			'loopvar' => 182,
+			'term' => 174,
+			'item' => 21
+		}
 	},
 	{#State 82
 		ACTIONS => {
-			";" => 182
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			"\$" => 35,
+			'LITERAL' => 84,
+			"(" => 70,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4
+		},
+		GOTOS => {
+			'sterm' => 29,
+			'node' => 19,
+			'lterm' => 49,
+			'ident' => 83,
+			'term' => 9,
+			'expr' => 183,
+			'item' => 21
 		}
 	},
 	{#State 83
-		DEFAULT => -173
+		ACTIONS => {
+			'DOT' => 165
+		},
+		DEFAULT => -111
 	},
 	{#State 84
-		DEFAULT => -87
+		DEFAULT => -114
 	},
 	{#State 85
-		DEFAULT => -101
+		ACTIONS => {
+			"}" => 184
+		}
 	},
 	{#State 86
-		DEFAULT => -176
+		ACTIONS => {
+			";" => 185,
+			"?" => 109,
+			'AND' => 110,
+			'BINOP' => 114,
+			'OR' => 108,
+			'DIV' => 116,
+			'CMPOP' => 115,
+			"+" => 113,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112
+		}
 	},
 	{#State 87
-		DEFAULT => -85
+		DEFAULT => -35
 	},
 	{#State 88
-		DEFAULT => -174
+		DEFAULT => -178
 	},
 	{#State 89
-		ACTIONS => {
-			'ASSIGN' => 178
+		DEFAULT => -180,
+		GOTOS => {
+			'quoted' => 186
 		}
 	},
 	{#State 90
 		ACTIONS => {
-			'COMMA' => 180,
-			'IDENT' => 89
+			'DOT' => 187
 		},
-		DEFAULT => -17,
-		GOTOS => {
-			'meta' => 179
-		}
+		DEFAULT => -172
 	},
 	{#State 91
-		ACTIONS => {
-			"\$" => 5,
-			'IDENT' => 60,
-			"\${" => 72
-		},
-		GOTOS => {
-			'ident' => 183,
-			'item' => 14,
-			'node' => 47
-		}
+		DEFAULT => -177
 	},
 	{#State 92
-		DEFAULT => -168
+		DEFAULT => -175
 	},
 	{#State 93
-		DEFAULT => -171
+		ACTIONS => {
+			"\${" => 3,
+			"\$" => 35,
+			'IDENT' => 4
+		},
+		GOTOS => {
+			'item' => 21,
+			'ident' => 188,
+			'node' => 19
+		}
 	},
 	{#State 94
-		ACTIONS => {
-			";" => 184
-		}
+		DEFAULT => -170
 	},
 	{#State 95
-		ACTIONS => {
-			"(" => 186,
-			"+" => 185
-		},
-		DEFAULT => -158,
-		GOTOS => {
-			'args' => 187
-		}
+		DEFAULT => -173
 	},
 	{#State 96
-		DEFAULT => -178,
+		ACTIONS => {
+			"(" => 189,
+			"+" => 190
+		},
+		DEFAULT => -160,
 		GOTOS => {
-			'quoted' => 188
+			'args' => 191
 		}
 	},
 	{#State 97
-		ACTIONS => {
-			'DOT' => 181
-		},
-		DEFAULT => -170
+		DEFAULT => -176
 	},
 	{#State 98
-		DEFAULT => -175
+		ACTIONS => {
+			'ASSIGN' => 192,
+			'DOT' => 165
+		}
 	},
 	{#State 99
-		ACTIONS => {
-			'IDENT' => 139,
-			"\$" => 134,
-			"\${" => 72,
-			'LITERAL' => 135,
-			"\"" => 138,
-			'NUMBER' => 86,
-			'FILENAME' => 88
-		},
-		GOTOS => {
-			'lnameargs' => 189,
-			'item' => 133,
-			'names' => 95,
-			'filename' => 97,
-			'filepart' => 83,
-			'name' => 92,
-			'lvalue' => 137,
-			'nameargs' => 136
-		}
+		DEFAULT => -149
 	},
 	{#State 100
-		ACTIONS => {
-			'NUMBER' => 31,
-			"{" => 55,
-			"\"" => 67,
-			"[" => 34,
-			'IDENT' => 145,
-			'REF' => 42,
-			"\$" => 5,
-			'LITERAL' => 109,
-			"\${" => 72
-		},
-		GOTOS => {
-			'ident' => 110,
-			'term' => 146,
-			'loopvar' => 190,
-			'lterm' => 6,
-			'item' => 14,
-			'sterm' => 40,
-			'node' => 47
-		}
+		DEFAULT => -150
 	},
 	{#State 101
 		ACTIONS => {
-			'LITERAL' => 109,
-			"\${" => 72,
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 60,
-			'NOT' => 22,
-			"(" => 1,
-			"{" => 55
-		},
-		GOTOS => {
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47,
-			'expr' => 191,
-			'term' => 19,
-			'ident' => 110,
-			'lterm' => 6
+			'ASSIGN' => 127
 		}
 	},
 	{#State 102
-		ACTIONS => {
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			"[" => 34,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"\${" => 72,
-			'LITERAL' => 109
-		},
-		GOTOS => {
-			'expr' => 192,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40,
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19
-		}
+		DEFAULT => -118
 	},
 	{#State 103
 		ACTIONS => {
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55,
-			"\${" => 72,
-			'LITERAL' => 109,
-			"[" => 34,
-			"\"" => 67,
-			'NUMBER' => 31
+			'TO' => 193
 		},
-		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'expr' => 193,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40
-		}
+		DEFAULT => -106
 	},
 	{#State 104
 		ACTIONS => {
-			'IDENT' => 98,
-			"\$" => 91,
-			'LITERAL' => 93,
-			'NUMBER' => 86,
-			"\"" => 96,
-			'FILENAME' => 88
-		},
-		GOTOS => {
-			'filename' => 97,
-			'name' => 92,
-			'filepart' => 83,
-			'nameargs' => 194,
-			'names' => 95
+			"]" => 194
 		}
 	},
 	{#State 105
-		DEFAULT => -37
+		ACTIONS => {
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\$" => 35,
+			"\"" => 72,
+			"[" => 14,
+			'IDENT' => 4,
+			'LITERAL' => 84,
+			"]" => 195,
+			"\${" => 3,
+			"{" => 59,
+			'COMMA' => 197
+		},
+		GOTOS => {
+			'item' => 21,
+			'term' => 196,
+			'ident' => 83,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29
+		}
 	},
 	{#State 106
-		ACTIONS => {
-			";" => 195
-		}
+		DEFAULT => -109
 	},
 	{#State 107
 		ACTIONS => {
-			'PROCESS' => 50,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'LITERAL' => 52,
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'BLOCK' => 198,
-			'FOR' => 44,
-			'CALL' => 43,
-			"(" => 197,
-			'TRY' => 2,
-			'SET' => 70,
-			'PERL' => 69,
-			"\${" => 72,
-			'IF' => 36,
-			"\"" => 67,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			"[" => 34,
-			'GET' => 59,
-			'WHILE' => 23,
-			'IDENT' => 60,
-			'FILTER' => 61,
-			'NEXT' => 25,
-			'INSERT' => 62,
-			"{" => 55,
-			'NOT' => 22,
-			'LAST' => 21,
-			'DEBUG' => 58
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54,
+			"\$" => 35,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4,
+			"(" => 70,
+			'LITERAL' => 84
 		},
 		GOTOS => {
-			'term' => 19,
-			'ident' => 74,
-			'perl' => 53,
-			'condition' => 20,
-			'switch' => 73,
-			'wrapper' => 33,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'atomexpr' => 10,
-			'expr' => 196,
-			'node' => 47,
-			'assign' => 32,
-			'setlist' => 45,
-			'try' => 4,
-			'lterm' => 6,
-			'mdir' => 200,
-			'sterm' => 40,
-			'atomdir' => 3,
-			'directive' => 199
+			'item' => 21,
+			'expr' => 198,
+			'term' => 9,
+			'ident' => 83,
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29
 		}
 	},
 	{#State 108
-		DEFAULT => -158,
+		ACTIONS => {
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'LITERAL' => 84,
+			'IDENT' => 4,
+			"(" => 70,
+			"\${" => 3,
+			"{" => 59
+		},
 		GOTOS => {
-			'args' => 201
+			'item' => 21,
+			'expr' => 199,
+			'term' => 9,
+			'ident' => 83,
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29
 		}
 	},
 	{#State 109
-		DEFAULT => -114
+		ACTIONS => {
+			"\${" => 3,
+			'LITERAL' => 84,
+			'IDENT' => 4,
+			"(" => 70,
+			"{" => 59,
+			"\$" => 35,
+			'REF' => 66,
+			'NUMBER' => 45,
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14
+		},
+		GOTOS => {
+			'ident' => 83,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19,
+			'item' => 21,
+			'term' => 9,
+			'expr' => 200
+		}
 	},
 	{#State 110
 		ACTIONS => {
-			'DOT' => 171
+			"{" => 59,
+			'LITERAL' => 84,
+			"(" => 70,
+			'IDENT' => 4,
+			"\${" => 3,
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35
 		},
-		DEFAULT => -111
+		GOTOS => {
+			'term' => 9,
+			'expr' => 201,
+			'item' => 21,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19,
+			'ident' => 83
+		}
 	},
 	{#State 111
 		ACTIONS => {
-			'CMPOP' => 120,
-			"/" => 125,
-			'AND' => 123,
-			'CAT' => 119,
-			";" => 202,
-			"?" => 117,
-			'DIV' => 124,
-			'OR' => 121,
-			"+" => 126,
-			'BINOP' => 118,
-			'MOD' => 122
+			'REF' => 66,
+			'NUMBER' => 45,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59,
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'LITERAL' => 84,
+			"(" => 70
+		},
+		GOTOS => {
+			'item' => 21,
+			'expr' => 202,
+			'term' => 9,
+			'ident' => 83,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29
 		}
 	},
 	{#State 112
 		ACTIONS => {
-			'CAT' => 119,
-			'DIV' => 124,
-			'BINOP' => 118,
-			'MOD' => 122,
-			"/" => 125,
-			'CMPOP' => 120,
-			"+" => 126
+			'LITERAL' => 84,
+			"(" => 70,
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			"\${" => 3,
+			'IDENT' => 4,
+			"{" => 59,
+			'REF' => 66,
+			'NUMBER' => 45
 		},
-		DEFAULT => -144
+		GOTOS => {
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29,
+			'ident' => 83,
+			'expr' => 203,
+			'term' => 9,
+			'item' => 21
+		}
 	},
 	{#State 113
 		ACTIONS => {
-			"?" => 117,
-			";" => 203,
-			'CAT' => 119,
-			'AND' => 123,
-			'CMPOP' => 120,
-			"/" => 125,
-			'MOD' => 122,
-			"+" => 126,
-			'BINOP' => 118,
-			'DIV' => 124,
-			'OR' => 121
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'LITERAL' => 84,
+			"(" => 70,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59
+		},
+		GOTOS => {
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19,
+			'ident' => 83,
+			'term' => 9,
+			'expr' => 204,
+			'item' => 21
 		}
 	},
 	{#State 114
 		ACTIONS => {
-			'ASSIGN' => 153
+			"{" => 59,
+			'LITERAL' => 84,
+			'IDENT' => 4,
+			"(" => 70,
+			"\${" => 3,
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\$" => 35
+		},
+		GOTOS => {
+			'expr' => 205,
+			'term' => 9,
+			'item' => 21,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29,
+			'ident' => 83
 		}
 	},
 	{#State 115
 		ACTIONS => {
-			"\$" => 5,
-			'IDENT' => 60,
-			'COMMA' => 150,
-			'LITERAL' => 114,
-			"\${" => 72
+			"\$" => 35,
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			'LITERAL' => 84,
+			"(" => 70,
+			'REF' => 66,
+			'NUMBER' => 45,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59
 		},
-		DEFAULT => -32,
 		GOTOS => {
-			'ident' => 149,
-			'item' => 14,
-			'node' => 47,
-			'assign' => 148
+			'item' => 21,
+			'expr' => 206,
+			'term' => 9,
+			'ident' => 83,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29
 		}
 	},
 	{#State 116
 		ACTIONS => {
-			'ASSIGN' => 204,
-			'DOT' => 171
+			"{" => 59,
+			'IDENT' => 4,
+			"\${" => 3,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"(" => 70,
+			'LITERAL' => 84,
+			"[" => 14,
+			"\"" => 72,
+			'NOT' => 54,
+			"\$" => 35
+		},
+		GOTOS => {
+			'item' => 21,
+			'expr' => 207,
+			'term' => 9,
+			'ident' => 83,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29
 		}
 	},
 	{#State 117
 		ACTIONS => {
-			"\${" => 72,
-			'LITERAL' => 109,
-			"[" => 34,
-			"\"" => 67,
-			'NUMBER' => 31,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			'NOT' => 22,
-			"(" => 1,
-			"{" => 55
+			'LAST' => 12,
+			"[" => 14,
+			'META' => 1,
+			"\${" => 3,
+			'IDENT' => 4,
+			";" => -18,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
+			'RAWPERL' => 28,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			"\$" => 35,
+			'FILTER' => 37,
+			'SET' => 38,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'SWITCH' => 23,
+			'MACRO' => 50,
+			'GET' => 48,
+			'PERL' => 53,
+			'NOT' => 54,
+			'WHILE' => 55,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'VIEW' => 69,
+			"(" => 70,
+			'WRAPPER' => 71,
+			"\"" => 72,
+			'FOR' => 73,
+			'BLOCK' => 60,
+			"{" => 59,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			'STOP' => 62
 		},
+		DEFAULT => -3,
 		GOTOS => {
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6,
-			'item' => 14,
-			'sterm' => 40,
-			'expr' => 205,
-			'node' => 47
+			'node' => 19,
+			'capture' => 61,
+			'use' => 20,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'try' => 63,
+			'block' => 208,
+			'item' => 21,
+			'assign' => 68,
+			'sterm' => 29,
+			'condition' => 31,
+			'anonblock' => 26,
+			'ident' => 67,
+			'switch' => 36,
+			'atomexpr' => 2,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'macro' => 7,
+			'chunk' => 46,
+			'term' => 9,
+			'loop' => 47,
+			'chunks' => 44,
+			'view' => 5,
+			'setlist' => 13,
+			'lterm' => 49,
+			'statement' => 51,
+			'rawperl' => 11,
+			'expr' => 16,
+			'perl' => 15,
+			'atomdir' => 52
 		}
 	},
 	{#State 118
 		ACTIONS => {
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22,
-			'LITERAL' => 109,
-			"\${" => 72,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34
+			'IDENT' => 4,
+			"\${" => 3,
+			"\$" => 35,
+			'COMMA' => 100,
+			'LITERAL' => 101
 		},
+		DEFAULT => -32,
 		GOTOS => {
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47,
-			'expr' => 206,
-			'term' => 19,
-			'ident' => 110,
-			'lterm' => 6
+			'item' => 21,
+			'ident' => 98,
+			'assign' => 99,
+			'node' => 19
 		}
 	},
 	{#State 119
 		ACTIONS => {
-			'LITERAL' => 109,
-			"\${" => 72,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22
+			'FILTER' => 209
 		},
-		GOTOS => {
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6,
-			'item' => 14,
-			'sterm' => 40,
-			'expr' => 207,
-			'node' => 47
-		}
+		DEFAULT => -33
 	},
 	{#State 120
 		ACTIONS => {
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 109,
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42
-		},
-		GOTOS => {
-			'item' => 14,
-			'sterm' => 40,
-			'expr' => 208,
-			'node' => 47,
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6
+			'DOT' => 165,
+			'ASSIGN' => 210
 		}
 	},
 	{#State 121
-		ACTIONS => {
-			'NUMBER' => 31,
-			"{" => 55,
-			"\"" => 67,
-			"[" => 34,
-			"(" => 1,
-			'NOT' => 22,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			'LITERAL' => 109,
-			"\${" => 72
-		},
+		DEFAULT => -160,
 		GOTOS => {
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47,
-			'expr' => 209,
-			'term' => 19,
-			'ident' => 110,
-			'lterm' => 6
+			'args' => 211
 		}
 	},
 	{#State 122
 		ACTIONS => {
-			'LITERAL' => 109,
-			"\${" => 72,
-			"[" => 34,
-			"\"" => 67,
-			'NUMBER' => 31,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55
-		},
-		GOTOS => {
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6,
-			'item' => 14,
-			'sterm' => 40,
-			'expr' => 210,
-			'node' => 47
+			"+" => 113,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'OR' => 108,
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			'BINOP' => 114,
+			'AND' => 110,
+			"?" => 109,
+			";" => 212
 		}
 	},
 	{#State 123
-		ACTIONS => {
-			"\${" => 72,
-			'LITERAL' => 109,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22
-		},
-		GOTOS => {
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47,
-			'expr' => 211,
-			'term' => 19,
-			'ident' => 110,
-			'lterm' => 6
-		}
+		DEFAULT => -34
 	},
 	{#State 124
-		ACTIONS => {
-			'NOT' => 22,
-			"(" => 1,
-			"{" => 55,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			"[" => 34,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"\${" => 72,
-			'LITERAL' => 109
-		},
-		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'node' => 47,
-			'expr' => 212,
-			'item' => 14,
-			'sterm' => 40
-		}
+		DEFAULT => 0
 	},
 	{#State 125
 		ACTIONS => {
-			'NOT' => 22,
-			"(" => 1,
-			"[" => 34,
-			"{" => 55,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 109,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5
-		},
-		GOTOS => {
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6,
-			'item' => 14,
-			'sterm' => 40,
-			'node' => 47,
-			'expr' => 213
+			";" => 213
 		}
 	},
 	{#State 126
-		ACTIONS => {
-			"{" => 55,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'NOT' => 22,
-			"(" => 1,
-			"[" => 34,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			'LITERAL' => 109,
-			"\${" => 72
-		},
-		GOTOS => {
-			'term' => 19,
-			'ident' => 110,
-			'lterm' => 6,
-			'sterm' => 40,
-			'item' => 14,
-			'expr' => 214,
-			'node' => 47
-		}
+		DEFAULT => -37
 	},
 	{#State 127
 		ACTIONS => {
-			"]" => 215
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35,
+			"{" => 59,
+			'LITERAL' => 84,
+			"(" => 70,
+			'IDENT' => 4,
+			"\${" => 3
+		},
+		GOTOS => {
+			'item' => 21,
+			'expr' => 214,
+			'term' => 9,
+			'ident' => 83,
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29
 		}
 	},
 	{#State 128
-		ACTIONS => {
-			'TO' => 216
-		},
-		DEFAULT => -106
+		DEFAULT => -43
 	},
 	{#State 129
-		DEFAULT => -118
+		ACTIONS => {
+			'DIV' => 116,
+			'CMPOP' => 115,
+			"+" => 113,
+			'OR' => 108,
+			'CAT' => 112,
+			'MOD' => 107,
+			"/" => 111,
+			"?" => 109,
+			'BINOP' => 114,
+			'AND' => 110
+		},
+		DEFAULT => -29
 	},
 	{#State 130
-		ACTIONS => {
-			'LITERAL' => 109,
-			"\${" => 72,
-			"]" => 219,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			"[" => 34,
-			'COMMA' => 217,
-			"{" => 55,
-			'NUMBER' => 31,
-			"\"" => 67
-		},
-		GOTOS => {
-			'item' => 14,
-			'sterm' => 40,
-			'node' => 47,
-			'ident' => 110,
-			'term' => 218,
-			'lterm' => 6
-		}
+		DEFAULT => -134
 	},
 	{#State 131
-		DEFAULT => -109
+		ACTIONS => {
+			'ASSIGN' => -132
+		},
+		DEFAULT => -177
 	},
 	{#State 132
-		ACTIONS => {
-			'OR' => 121,
-			'DIV' => 124,
-			"+" => 126,
-			'BINOP' => 118,
-			'MOD' => 122,
-			'CMPOP' => 120,
-			"/" => 125,
-			'AND' => 123,
-			'CAT' => 119,
-			";" => 220,
-			"?" => 117
-		}
+		DEFAULT => -163
 	},
 	{#State 133
-		DEFAULT => -161
+		ACTIONS => {
+			'ASSIGN' => -165
+		},
+		DEFAULT => -173
 	},
 	{#State 134
 		ACTIONS => {
-			"\$" => 5,
-			'IDENT' => 221,
-			"\${" => 72
+			'IDENT' => 215,
+			"\${" => 3,
+			"\$" => 35
 		},
 		GOTOS => {
-			'ident' => 183,
-			'item' => 14,
-			'node' => 47
+			'ident' => 188,
+			'item' => 21,
+			'node' => 19
 		}
 	},
 	{#State 135
 		ACTIONS => {
-			'ASSIGN' => -163
-		},
-		DEFAULT => -171
-	},
-	{#State 136
-		DEFAULT => -160
-	},
-	{#State 137
-		ACTIONS => {
-			'ASSIGN' => 222
+			'ASSIGN' => 216
 		}
 	},
+	{#State 136
+		ACTIONS => {
+			";" => 217
+		}
+	},
+	{#State 137
+		DEFAULT => -162
+	},
 	{#State 138
-		DEFAULT => -178,
+		DEFAULT => -180,
 		GOTOS => {
-			'quoted' => 223
+			'quoted' => 218
 		}
 	},
 	{#State 139
 		ACTIONS => {
-			'ASSIGN' => -132
+			"\$" => 35,
+			'COMMA' => 100,
+			'LITERAL' => 101,
+			"\${" => 3,
+			'IDENT' => 4
 		},
-		DEFAULT => -175
+		DEFAULT => -30,
+		GOTOS => {
+			'assign' => 99,
+			'node' => 19,
+			'item' => 21,
+			'ident' => 98
+		}
 	},
 	{#State 140
-		DEFAULT => -75
+		ACTIONS => {
+			'FILTER' => 209
+		},
+		DEFAULT => -31
 	},
 	{#State 141
 		ACTIONS => {
-			";" => 224
+			'COMMA' => 176,
+			'IDENT' => 76
+		},
+		DEFAULT => -88,
+		GOTOS => {
+			'meta' => 175
 		}
 	},
 	{#State 142
-		DEFAULT => -35
+		ACTIONS => {
+			";" => 219
+		}
 	},
 	{#State 143
-		ACTIONS => {
-			'DOT' => 171
-		},
-		DEFAULT => -112
+		DEFAULT => -75
 	},
 	{#State 144
-		ACTIONS => {
-			'OR' => 121,
-			'BINOP' => 118,
-			"+" => 126,
-			"/" => 125,
-			'CMPOP' => 120,
-			'AND' => 123,
-			"?" => 117,
-			'DIV' => 124,
-			'MOD' => 122,
-			'CAT' => 119
-		},
-		DEFAULT => -29
+		DEFAULT => -4
 	},
 	{#State 145
 		ACTIONS => {
-			'IN' => 225,
-			'ASSIGN' => 226
+			'BINOP' => 114,
+			'AND' => 110,
+			"?" => 109,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			"+" => 113,
+			'OR' => 108,
+			'CAT' => 112,
+			'MOD' => 107,
+			"/" => 111
 		},
-		DEFAULT => -132
+		DEFAULT => -28
 	},
 	{#State 146
-		DEFAULT => -158,
+		ACTIONS => {
+			'IDENT' => 4,
+			"\${" => 3,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'NEXT' => 43,
+			'GET' => 48,
+			'LAST' => 12,
+			'WHILE' => 55,
+			"[" => 14,
+			'PERL' => 53,
+			'NOT' => 54,
+			'BLOCK' => 222,
+			"{" => 59,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			'INSERT' => 25,
+			'REF' => 66,
+			'RETURN' => 24,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'STOP' => 62,
+			'SWITCH' => 23,
+			'THROW' => 30,
+			"(" => 221,
+			'LITERAL' => 32,
+			'WRAPPER' => 71,
+			'FILTER' => 37,
+			'SET' => 38,
+			"\$" => 35,
+			'DEBUG' => 33,
+			'FOR' => 73,
+			'CALL' => 34,
+			"\"" => 72
+		},
 		GOTOS => {
-			'args' => 227
+			'atomdir' => 52,
+			'switch' => 36,
+			'perl' => 15,
+			'expr' => 220,
+			'ident' => 168,
+			'condition' => 31,
+			'sterm' => 29,
+			'lterm' => 49,
+			'assign' => 68,
+			'setlist' => 13,
+			'item' => 21,
+			'loop' => 47,
+			'term' => 9,
+			'try' => 63,
+			'filter' => 58,
+			'wrapper' => 39,
+			'directive' => 223,
+			'atomexpr' => 2,
+			'mdir' => 224,
+			'node' => 19
 		}
 	},
 	{#State 147
-		ACTIONS => {
-			";" => 228
-		}
+		DEFAULT => -7
 	},
 	{#State 148
-		DEFAULT => -149
+		DEFAULT => -78,
+		GOTOS => {
+			'@4-2' => 225
+		}
 	},
 	{#State 149
 		ACTIONS => {
-			'DOT' => 171,
-			'ASSIGN' => 174
-		}
+			"+" => 113,
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'BINOP' => 114
+		},
+		DEFAULT => -144
 	},
 	{#State 150
-		DEFAULT => -150
-	},
-	{#State 151
-		DEFAULT => -36
-	},
-	{#State 152
-		DEFAULT => -7
-	},
-	{#State 153
 		ACTIONS => {
-			"(" => 1,
-			'NOT' => 22,
-			"[" => 34,
-			"{" => 55,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 109,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5
-		},
-		GOTOS => {
-			'node' => 47,
-			'expr' => 229,
-			'item' => 14,
-			'sterm' => 40,
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19
+			'CAT' => 112,
+			'MOD' => 107,
+			"/" => 111,
+			'BINOP' => 114,
+			'AND' => 110,
+			"+" => 113,
+			";" => 226,
+			"?" => 109,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'OR' => 108
 		}
 	},
-	{#State 154
-		DEFAULT => 0
+	{#State 151
+		ACTIONS => {
+			"}" => 227
+		}
 	},
-	{#State 155
+	{#State 152
+		ACTIONS => {
+			'COMMA' => 228,
+			'IDENT' => 4,
+			'LITERAL' => 154,
+			"\${" => 3,
+			"\$" => 35
+		},
+		DEFAULT => -120,
+		GOTOS => {
+			'item' => 155,
+			'param' => 229
+		}
+	},
+	{#State 153
+		DEFAULT => -124
+	},
+	{#State 154
 		ACTIONS => {
 			'ASSIGN' => 230
 		}
 	},
+	{#State 155
+		ACTIONS => {
+			'ASSIGN' => 231
+		}
+	},
 	{#State 156
 		ACTIONS => {
-			'COMMA' => 232,
-			"\$" => 5,
-			'IDENT' => 60,
-			"\${" => 72,
-			'LITERAL' => 155
-		},
-		DEFAULT => -120,
-		GOTOS => {
-			'item' => 158,
-			'param' => 231
+			";" => 232
 		}
 	},
 	{#State 157
-		ACTIONS => {
-			"}" => 233
-		}
+		DEFAULT => -87
 	},
 	{#State 158
 		ACTIONS => {
-			'ASSIGN' => 234
-		}
+			'DOT' => 187
+		},
+		DEFAULT => -86
 	},
 	{#State 159
-		DEFAULT => -124
+		ACTIONS => {
+			'ASSIGN' => 177
+		},
+		DEFAULT => -177
 	},
 	{#State 160
-		DEFAULT => -43
+		DEFAULT => -85
 	},
 	{#State 161
-		ACTIONS => {
-			"?" => 117,
-			"/" => 125,
-			'CMPOP' => 120,
-			'AND' => 123,
-			'BINOP' => 118,
-			"+" => 126,
-			'OR' => 121,
-			'CAT' => 119,
-			'MOD' => 122,
-			'DIV' => 124
-		},
-		DEFAULT => -28
+		DEFAULT => -36
 	},
 	{#State 162
 		ACTIONS => {
-			";" => 235
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			"+" => 113,
+			";" => 233,
+			"?" => 109,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'OR' => 108,
+			'BINOP' => 114,
+			'AND' => 110
 		}
 	},
 	{#State 163
-		DEFAULT => -34
+		ACTIONS => {
+			'DOT' => 165
+		},
+		DEFAULT => -112
 	},
 	{#State 164
-		DEFAULT => -4
+		ACTIONS => {
+			'LAST' => 12,
+			'GET' => 48,
+			'NOT' => 54,
+			"[" => 14,
+			'PERL' => 53,
+			'WHILE' => 55,
+			"\${" => 3,
+			'IDENT' => 4,
+			'CLEAR' => 41,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'LITERAL' => 32,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'THROW' => 30,
+			"\$" => 35,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\"" => 72,
+			'CALL' => 34,
+			'FOR' => 73,
+			'DEBUG' => 33,
+			'BLOCK' => 222,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			"{" => 59,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'RETURN' => 24,
+			'REF' => 66,
+			'INSERT' => 25,
+			'SWITCH' => 23,
+			'STOP' => 62
+		},
+		GOTOS => {
+			'switch' => 36,
+			'perl' => 15,
+			'expr' => 234,
+			'atomdir' => 52,
+			'condition' => 31,
+			'sterm' => 29,
+			'setlist' => 13,
+			'lterm' => 49,
+			'assign' => 68,
+			'ident' => 168,
+			'loop' => 47,
+			'term' => 9,
+			'try' => 63,
+			'item' => 21,
+			'atomexpr' => 2,
+			'node' => 19,
+			'mdir' => 235,
+			'wrapper' => 39,
+			'directive' => 223,
+			'filter' => 58
+		}
 	},
 	{#State 165
 		ACTIONS => {
-			";" => 236
+			"\${" => 3,
+			"\$" => 35,
+			'IDENT' => 4,
+			'NUMBER' => 237
+		},
+		GOTOS => {
+			'node' => 236,
+			'item' => 21
 		}
 	},
 	{#State 166
 		ACTIONS => {
-			'OR' => 121,
-			'BINOP' => 118,
-			"+" => 126,
-			"/" => 125,
-			'CMPOP' => 120,
-			'AND' => 123,
-			";" => 237,
-			"?" => 117,
-			'DIV' => 124,
-			'MOD' => 122,
-			'CAT' => 119
+			";" => 238
 		}
 	},
 	{#State 167
 		ACTIONS => {
-			"\$" => 5,
-			"\"" => 240,
-			'IDENT' => 60,
-			'TEXT' => 238,
-			";" => 239,
-			"\${" => 72
-		},
-		GOTOS => {
-			'quotable' => 242,
-			'node' => 47,
-			'item' => 14,
-			'ident' => 241
+			")" => 239
 		}
 	},
 	{#State 168
-		DEFAULT => -78,
-		GOTOS => {
-			'@4-2' => 243
-		}
+		ACTIONS => {
+			'ASSIGN' => 192,
+			'DOT' => 165
+		},
+		DEFAULT => -111
 	},
 	{#State 169
 		ACTIONS => {
-			"\$" => 5,
-			'IDENT' => 60,
-			'COMMA' => 150,
-			'LITERAL' => 114,
-			"\${" => 72
-		},
-		DEFAULT => -30,
-		GOTOS => {
-			'item' => 14,
-			'ident' => 149,
-			'node' => 47,
-			'assign' => 148
+			"?" => 109,
+			'AND' => 110,
+			'BINOP' => 114,
+			'OR' => 108,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			"+" => 113,
+			")" => 240,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112
 		}
 	},
 	{#State 170
 		ACTIONS => {
-			'DOT' => 171,
-			'ASSIGN' => 244
+			";" => 241
 		}
 	},
 	{#State 171
 		ACTIONS => {
-			'IDENT' => 60,
-			"\$" => 5,
-			'NUMBER' => 246,
-			"\${" => 72
+			"\$" => 35,
+			"\${" => 3,
+			'TEXT' => 246,
+			'IDENT' => 4,
+			";" => 245,
+			"\"" => 244
 		},
 		GOTOS => {
-			'node' => 245,
-			'item' => 14
+			'node' => 19,
+			'ident' => 243,
+			'quotable' => 242,
+			'item' => 21
 		}
 	},
 	{#State 172
 		ACTIONS => {
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			"\"" => 67,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"[" => 34,
-			'PERL' => 69,
-			'SET' => 70,
-			'IF' => 36,
-			"\${" => 72,
-			"{" => 55,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60,
-			'NEXT' => 25,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'PROCESS' => 50,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'LITERAL' => 52,
-			'TRY' => 2,
-			"(" => 1,
-			"\$" => 5,
-			'BLOCK' => 198,
-			'INCLUDE' => 41,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'CALL' => 43,
-			'FOR' => 44
-		},
-		GOTOS => {
-			'setlist' => 45,
-			'lterm' => 6,
-			'try' => 4,
-			'mdir' => 248,
-			'sterm' => 40,
-			'atomdir' => 3,
-			'directive' => 199,
-			'ident' => 74,
-			'term' => 19,
-			'perl' => 53,
-			'switch' => 73,
-			'condition' => 20,
-			'item' => 14,
-			'wrapper' => 33,
-			'filter' => 48,
-			'loop' => 49,
-			'expr' => 247,
-			'node' => 47,
-			'atomexpr' => 10,
-			'assign' => 32
+			";" => 247
 		}
 	},
 	{#State 173
 		ACTIONS => {
-			"}" => 249
-		}
+			'IN' => 248,
+			'ASSIGN' => 249
+		},
+		DEFAULT => -132
 	},
 	{#State 174
-		ACTIONS => {
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 109,
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42
-		},
+		DEFAULT => -160,
 		GOTOS => {
-			'item' => 14,
-			'sterm' => 40,
-			'node' => 47,
-			'expr' => 250,
-			'ident' => 110,
-			'term' => 19,
-			'lterm' => 6
+			'args' => 250
 		}
 	},
 	{#State 175
-		DEFAULT => -146
+		DEFAULT => -99
 	},
 	{#State 176
-		DEFAULT => -147
+		DEFAULT => -100
 	},
 	{#State 177
 		ACTIONS => {
-			'CATCH' => 252,
-			'FINAL' => 251
-		},
-		DEFAULT => -74,
-		GOTOS => {
-			'final' => 253
+			"\"" => 252,
+			'LITERAL' => 251,
+			'NUMBER' => 253
 		}
 	},
 	{#State 178
 		ACTIONS => {
-			'NUMBER' => 256,
-			"\"" => 254,
-			'LITERAL' => 255
-		}
+			'DIV' => 116,
+			'CMPOP' => 115,
+			"+" => 113,
+			'OR' => 108,
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			"?" => 109,
+			'BINOP' => 114,
+			'AND' => 110
+		},
+		DEFAULT => -49
 	},
 	{#State 179
-		DEFAULT => -99
+		DEFAULT => -83
 	},
 	{#State 180
-		DEFAULT => -100
+		ACTIONS => {
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			"+" => 113,
+			'DIV' => 116,
+			'CMPOP' => 115,
+			'OR' => 108,
+			'BINOP' => 114,
+			'AND' => 110,
+			"?" => 109
+		},
+		DEFAULT => -63
 	},
 	{#State 181
-		ACTIONS => {
-			'FILENAME' => 88,
-			'NUMBER' => 86,
-			'IDENT' => 98
-		},
-		GOTOS => {
-			'filepart' => 257
-		}
+		DEFAULT => -68
 	},
 	{#State 182
-		ACTIONS => {
-			"{" => 55,
-			'NOT' => 22,
-			'LAST' => 21,
-			'DEBUG' => 58,
-			'GET' => 59,
-			'WHILE' => 23,
-			'IDENT' => 60,
-			'FILTER' => 61,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'INSERT' => 62,
-			"\"" => 67,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			'DEFAULT' => 28,
-			"[" => 34,
-			'SET' => 70,
-			'PERL' => 69,
-			"\${" => 72,
-			'IF' => 36,
-			'USE' => 37,
-			'RAWPERL' => 38,
-			"(" => 1,
-			'TRY' => 2,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			"\$" => 5,
-			'INCLUDE' => 41,
-			'BLOCK' => 7,
-			'META' => 8,
-			'FOR' => 44,
-			'CALL' => 43,
-			";" => -18,
-			'THROW' => 11,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'PROCESS' => 50,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'LITERAL' => 52
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'lterm' => 6,
-			'try' => 4,
-			'setlist' => 45,
-			'capture' => 46,
-			'defblock' => 39,
-			'sterm' => 40,
-			'atomdir' => 3,
-			'block' => 258,
-			'statement' => 51,
-			'term' => 19,
-			'condition' => 20,
-			'perl' => 53,
-			'node' => 47,
-			'atomexpr' => 10,
-			'defblockname' => 12,
-			'item' => 14,
-			'filter' => 48,
-			'loop' => 49,
-			'chunk' => 24,
-			'view' => 27,
-			'chunks' => 63,
-			'directive' => 56,
-			'use' => 57,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'ident' => 71,
-			'switch' => 73,
-			'macro' => 66,
-			'expr' => 29,
-			'assign' => 32,
-			'wrapper' => 33
-		}
+		DEFAULT => -60
 	},
 	{#State 183
 		ACTIONS => {
-			'DOT' => 171
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			"+" => 113,
+			'OR' => 108,
+			"?" => 109,
+			'BINOP' => 114,
+			'AND' => 110
 		},
-		DEFAULT => -158,
-		GOTOS => {
-			'args' => 259
-		}
+		DEFAULT => -47
 	},
 	{#State 184
-		ACTIONS => {
-			"\${" => 72,
-			'USE' => 37,
-			'IF' => 36,
-			'PERL' => 69,
-			'SET' => 70,
-			"[" => 34,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			'SWITCH' => 65,
-			"\"" => 67,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			'INSERT' => 62,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'FILTER' => 61,
-			'IDENT' => 60,
-			'WHILE' => 23,
-			'GET' => 59,
-			'DEBUG' => 58,
-			'LAST' => 21,
-			'NOT' => 22,
-			"{" => 55,
-			'LITERAL' => 52,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'PROCESS' => 50,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'THROW' => 11,
-			";" => -18,
-			'CALL' => 43,
-			'FOR' => 44,
-			'BLOCK' => 7,
-			'META' => 8,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'TRY' => 2,
-			"(" => 1,
-			'RAWPERL' => 38
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'switch' => 73,
-			'ident' => 71,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'wrapper' => 33,
-			'assign' => 32,
-			'expr' => 29,
-			'macro' => 66,
-			'chunks' => 63,
-			'view' => 27,
-			'chunk' => 24,
-			'directive' => 56,
-			'use' => 57,
-			'condition' => 20,
-			'perl' => 53,
-			'statement' => 51,
-			'term' => 19,
-			'block' => 260,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14,
-			'defblockname' => 12,
-			'node' => 47,
-			'atomexpr' => 10,
-			'setlist' => 45,
-			'capture' => 46,
-			'lterm' => 6,
-			'try' => 4,
-			'atomdir' => 3,
-			'defblock' => 39,
-			'sterm' => 40
-		}
+		DEFAULT => -133
 	},
 	{#State 185
 		ACTIONS => {
-			'IDENT' => 98,
-			'NUMBER' => 86,
-			"\"" => 96,
-			'FILENAME' => 88,
-			'LITERAL' => 93
+			"[" => 14,
+			'LAST' => 12,
+			'INCLUDE' => 10,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			";" => -18,
+			'IDENT' => 4,
+			'META' => 1,
+			"\${" => 3,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			'FILTER' => 37,
+			'SET' => 38,
+			"\$" => 35,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			'RAWPERL' => 28,
+			'SWITCH' => 23,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			'WHILE' => 55,
+			'PERL' => 53,
+			'NOT' => 54,
+			'GET' => 48,
+			'MACRO' => 50,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'FOR' => 73,
+			"\"" => 72,
+			"(" => 70,
+			'WRAPPER' => 71,
+			'VIEW' => 69,
+			'STOP' => 62,
+			'REF' => 66,
+			'PROCESS' => 64,
+			'IF' => 65,
+			"{" => 59,
+			'BLOCK' => 60
 		},
+		DEFAULT => -3,
 		GOTOS => {
-			'filepart' => 83,
-			'filename' => 97,
-			'name' => 261
+			'switch' => 36,
+			'sterm' => 29,
+			'condition' => 31,
+			'assign' => 68,
+			'anonblock' => 26,
+			'ident' => 67,
+			'try' => 63,
+			'item' => 21,
+			'block' => 254,
+			'use' => 20,
+			'capture' => 61,
+			'node' => 19,
+			'directive' => 57,
+			'filter' => 58,
+			'defblock' => 56,
+			'perl' => 15,
+			'expr' => 16,
+			'atomdir' => 52,
+			'statement' => 51,
+			'lterm' => 49,
+			'setlist' => 13,
+			'rawperl' => 11,
+			'loop' => 47,
+			'term' => 9,
+			'chunk' => 46,
+			'macro' => 7,
+			'view' => 5,
+			'chunks' => 44,
+			'atomexpr' => 2,
+			'wrapper' => 39,
+			'defblockname' => 40
 		}
 	},
 	{#State 186
-		DEFAULT => -158,
+		ACTIONS => {
+			"\$" => 35,
+			'TEXT' => 246,
+			"\"" => 255,
+			'IDENT' => 4,
+			"\${" => 3,
+			";" => 245
+		},
 		GOTOS => {
-			'args' => 262
+			'node' => 19,
+			'item' => 21,
+			'quotable' => 242,
+			'ident' => 243
 		}
 	},
 	{#State 187
 		ACTIONS => {
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'LITERAL' => 266,
-			"\${" => 72,
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55,
-			'COMMA' => 267,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60
+			'FILENAME' => 97,
+			'NUMBER' => 88,
+			'IDENT' => 91
 		},
-		DEFAULT => -165,
 		GOTOS => {
-			'node' => 47,
-			'expr' => 265,
-			'param' => 263,
-			'sterm' => 40,
-			'item' => 264,
-			'lterm' => 6,
-			'term' => 19,
-			'ident' => 268
+			'filepart' => 256
 		}
 	},
 	{#State 188
 		ACTIONS => {
-			"\"" => 269,
-			'TEXT' => 238,
-			";" => 239,
-			"\${" => 72,
-			"\$" => 5,
-			'IDENT' => 60
+			'DOT' => 165
 		},
+		DEFAULT => -160,
 		GOTOS => {
-			'quotable' => 242,
-			'node' => 47,
-			'ident' => 241,
-			'item' => 14
+			'args' => 257
 		}
 	},
 	{#State 189
-		DEFAULT => -83
+		DEFAULT => -160,
+		GOTOS => {
+			'args' => 258
+		}
 	},
 	{#State 190
-		DEFAULT => -60
+		ACTIONS => {
+			'IDENT' => 91,
+			'NUMBER' => 88,
+			'LITERAL' => 95,
+			'FILENAME' => 97,
+			"\"" => 89
+		},
+		GOTOS => {
+			'name' => 259,
+			'filepart' => 92,
+			'filename' => 90
+		}
 	},
 	{#State 191
 		ACTIONS => {
-			'OR' => 121,
-			"+" => 126,
-			'BINOP' => 118,
-			'AND' => 123,
-			'CMPOP' => 120,
-			"/" => 125,
-			"?" => 117,
-			'DIV' => 124,
-			'MOD' => 122,
-			'CAT' => 119
+			"\${" => 3,
+			'IDENT' => 4,
+			"{" => 59,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"(" => 70,
+			'LITERAL' => 265,
+			'COMMA' => 264,
+			"\$" => 35,
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54
 		},
-		DEFAULT => -47
+		DEFAULT => -167,
+		GOTOS => {
+			'ident' => 261,
+			'sterm' => 29,
+			'node' => 19,
+			'lterm' => 49,
+			'param' => 260,
+			'item' => 263,
+			'term' => 9,
+			'expr' => 262
+		}
 	},
 	{#State 192
 		ACTIONS => {
-			'AND' => 123,
-			'CMPOP' => 120,
-			"/" => 125,
-			"?" => 117,
-			'OR' => 121,
-			"+" => 126,
-			'BINOP' => 118,
-			'CAT' => 119,
-			'DIV' => 124,
-			'MOD' => 122
+			"{" => 59,
+			"\${" => 3,
+			"(" => 70,
+			'IDENT' => 4,
+			'LITERAL' => 84,
+			"[" => 14,
+			"\"" => 72,
+			'NOT' => 54,
+			"\$" => 35,
+			'REF' => 66,
+			'NUMBER' => 45
 		},
-		DEFAULT => -63
+		GOTOS => {
+			'item' => 21,
+			'term' => 9,
+			'expr' => 266,
+			'ident' => 83,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19
+		}
 	},
 	{#State 193
 		ACTIONS => {
-			'MOD' => 122,
-			'DIV' => 124,
-			'CAT' => 119,
-			"+" => 126,
-			'BINOP' => 118,
-			'OR' => 121,
-			"?" => 117,
-			'CMPOP' => 120,
-			"/" => 125,
-			'AND' => 123
+			"\$" => 35,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\"" => 72,
+			"\${" => 3,
+			'IDENT' => 4,
+			'LITERAL' => 84
 		},
-		DEFAULT => -49
+		GOTOS => {
+			'sterm' => 267,
+			'node' => 19,
+			'ident' => 83,
+			'item' => 21
+		}
 	},
 	{#State 194
-		DEFAULT => -68
+		DEFAULT => -108
 	},
 	{#State 195
-		ACTIONS => {
-			";" => -18,
-			'META' => 8,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'CALL' => 43,
-			'FOR' => 44,
-			"(" => 1,
-			'TRY' => 2,
-			'RAWPERL' => 38,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			"{" => 55,
-			'USE' => 37,
-			'IF' => 36,
-			"\${" => 72,
-			'PERL' => 69,
-			'SET' => 70,
-			"[" => 34,
-			'DEFAULT' => 28,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			"\"" => 67
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'lterm' => 6,
-			'try' => 4,
-			'capture' => 46,
-			'setlist' => 45,
-			'sterm' => 40,
-			'defblock' => 39,
-			'atomdir' => 3,
-			'block' => 16,
-			'term' => 19,
-			'statement' => 51,
-			'perl' => 53,
-			'condition' => 20,
-			'atomexpr' => 10,
-			'node' => 47,
-			'defblockname' => 12,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'chunk' => 24,
-			'view' => 27,
-			'chunks' => 63,
-			'use' => 57,
-			'directive' => 56,
-			'template' => 270,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'ident' => 71,
-			'switch' => 73,
-			'macro' => 66,
-			'expr' => 29,
-			'assign' => 32,
-			'wrapper' => 33
-		}
+		DEFAULT => -107
 	},
 	{#State 196
-		ACTIONS => {
-			'CAT' => 119,
-			'MOD' => 122,
-			'DIV' => 124,
-			"?" => 117,
-			'CMPOP' => 120,
-			"/" => 125,
-			'AND' => 123,
-			"+" => 126,
-			'BINOP' => 118,
-			'OR' => 121
-		},
-		DEFAULT => -26
+		DEFAULT => -116
 	},
 	{#State 197
-		ACTIONS => {
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22,
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 271,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34,
-			'LITERAL' => 52,
-			"\${" => 72
-		},
-		GOTOS => {
-			'term' => 19,
-			'ident' => 74,
-			'lterm' => 6,
-			'margs' => 272,
-			'sterm' => 40,
-			'item' => 14,
-			'assign' => 75,
-			'node' => 47,
-			'expr' => 76
-		}
+		DEFAULT => -117
 	},
 	{#State 198
-		ACTIONS => {
-			";" => 273
-		}
+		DEFAULT => -139
 	},
 	{#State 199
-		DEFAULT => -94
-	},
-	{#State 200
-		DEFAULT => -93
-	},
-	{#State 201
 		ACTIONS => {
-			")" => 274,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34,
-			"\${" => 72,
-			'LITERAL' => 266,
-			'COMMA' => 267,
-			"{" => 55,
-			'NOT' => 22,
-			"(" => 1,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5
-		},
-		GOTOS => {
-			'sterm' => 40,
-			'item' => 264,
-			'param' => 263,
-			'expr' => 265,
-			'node' => 47,
-			'term' => 19,
-			'ident' => 268,
-			'lterm' => 6
-		}
-	},
-	{#State 202
-		ACTIONS => {
-			'WRAPPER' => 9,
-			'META' => 8,
-			'BLOCK' => 7,
-			"\$" => 5,
-			";" => -18,
-			"(" => 1,
-			'TRY' => 2,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'WHILE' => 23,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'NOT' => 22,
-			'LAST' => 21,
-			'IF' => 36,
-			'USE' => 37,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			'DEFAULT' => 28,
-			"[" => 34,
-			'FOR' => 44,
-			'CALL' => 43,
-			'REF' => 42,
-			'INCLUDE' => 41,
-			'RAWPERL' => 38,
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'IDENT' => 60,
-			'GET' => 59,
-			'INSERT' => 62,
-			'FILTER' => 61,
-			"{" => 55,
-			'DEBUG' => 58,
-			'SET' => 70,
-			'PERL' => 69,
-			"\${" => 72,
-			"\"" => 67,
-			'VIEW' => 64,
-			'SWITCH' => 65
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'macro' => 66,
-			'expr' => 29,
-			'assign' => 32,
-			'wrapper' => 33,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'ident' => 71,
-			'switch' => 73,
-			'directive' => 56,
-			'use' => 57,
-			'chunk' => 24,
-			'view' => 27,
-			'chunks' => 63,
-			'node' => 47,
-			'atomexpr' => 10,
-			'defblockname' => 12,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'block' => 275,
-			'statement' => 51,
-			'term' => 19,
-			'perl' => 53,
-			'condition' => 20,
-			'defblock' => 39,
-			'sterm' => 40,
-			'atomdir' => 3,
-			'lterm' => 6,
-			'try' => 4,
-			'setlist' => 45,
-			'capture' => 46
-		}
-	},
-	{#State 203
-		DEFAULT => -61,
-		GOTOS => {
-			'@2-3' => 276
-		}
-	},
-	{#State 204
-		ACTIONS => {
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'LITERAL' => 109,
-			"\${" => 72,
-			'NOT' => 22,
-			"(" => 1,
-			"{" => 55,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60
-		},
-		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'expr' => 277,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40
-		}
-	},
-	{#State 205
-		ACTIONS => {
-			'CAT' => 119,
-			"?" => 117,
-			'CMPOP' => 120,
-			"/" => 125,
-			'AND' => 123,
-			"+" => 126,
-			'BINOP' => 118,
-			'MOD' => 122,
-			'OR' => 121,
-			'DIV' => 124,
-			":" => 278
-		}
-	},
-	{#State 206
-		ACTIONS => {
-			'DIV' => 124,
-			"+" => 126,
-			"/" => 125,
-			'MOD' => 122
-		},
-		DEFAULT => -135
-	},
-	{#State 207
-		ACTIONS => {
-			"/" => 125,
-			'CMPOP' => 120,
-			"+" => 126,
-			'MOD' => 122,
-			'BINOP' => 118,
-			'DIV' => 124
-		},
-		DEFAULT => -141
-	},
-	{#State 208
-		ACTIONS => {
-			'BINOP' => 118,
-			'DIV' => 124,
-			"/" => 125,
-			"+" => 126,
-			'MOD' => 122
-		},
-		DEFAULT => -140
-	},
-	{#State 209
-		ACTIONS => {
-			'DIV' => 124,
-			'CAT' => 119,
-			'BINOP' => 118,
-			'MOD' => 122,
-			"+" => 126,
-			'CMPOP' => 120,
-			"/" => 125
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'BINOP' => 114,
+			"+" => 113,
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107
 		},
 		DEFAULT => -143
 	},
-	{#State 210
-		DEFAULT => -139
-	},
-	{#State 211
+	{#State 200
 		ACTIONS => {
-			'BINOP' => 118,
-			'DIV' => 124,
-			'CAT' => 119,
-			"+" => 126,
-			'CMPOP' => 120,
-			"/" => 125,
-			'MOD' => 122
+			'CAT' => 112,
+			'MOD' => 107,
+			"/" => 111,
+			'BINOP' => 114,
+			'AND' => 110,
+			"?" => 109,
+			"+" => 113,
+			'DIV' => 116,
+			'CMPOP' => 115,
+			":" => 268,
+			'OR' => 108
+		}
+	},
+	{#State 201
+		ACTIONS => {
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			"+" => 113,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'BINOP' => 114
 		},
 		DEFAULT => -142
 	},
-	{#State 212
+	{#State 202
 		ACTIONS => {
-			'MOD' => 122
-		},
-		DEFAULT => -138
-	},
-	{#State 213
-		ACTIONS => {
-			'DIV' => 124,
-			'MOD' => 122
+			'MOD' => 107,
+			'DIV' => 116
 		},
 		DEFAULT => -136
 	},
-	{#State 214
+	{#State 203
 		ACTIONS => {
-			'DIV' => 124,
-			'MOD' => 122,
-			"/" => 125
+			'DIV' => 116,
+			'CMPOP' => 115,
+			'BINOP' => 114,
+			'MOD' => 107,
+			"/" => 111,
+			"+" => 113
+		},
+		DEFAULT => -141
+	},
+	{#State 204
+		ACTIONS => {
+			'DIV' => 116,
+			'MOD' => 107,
+			"/" => 111
 		},
 		DEFAULT => -137
 	},
-	{#State 215
-		DEFAULT => -108
-	},
-	{#State 216
+	{#State 205
 		ACTIONS => {
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 109,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60
+			"/" => 111,
+			'MOD' => 107,
+			"+" => 113,
+			'DIV' => 116
 		},
+		DEFAULT => -135
+	},
+	{#State 206
+		ACTIONS => {
+			'DIV' => 116,
+			'BINOP' => 114,
+			"+" => 113,
+			"/" => 111,
+			'MOD' => 107
+		},
+		DEFAULT => -140
+	},
+	{#State 207
+		ACTIONS => {
+			'MOD' => 107
+		},
+		DEFAULT => -138
+	},
+	{#State 208
+		ACTIONS => {
+			'FINAL' => 271,
+			'CATCH' => 270
+		},
+		DEFAULT => -74,
 		GOTOS => {
-			'item' => 14,
-			'ident' => 110,
-			'sterm' => 279,
-			'node' => 47
+			'final' => 269
 		}
 	},
-	{#State 217
-		DEFAULT => -117
-	},
-	{#State 218
-		DEFAULT => -116
-	},
-	{#State 219
-		DEFAULT => -107
-	},
-	{#State 220
+	{#State 209
 		ACTIONS => {
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'RAWPERL' => 38,
-			'REF' => 42,
-			'INCLUDE' => 41,
-			'FOR' => 44,
-			'CALL' => 43,
-			"\"" => 67,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			'SET' => 70,
-			'PERL' => 69,
-			"\${" => 72,
-			"{" => 55,
-			'DEBUG' => 58,
-			'GET' => 59,
-			'IDENT' => 60,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'THROW' => 11,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			"(" => 1,
-			'TRY' => 2,
-			'WRAPPER' => 9,
-			'BLOCK' => 7,
-			'META' => 8,
-			"\$" => 5,
+			'FILENAME' => 97,
+			"\"" => 138,
+			"\$" => 134,
+			'NUMBER' => 88,
+			"\${" => 3,
+			'LITERAL' => 133,
+			'IDENT' => 131
+		},
+		GOTOS => {
+			'item' => 132,
+			'filename' => 90,
+			'lvalue' => 135,
+			'name' => 94,
+			'lnameargs' => 272,
+			'filepart' => 92,
+			'names' => 96,
+			'nameargs' => 137
+		}
+	},
+	{#State 210
+		ACTIONS => {
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59,
+			'REF' => 66,
+			'NUMBER' => 45,
+			'LITERAL' => 84,
+			"(" => 70,
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72
+		},
+		GOTOS => {
+			'ident' => 83,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29,
+			'item' => 21,
+			'expr' => 273,
+			'term' => 9
+		}
+	},
+	{#State 211
+		ACTIONS => {
+			'NUMBER' => 45,
+			'REF' => 66,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59,
+			"\$" => 35,
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			'LITERAL' => 265,
+			"(" => 70,
+			")" => 274,
+			'COMMA' => 264
+		},
+		GOTOS => {
+			'ident' => 261,
+			'lterm' => 49,
+			'param' => 260,
+			'node' => 19,
+			'sterm' => 29,
+			'item' => 263,
+			'expr' => 262,
+			'term' => 9
+		}
+	},
+	{#State 212
+		ACTIONS => {
+			'GET' => 48,
+			'MACRO' => 50,
+			'NOT' => 54,
+			'PERL' => 53,
+			'WHILE' => 55,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'VIEW' => 69,
+			'WRAPPER' => 71,
+			"(" => 70,
+			"\"" => 72,
+			'FOR' => 73,
+			"{" => 59,
+			'BLOCK' => 60,
+			'STOP' => 62,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			'LAST' => 12,
+			"[" => 14,
 			";" => -18,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			'DEFAULT' => 28,
-			"[" => 34,
-			'USE' => 37,
-			'IF' => 36,
-			'NOT' => 22,
-			'LAST' => 21,
-			'WHILE' => 23,
-			'TEXT' => 26,
-			'NEXT' => 25
+			"\${" => 3,
+			'META' => 1,
+			'IDENT' => 4,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'INCLUDE' => 10,
+			'RAWPERL' => 28,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			"\$" => 35,
+			'SET' => 38,
+			'FILTER' => 37,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'SWITCH' => 23,
+			'RETURN' => 24,
+			'INSERT' => 25
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'block' => 280,
-			'condition' => 20,
-			'perl' => 53,
-			'term' => 19,
+			'macro' => 7,
+			'chunk' => 46,
+			'term' => 9,
+			'loop' => 47,
+			'chunks' => 44,
+			'view' => 5,
+			'atomexpr' => 2,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'expr' => 16,
+			'perl' => 15,
+			'atomdir' => 52,
+			'setlist' => 13,
+			'lterm' => 49,
 			'statement' => 51,
-			'defblockname' => 12,
-			'atomexpr' => 10,
-			'node' => 47,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14,
-			'try' => 4,
-			'lterm' => 6,
-			'capture' => 46,
-			'setlist' => 45,
-			'atomdir' => 3,
-			'sterm' => 40,
-			'defblock' => 39,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'switch' => 73,
-			'ident' => 71,
-			'assign' => 32,
-			'macro' => 66,
-			'expr' => 29,
-			'wrapper' => 33,
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'use' => 57,
-			'directive' => 56
+			'rawperl' => 11,
+			'try' => 63,
+			'item' => 21,
+			'block' => 275,
+			'node' => 19,
+			'capture' => 61,
+			'use' => 20,
+			'defblock' => 56,
+			'filter' => 58,
+			'directive' => 57,
+			'switch' => 36,
+			'assign' => 68,
+			'sterm' => 29,
+			'condition' => 31,
+			'ident' => 67,
+			'anonblock' => 26
 		}
 	},
-	{#State 221
+	{#State 213
+		ACTIONS => {
+			'TEXT' => 276
+		}
+	},
+	{#State 214
+		ACTIONS => {
+			"?" => 109,
+			'BINOP' => 114,
+			'DIV' => 116,
+			'CMPOP' => 115,
+			'AND' => 110,
+			'OR' => 108,
+			"+" => 113,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112
+		},
+		DEFAULT => -153
+	},
+	{#State 215
 		ACTIONS => {
 			'ASSIGN' => -134
 		},
 		DEFAULT => -132
 	},
-	{#State 222
+	{#State 216
 		ACTIONS => {
-			'IDENT' => 98,
-			"\$" => 91,
-			'LITERAL' => 93,
-			"\"" => 96,
-			'NUMBER' => 86,
-			'FILENAME' => 88
+			"\"" => 89,
+			'FILENAME' => 97,
+			'NUMBER' => 88,
+			"\$" => 93,
+			'IDENT' => 91,
+			'LITERAL' => 95
 		},
 		GOTOS => {
-			'nameargs' => 281,
-			'name' => 92,
-			'filepart' => 83,
-			'filename' => 97,
-			'names' => 95
+			'nameargs' => 277,
+			'names' => 96,
+			'name' => 94,
+			'filename' => 90,
+			'filepart' => 92
 		}
 	},
-	{#State 223
+	{#State 217
 		ACTIONS => {
-			"\"" => 282,
-			"\$" => 5,
-			'IDENT' => 60,
-			"\${" => 72,
-			";" => 239,
-			'TEXT' => 238
-		},
-		GOTOS => {
-			'item' => 14,
-			'ident' => 241,
-			'node' => 47,
-			'quotable' => 242
-		}
-	},
-	{#State 224
-		ACTIONS => {
-			'TEXT' => 283
-		}
-	},
-	{#State 225
-		ACTIONS => {
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 60,
-			'LITERAL' => 109,
-			"\${" => 72,
-			'NUMBER' => 31,
-			"{" => 55,
-			"\"" => 67,
-			"[" => 34
-		},
-		GOTOS => {
-			'term' => 284,
-			'ident' => 110,
-			'lterm' => 6,
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47
-		}
-	},
-	{#State 226
-		ACTIONS => {
-			"\${" => 72,
-			'LITERAL' => 109,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			"[" => 34,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"{" => 55
-		},
-		GOTOS => {
-			'term' => 285,
-			'ident' => 110,
-			'lterm' => 6,
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47
-		}
-	},
-	{#State 227
-		ACTIONS => {
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 60,
-			"{" => 55,
-			'COMMA' => 267,
-			'NOT' => 22,
-			"(" => 1,
-			'LITERAL' => 266,
-			"\${" => 72,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34
-		},
-		DEFAULT => -66,
-		GOTOS => {
-			'term' => 19,
-			'ident' => 268,
-			'lterm' => 6,
-			'param' => 263,
-			'sterm' => 40,
-			'item' => 264,
-			'expr' => 265,
-			'node' => 47
-		}
-	},
-	{#State 228
-		DEFAULT => -58,
-		GOTOS => {
-			'@1-3' => 286
-		}
-	},
-	{#State 229
-		ACTIONS => {
-			'OR' => 121,
-			"+" => 126,
-			'CMPOP' => 120,
-			"/" => 125,
-			'MOD' => 122,
-			'BINOP' => 118,
-			'AND' => 123,
-			"?" => 117,
-			'DIV' => 124,
-			'CAT' => 119
-		},
-		DEFAULT => -153
-	},
-	{#State 230
-		ACTIONS => {
-			"\${" => 72,
-			'LITERAL' => 109,
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			"(" => 1,
-			'NOT' => 22,
-			"{" => 55
-		},
-		GOTOS => {
-			'sterm' => 40,
-			'item' => 14,
-			'expr' => 287,
-			'node' => 47,
-			'term' => 19,
-			'ident' => 110,
-			'lterm' => 6
-		}
-	},
-	{#State 231
-		DEFAULT => -122
-	},
-	{#State 232
-		DEFAULT => -123
-	},
-	{#State 233
-		DEFAULT => -110
-	},
-	{#State 234
-		ACTIONS => {
-			"\${" => 72,
-			'LITERAL' => 109,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22
-		},
-		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'expr' => 288,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40
-		}
-	},
-	{#State 235
-		ACTIONS => {
-			"[" => 34,
-			'VIEW' => 64,
-			'DEFAULT' => 28,
-			'SWITCH' => 65,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			"\"" => 67,
-			'USE' => 37,
-			"\${" => 72,
-			'IF' => 36,
-			'PERL' => 69,
-			'SET' => 70,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			"{" => 55,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			"(" => 1,
-			'TRY' => 2,
-			'RAWPERL' => 38,
+			'LAST' => 12,
+			"[" => 14,
+			"\${" => 3,
+			'META' => 1,
+			'IDENT' => 4,
 			";" => -18,
-			'META' => 8,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			'CALL' => 43,
-			'FOR' => 44
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'INCLUDE' => 10,
+			'RAWPERL' => 28,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			"\$" => 35,
+			'SET' => 38,
+			'FILTER' => 37,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'SWITCH' => 23,
+			'MACRO' => 50,
+			'GET' => 48,
+			'NOT' => 54,
+			'PERL' => 53,
+			'WHILE' => 55,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'VIEW' => 69,
+			'WRAPPER' => 71,
+			"(" => 70,
+			"\"" => 72,
+			'FOR' => 73,
+			'BLOCK' => 60,
+			"{" => 59,
+			'PROCESS' => 64,
+			'IF' => 65,
+			'REF' => 66,
+			'STOP' => 62
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'lterm' => 6,
-			'try' => 4,
-			'setlist' => 45,
-			'capture' => 46,
-			'atomdir' => 3,
-			'defblock' => 39,
-			'sterm' => 40,
-			'block' => 289,
-			'condition' => 20,
-			'perl' => 53,
+			'try' => 63,
+			'block' => 278,
+			'item' => 21,
+			'use' => 20,
+			'node' => 19,
+			'capture' => 61,
+			'defblock' => 56,
+			'filter' => 58,
+			'directive' => 57,
+			'switch' => 36,
+			'sterm' => 29,
+			'condition' => 31,
+			'assign' => 68,
+			'anonblock' => 26,
+			'ident' => 67,
+			'chunk' => 46,
+			'term' => 9,
+			'loop' => 47,
+			'macro' => 7,
+			'chunks' => 44,
+			'view' => 5,
+			'atomexpr' => 2,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'expr' => 16,
+			'perl' => 15,
+			'atomdir' => 52,
 			'statement' => 51,
-			'term' => 19,
-			'defblockname' => 12,
-			'node' => 47,
-			'atomexpr' => 10,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14,
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'use' => 57,
-			'directive' => 56,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'switch' => 73,
-			'ident' => 71,
-			'assign' => 32,
-			'expr' => 29,
-			'macro' => 66,
-			'wrapper' => 33
+			'lterm' => 49,
+			'setlist' => 13,
+			'rawperl' => 11
 		}
 	},
+	{#State 218
+		ACTIONS => {
+			"\${" => 3,
+			'IDENT' => 4,
+			";" => 245,
+			"\$" => 35,
+			'TEXT' => 246,
+			"\"" => 279
+		},
+		GOTOS => {
+			'ident' => 243,
+			'quotable' => 242,
+			'item' => 21,
+			'node' => 19
+		}
+	},
+	{#State 219
+		ACTIONS => {
+			'LAST' => 12,
+			"[" => 14,
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			";" => -18,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'MACRO' => 50,
+			'GET' => 48,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'FOR' => 73,
+			"\"" => 72,
+			'BLOCK' => 60,
+			"{" => 59,
+			'REF' => 66,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'STOP' => 62
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16,
+			'rawperl' => 11,
+			'statement' => 51,
+			'lterm' => 49,
+			'setlist' => 13,
+			'chunks' => 44,
+			'view' => 5,
+			'term' => 9,
+			'chunk' => 46,
+			'loop' => 47,
+			'macro' => 7,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2,
+			'switch' => 36,
+			'template' => 280,
+			'anonblock' => 26,
+			'ident' => 67,
+			'sterm' => 29,
+			'condition' => 31,
+			'assign' => 68,
+			'item' => 21,
+			'block' => 22,
+			'try' => 63,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'use' => 20,
+			'node' => 19,
+			'capture' => 61
+		}
+	},
+	{#State 220
+		ACTIONS => {
+			'AND' => 110,
+			'BINOP' => 114,
+			"?" => 109,
+			'OR' => 108,
+			"+" => 113,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112
+		},
+		DEFAULT => -26
+	},
+	{#State 221
+		ACTIONS => {
+			"{" => 59,
+			'LITERAL' => 32,
+			"(" => 70,
+			'IDENT' => 282,
+			"\${" => 3,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35
+		},
+		GOTOS => {
+			'sterm' => 29,
+			'assign' => 167,
+			'lterm' => 49,
+			'node' => 19,
+			'margs' => 281,
+			'ident' => 168,
+			'term' => 9,
+			'expr' => 169,
+			'item' => 21
+		}
+	},
+	{#State 222
+		ACTIONS => {
+			";" => 283
+		}
+	},
+	{#State 223
+		DEFAULT => -94
+	},
+	{#State 224
+		DEFAULT => -93
+	},
+	{#State 225
+		ACTIONS => {
+			'CLEAR' => 41,
+			'USE' => 42,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'GET' => 48,
+			'MACRO' => 50,
+			'PERL' => 53,
+			'NOT' => 54,
+			'WHILE' => 55,
+			"{" => 59,
+			'BLOCK' => 60,
+			'STOP' => 62,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			'VIEW' => 69,
+			"(" => 70,
+			'WRAPPER' => 71,
+			"\"" => 72,
+			'FOR' => 73,
+			";" => -18,
+			'META' => 1,
+			"\${" => 3,
+			'IDENT' => 4,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
+			'LAST' => 12,
+			"[" => 14,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			'SWITCH' => 23,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'RAWPERL' => 28,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			"\$" => 35,
+			'FILTER' => 37,
+			'SET' => 38
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'directive' => 57,
+			'filter' => 58,
+			'defblock' => 56,
+			'use' => 20,
+			'capture' => 61,
+			'node' => 19,
+			'item' => 21,
+			'block' => 284,
+			'try' => 63,
+			'anonblock' => 26,
+			'ident' => 67,
+			'condition' => 31,
+			'sterm' => 29,
+			'assign' => 68,
+			'switch' => 36,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'atomexpr' => 2,
+			'view' => 5,
+			'chunks' => 44,
+			'loop' => 47,
+			'term' => 9,
+			'chunk' => 46,
+			'macro' => 7,
+			'rawperl' => 11,
+			'statement' => 51,
+			'setlist' => 13,
+			'lterm' => 49,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16
+		}
+	},
+	{#State 226
+		DEFAULT => -61,
+		GOTOS => {
+			'@2-3' => 285
+		}
+	},
+	{#State 227
+		DEFAULT => -110
+	},
+	{#State 228
+		DEFAULT => -123
+	},
+	{#State 229
+		DEFAULT => -122
+	},
+	{#State 230
+		ACTIONS => {
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35,
+			"{" => 59,
+			'LITERAL' => 84,
+			"(" => 70,
+			'IDENT' => 4,
+			"\${" => 3
+		},
+		GOTOS => {
+			'ident' => 83,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29,
+			'item' => 21,
+			'expr' => 286,
+			'term' => 9
+		}
+	},
+	{#State 231
+		ACTIONS => {
+			"\$" => 35,
+			"[" => 14,
+			"\"" => 72,
+			'NOT' => 54,
+			"(" => 70,
+			'LITERAL' => 84,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\${" => 3,
+			'IDENT' => 4,
+			"{" => 59
+		},
+		GOTOS => {
+			'item' => 21,
+			'term' => 9,
+			'expr' => 287,
+			'ident' => 83,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19
+		}
+	},
+	{#State 232
+		ACTIONS => {
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			'MACRO' => 50,
+			'GET' => 48,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'FOR' => 73,
+			"\"" => 72,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'REF' => 66,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'STOP' => 62,
+			'BLOCK' => 60,
+			"{" => 59,
+			"[" => 14,
+			'LAST' => 12,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			";" => -18,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'DEFAULT' => 18,
+			'TRY' => 17
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'defblock' => 56,
+			'filter' => 58,
+			'directive' => 57,
+			'use' => 20,
+			'node' => 19,
+			'capture' => 61,
+			'block' => 288,
+			'item' => 21,
+			'try' => 63,
+			'ident' => 67,
+			'anonblock' => 26,
+			'sterm' => 29,
+			'condition' => 31,
+			'assign' => 68,
+			'switch' => 36,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2,
+			'chunks' => 44,
+			'view' => 5,
+			'term' => 9,
+			'chunk' => 46,
+			'loop' => 47,
+			'macro' => 7,
+			'rawperl' => 11,
+			'statement' => 51,
+			'lterm' => 49,
+			'setlist' => 13,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16
+		}
+	},
+	{#State 233
+		ACTIONS => {
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'SWITCH' => 23,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			"\$" => 35,
+			'SET' => 38,
+			'FILTER' => 37,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'RAWPERL' => 28,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'INCLUDE' => 10,
+			"\${" => 3,
+			'META' => 1,
+			'IDENT' => 4,
+			";" => -18,
+			"[" => 14,
+			'LAST' => 12,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			'STOP' => 62,
+			'BLOCK' => 60,
+			"{" => 59,
+			"\"" => 72,
+			'FOR' => 73,
+			'VIEW' => 69,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NOT' => 54,
+			'PERL' => 53,
+			'WHILE' => 55,
+			'MACRO' => 50,
+			'GET' => 48
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'capture' => 61,
+			'node' => 19,
+			'use' => 20,
+			'filter' => 58,
+			'directive' => 57,
+			'defblock' => 56,
+			'try' => 63,
+			'block' => 289,
+			'item' => 21,
+			'assign' => 68,
+			'condition' => 31,
+			'sterm' => 29,
+			'ident' => 67,
+			'anonblock' => 26,
+			'switch' => 36,
+			'atomexpr' => 2,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'macro' => 7,
+			'loop' => 47,
+			'chunk' => 46,
+			'term' => 9,
+			'view' => 5,
+			'chunks' => 44,
+			'setlist' => 13,
+			'lterm' => 49,
+			'statement' => 51,
+			'rawperl' => 11,
+			'expr' => 16,
+			'perl' => 15,
+			'atomdir' => 52
+		}
+	},
+	{#State 234
+		ACTIONS => {
+			"?" => 109,
+			";" => -152,
+			"\${" => -152,
+			'BINOP' => 114,
+			'IDENT' => -152,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'AND' => 110,
+			"+" => 113,
+			'COMMA' => -152,
+			'OR' => 108,
+			'LITERAL' => -152,
+			'CAT' => 112,
+			'MOD' => 107,
+			"/" => 111,
+			"\$" => -152
+		},
+		DEFAULT => -26
+	},
+	{#State 235
+		DEFAULT => -91
+	},
 	{#State 236
+		DEFAULT => -127
+	},
+	{#State 237
+		DEFAULT => -128
+	},
+	{#State 238
 		DEFAULT => -76,
 		GOTOS => {
 			'@3-3' => 290
 		}
 	},
-	{#State 237
-		ACTIONS => {
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'TRY' => 2,
-			"(" => 1,
-			'RAWPERL' => 38,
-			";" => -18,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'META' => 8,
-			'INCLUDE' => 41,
-			'BLOCK' => 7,
-			"\$" => 5,
-			'FOR' => 44,
-			'CALL' => 43,
-			"[" => 34,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			"\"" => 67,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			'IF' => 36,
-			'USE' => 37,
-			"\${" => 72,
-			'SET' => 70,
-			'PERL' => 69,
-			'NOT' => 22,
-			'LAST' => 21,
-			'DEBUG' => 58,
-			"{" => 55,
-			'FILTER' => 61,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'INSERT' => 62,
-			'GET' => 59,
-			'WHILE' => 23,
-			'IDENT' => 60
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'item' => 14,
-			'filter' => 48,
-			'loop' => 49,
-			'atomexpr' => 10,
-			'node' => 47,
-			'defblockname' => 12,
-			'term' => 19,
-			'statement' => 51,
-			'condition' => 20,
-			'perl' => 53,
-			'block' => 291,
-			'sterm' => 40,
-			'defblock' => 39,
-			'atomdir' => 3,
-			'capture' => 46,
-			'setlist' => 45,
-			'try' => 4,
-			'lterm' => 6,
-			'wrapper' => 33,
-			'expr' => 29,
-			'macro' => 66,
-			'assign' => 32,
-			'ident' => 71,
-			'switch' => 73,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'use' => 57,
-			'directive' => 56,
-			'view' => 27,
-			'chunks' => 63,
-			'chunk' => 24
-		}
-	},
-	{#State 238
-		DEFAULT => -180
-	},
 	{#State 239
-		DEFAULT => -181
+		DEFAULT => -146
 	},
 	{#State 240
-		DEFAULT => -113
+		DEFAULT => -147
 	},
 	{#State 241
 		ACTIONS => {
-			'DOT' => 171
-		},
-		DEFAULT => -179
-	},
-	{#State 242
-		DEFAULT => -177
-	},
-	{#State 243
-		ACTIONS => {
-			'TRY' => 2,
-			"(" => 1,
-			'RAWPERL' => 38,
 			";" => -18,
-			'CALL' => 43,
-			'FOR' => 44,
-			'META' => 8,
-			'INCLUDE' => 41,
-			'BLOCK' => 7,
-			"\$" => 5,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'THROW' => 11,
-			'LITERAL' => 52,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'PROCESS' => 50,
-			'DEBUG' => 58,
-			'LAST' => 21,
-			'NOT' => 22,
-			"{" => 55,
-			'INSERT' => 62,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'FILTER' => 61,
-			'IDENT' => 60,
-			'WHILE' => 23,
-			'GET' => 59,
-			"[" => 34,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			'SWITCH' => 65,
-			"\"" => 67,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			'USE' => 37,
-			'IF' => 36,
-			"\${" => 72,
-			'PERL' => 69,
-			'SET' => 70
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'LAST' => 12,
+			"[" => 14,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'SWITCH' => 23,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'GET' => 48,
+			'MACRO' => 50,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			"{" => 59,
+			'BLOCK' => 60,
+			'STOP' => 62,
+			'REF' => 66,
+			'PROCESS' => 64,
+			'IF' => 65,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'FOR' => 73,
+			"\"" => 72
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'block' => 292,
+			'chunks' => 44,
+			'view' => 5,
+			'macro' => 7,
+			'term' => 9,
+			'chunk' => 46,
+			'loop' => 47,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'atomexpr' => 2,
+			'atomdir' => 52,
+			'expr' => 16,
+			'perl' => 15,
+			'rawperl' => 11,
+			'setlist' => 13,
+			'lterm' => 49,
 			'statement' => 51,
-			'term' => 19,
-			'perl' => 53,
-			'condition' => 20,
-			'node' => 47,
-			'atomexpr' => 10,
-			'defblockname' => 12,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'lterm' => 6,
-			'try' => 4,
-			'setlist' => 45,
-			'capture' => 46,
-			'defblock' => 39,
-			'sterm' => 40,
-			'atomdir' => 3,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'ident' => 71,
-			'switch' => 73,
-			'macro' => 66,
-			'expr' => 29,
-			'assign' => 32,
-			'wrapper' => 33,
-			'chunk' => 24,
-			'view' => 27,
-			'chunks' => 63,
-			'directive' => 56,
-			'use' => 57
+			'item' => 21,
+			'block' => 291,
+			'try' => 63,
+			'defblock' => 56,
+			'filter' => 58,
+			'directive' => 57,
+			'node' => 19,
+			'capture' => 61,
+			'use' => 20,
+			'switch' => 36,
+			'anonblock' => 26,
+			'ident' => 67,
+			'assign' => 68,
+			'condition' => 31,
+			'sterm' => 29
 		}
+	},
+	{#State 242
+		DEFAULT => -179
+	},
+	{#State 243
+		ACTIONS => {
+			'DOT' => 165
+		},
+		DEFAULT => -181
 	},
 	{#State 244
-		ACTIONS => {
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34,
-			"\${" => 72,
-			'LITERAL' => 109
-		},
-		GOTOS => {
-			'expr' => 293,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40,
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19
-		}
+		DEFAULT => -113
 	},
 	{#State 245
-		DEFAULT => -127
+		DEFAULT => -183
 	},
 	{#State 246
-		DEFAULT => -128
+		DEFAULT => -182
 	},
 	{#State 247
-		ACTIONS => {
-			"\${" => -152,
-			'MOD' => 122,
-			'IDENT' => -152,
-			"/" => 125,
-			'CMPOP' => 120,
-			'OR' => 121,
-			"+" => 126,
-			'LITERAL' => -152,
-			'CAT' => 119,
-			'DIV' => 124,
-			'AND' => 123,
-			"\$" => -152,
-			"?" => 117,
-			";" => -152,
-			'COMMA' => -152,
-			'BINOP' => 118
-		},
-		DEFAULT => -26
+		DEFAULT => -58,
+		GOTOS => {
+			'@1-3' => 292
+		}
 	},
 	{#State 248
-		DEFAULT => -91
+		ACTIONS => {
+			"\$" => 35,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\"" => 72,
+			"[" => 14,
+			"\${" => 3,
+			'IDENT' => 4,
+			'LITERAL' => 84,
+			"{" => 59
+		},
+		GOTOS => {
+			'item' => 21,
+			'term' => 293,
+			'ident' => 83,
+			'sterm' => 29,
+			'node' => 19,
+			'lterm' => 49
+		}
 	},
 	{#State 249
-		DEFAULT => -133
+		ACTIONS => {
+			"[" => 14,
+			"\"" => 72,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"\$" => 35,
+			"{" => 59,
+			'IDENT' => 4,
+			'LITERAL' => 84,
+			"\${" => 3
+		},
+		GOTOS => {
+			'item' => 21,
+			'term' => 294,
+			'ident' => 83,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29
+		}
 	},
 	{#State 250
 		ACTIONS => {
-			"?" => 117,
-			'AND' => 123,
-			'BINOP' => 118,
-			'CAT' => 119,
-			'DIV' => 124,
-			'CMPOP' => 120,
-			"/" => 125,
-			"+" => 126,
-			'OR' => 121,
-			'MOD' => 122
+			'LITERAL' => 265,
+			"(" => 70,
+			'COMMA' => 264,
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59,
+			'REF' => 66,
+			'NUMBER' => 45
 		},
-		DEFAULT => -152
+		DEFAULT => -66,
+		GOTOS => {
+			'expr' => 262,
+			'term' => 9,
+			'item' => 263,
+			'param' => 260,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29,
+			'ident' => 261
+		}
 	},
 	{#State 251
-		ACTIONS => {
-			";" => 294
-		}
+		DEFAULT => -102
 	},
 	{#State 252
 		ACTIONS => {
-			'IDENT' => 98,
-			'NUMBER' => 86,
-			'DEFAULT' => 296,
-			'FILENAME' => 88,
-			";" => 295
-		},
-		GOTOS => {
-			'filename' => 297,
-			'filepart' => 83
+			'TEXT' => 295
 		}
 	},
 	{#State 253
-		ACTIONS => {
-			'END' => 298
-		}
+		DEFAULT => -104
 	},
 	{#State 254
 		ACTIONS => {
-			'TEXT' => 299
+			'ELSIF' => 298,
+			'ELSE' => 297
+		},
+		DEFAULT => -52,
+		GOTOS => {
+			'else' => 296
 		}
 	},
 	{#State 255
-		DEFAULT => -102
+		DEFAULT => -171
 	},
 	{#State 256
-		DEFAULT => -104
+		DEFAULT => -174
 	},
 	{#State 257
-		DEFAULT => -172
+		ACTIONS => {
+			'COMMA' => 264,
+			"(" => 70,
+			'LITERAL' => 265,
+			"[" => 14,
+			"\"" => 72,
+			'NOT' => 54,
+			"\$" => 35,
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4,
+			'REF' => 66,
+			'NUMBER' => 45
+		},
+		DEFAULT => -166,
+		GOTOS => {
+			'ident' => 261,
+			'node' => 19,
+			'lterm' => 49,
+			'param' => 260,
+			'sterm' => 29,
+			'item' => 263,
+			'expr' => 262,
+			'term' => 9
+		}
 	},
 	{#State 258
 		ACTIONS => {
-			'END' => 300
+			'NOT' => 54,
+			"\"" => 72,
+			"[" => 14,
+			"\$" => 35,
+			'COMMA' => 264,
+			")" => 299,
+			'LITERAL' => 265,
+			"(" => 70,
+			'NUMBER' => 45,
+			'REF' => 66,
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4
+		},
+		GOTOS => {
+			'item' => 263,
+			'term' => 9,
+			'expr' => 262,
+			'ident' => 261,
+			'sterm' => 29,
+			'param' => 260,
+			'lterm' => 49,
+			'node' => 19
 		}
 	},
 	{#State 259
-		ACTIONS => {
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 266,
-			'NOT' => 22,
-			"(" => 1,
-			"{" => 55,
-			'COMMA' => 267,
-			"\$" => 5,
-			'REF' => 42,
-			'IDENT' => 60
-		},
-		DEFAULT => -164,
-		GOTOS => {
-			'node' => 47,
-			'expr' => 265,
-			'sterm' => 40,
-			'item' => 264,
-			'param' => 263,
-			'lterm' => 6,
-			'term' => 19,
-			'ident' => 268
-		}
+		DEFAULT => -169
 	},
 	{#State 260
-		ACTIONS => {
-			'END' => 301
-		}
+		DEFAULT => -157
 	},
 	{#State 261
-		DEFAULT => -167
+		ACTIONS => {
+			'ASSIGN' => 300,
+			'DOT' => 165
+		},
+		DEFAULT => -111
 	},
 	{#State 262
 		ACTIONS => {
-			'COMMA' => 267,
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			")" => 302,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34,
-			'LITERAL' => 266,
-			"\${" => 72
+			'BINOP' => 114,
+			"?" => 109,
+			'DIV' => 116,
+			'CMPOP' => 115,
+			'AND' => 110,
+			'OR' => 108,
+			"+" => 113,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112
 		},
-		GOTOS => {
-			'node' => 47,
-			'expr' => 265,
-			'param' => 263,
-			'sterm' => 40,
-			'item' => 264,
-			'lterm' => 6,
-			'term' => 19,
-			'ident' => 268
-		}
+		DEFAULT => -156
 	},
 	{#State 263
-		DEFAULT => -155
-	},
-	{#State 264
 		ACTIONS => {
-			'ASSIGN' => 234,
-			"(" => 108
+			"(" => 121,
+			'ASSIGN' => 231
 		},
 		DEFAULT => -130
 	},
-	{#State 265
-		ACTIONS => {
-			'CAT' => 119,
-			'DIV' => 124,
-			"?" => 117,
-			'AND' => 123,
-			'BINOP' => 118,
-			'MOD' => 122,
-			"/" => 125,
-			'CMPOP' => 120,
-			"+" => 126,
-			'OR' => 121
-		},
-		DEFAULT => -154
+	{#State 264
+		DEFAULT => -159
 	},
-	{#State 266
+	{#State 265
 		ACTIONS => {
 			'ASSIGN' => 230
 		},
 		DEFAULT => -114
 	},
+	{#State 266
+		ACTIONS => {
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'BINOP' => 114,
+			"?" => 109,
+			"+" => 113,
+			'OR' => 108,
+			'CAT' => 112,
+			"/" => 111,
+			'MOD' => 107,
+			'AND' => 110
+		},
+		DEFAULT => -152
+	},
 	{#State 267
-		DEFAULT => -157
+		DEFAULT => -119
 	},
 	{#State 268
 		ACTIONS => {
-			'DOT' => 171,
-			'ASSIGN' => 303
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72,
+			'LITERAL' => 84,
+			"(" => 70,
+			'REF' => 66,
+			'NUMBER' => 45,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59
 		},
-		DEFAULT => -111
+		GOTOS => {
+			'ident' => 83,
+			'sterm' => 29,
+			'lterm' => 49,
+			'node' => 19,
+			'item' => 21,
+			'term' => 9,
+			'expr' => 301
+		}
 	},
 	{#State 269
-		DEFAULT => -169
+		ACTIONS => {
+			'END' => 302
+		}
 	},
 	{#State 270
 		ACTIONS => {
-			'END' => 304
+			";" => 304,
+			'DEFAULT' => 305,
+			'FILENAME' => 97,
+			'IDENT' => 91,
+			'NUMBER' => 88
+		},
+		GOTOS => {
+			'filename' => 303,
+			'filepart' => 92
 		}
 	},
 	{#State 271
 		ACTIONS => {
-			'IDENT' => -98,
-			'COMMA' => -98,
-			")" => -98
-		},
-		DEFAULT => -132
+			";" => 306
+		}
 	},
 	{#State 272
-		ACTIONS => {
-			'IDENT' => 306,
-			'COMMA' => 307,
-			")" => 305
-		}
+		DEFAULT => -155
 	},
 	{#State 273
 		ACTIONS => {
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'CALL' => 43,
-			'FOR' => 44,
-			'META' => 8,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			";" => -18,
-			'RAWPERL' => 38,
-			'TRY' => 2,
-			"(" => 1,
-			'PERL' => 69,
-			'SET' => 70,
-			'USE' => 37,
-			"\${" => 72,
-			'IF' => 36,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			"\"" => 67,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"[" => 34,
-			'IDENT' => 60,
-			'WHILE' => 23,
-			'GET' => 59,
-			'INSERT' => 62,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'FILTER' => 61,
-			"{" => 55,
-			'DEBUG' => 58,
-			'LAST' => 21,
-			'NOT' => 22
+			"?" => 109,
+			'BINOP' => 114,
+			'DIV' => 116,
+			'CMPOP' => 115,
+			'AND' => 110,
+			'OR' => 108,
+			"+" => 113,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112,
+			'FILTER' => 307
 		},
-		DEFAULT => -3,
-		GOTOS => {
-			'defblock' => 39,
-			'sterm' => 40,
-			'atomdir' => 3,
-			'setlist' => 45,
-			'capture' => 46,
-			'try' => 4,
-			'lterm' => 6,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'node' => 47,
-			'atomexpr' => 10,
-			'defblockname' => 12,
-			'statement' => 51,
-			'term' => 19,
-			'condition' => 20,
-			'perl' => 53,
-			'block' => 308,
-			'directive' => 56,
-			'use' => 57,
-			'view' => 27,
-			'chunks' => 63,
-			'chunk' => 24,
-			'wrapper' => 33,
-			'expr' => 29,
-			'macro' => 66,
-			'assign' => 32,
-			'ident' => 71,
-			'switch' => 73,
-			'anonblock' => 68,
-			'rawperl' => 35
-		}
+		DEFAULT => -152
 	},
 	{#State 274
 		DEFAULT => -131
 	},
 	{#State 275
 		ACTIONS => {
-			'ELSE' => 311,
-			'ELSIF' => 309
+			'CASE' => 308
 		},
-		DEFAULT => -52,
+		DEFAULT => -57,
 		GOTOS => {
-			'else' => 310
+			'case' => 309
 		}
 	},
 	{#State 276
 		ACTIONS => {
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			";" => -18,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			'META' => 8,
-			'BLOCK' => 7,
-			"\$" => 5,
-			'INCLUDE' => 41,
-			'FOR' => 44,
-			'CALL' => 43,
-			"(" => 1,
-			'TRY' => 2,
-			'RAWPERL' => 38,
-			'USE' => 37,
-			'IF' => 36,
-			"\${" => 72,
-			'SET' => 70,
-			'PERL' => 69,
-			"[" => 34,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			'SWITCH' => 65,
-			'FILTER' => 61,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'INSERT' => 62,
-			'GET' => 59,
-			'WHILE' => 23,
-			'IDENT' => 60,
-			'NOT' => 22,
-			'LAST' => 21,
-			'DEBUG' => 58,
-			"{" => 55
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'directive' => 56,
-			'use' => 57,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'switch' => 73,
-			'ident' => 71,
-			'assign' => 32,
-			'macro' => 66,
-			'expr' => 29,
-			'wrapper' => 33,
-			'lterm' => 6,
-			'try' => 4,
-			'capture' => 46,
-			'setlist' => 45,
-			'atomdir' => 3,
-			'sterm' => 40,
-			'defblock' => 39,
-			'block' => 312,
-			'condition' => 20,
-			'perl' => 53,
-			'term' => 19,
-			'statement' => 51,
-			'defblockname' => 12,
-			'atomexpr' => 10,
-			'node' => 47,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14
+			'END' => 310
 		}
 	},
 	{#State 277
-		ACTIONS => {
-			'OR' => 121,
-			"+" => 126,
-			"/" => 125,
-			'CMPOP' => 120,
-			'FILTER' => 313,
-			'MOD' => 122,
-			'BINOP' => 118,
-			'AND' => 123,
-			"?" => 117,
-			'DIV' => 124,
-			'CAT' => 119
-		},
-		DEFAULT => -152
+		DEFAULT => -161
 	},
 	{#State 278
 		ACTIONS => {
-			"\${" => 72,
-			'LITERAL' => 109,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			"{" => 55,
-			"(" => 1,
-			'NOT' => 22
-		},
-		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'expr' => 314,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40
+			'END' => 311
 		}
 	},
 	{#State 279
-		DEFAULT => -119
+		ACTIONS => {
+			'ASSIGN' => -164
+		},
+		DEFAULT => -171
 	},
 	{#State 280
 		ACTIONS => {
-			'ELSE' => 311,
-			'ELSIF' => 309
-		},
-		DEFAULT => -52,
-		GOTOS => {
-			'else' => 315
+			'END' => 312
 		}
 	},
 	{#State 281
-		DEFAULT => -159
+		ACTIONS => {
+			")" => 313,
+			'IDENT' => 315,
+			'COMMA' => 314
+		}
 	},
 	{#State 282
 		ACTIONS => {
-			'ASSIGN' => -162
+			")" => -98,
+			'COMMA' => -98,
+			'IDENT' => -98
 		},
-		DEFAULT => -169
+		DEFAULT => -132
 	},
 	{#State 283
 		ACTIONS => {
-			'END' => 316
+			'REF' => 66,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'STOP' => 62,
+			'BLOCK' => 60,
+			"{" => 59,
+			'FOR' => 73,
+			"\"" => 72,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			'MACRO' => 50,
+			'GET' => 48,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			";" => -18,
+			"[" => 14,
+			'LAST' => 12
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'rawperl' => 11,
+			'statement' => 51,
+			'setlist' => 13,
+			'lterm' => 49,
+			'atomdir' => 52,
+			'expr' => 16,
+			'perl' => 15,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'atomexpr' => 2,
+			'chunks' => 44,
+			'view' => 5,
+			'chunk' => 46,
+			'term' => 9,
+			'loop' => 47,
+			'macro' => 7,
+			'ident' => 67,
+			'anonblock' => 26,
+			'condition' => 31,
+			'sterm' => 29,
+			'assign' => 68,
+			'switch' => 36,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'use' => 20,
+			'node' => 19,
+			'capture' => 61,
+			'item' => 21,
+			'block' => 316,
+			'try' => 63
 		}
 	},
 	{#State 284
-		DEFAULT => -158,
-		GOTOS => {
-			'args' => 317
+		ACTIONS => {
+			'END' => 317
 		}
 	},
 	{#State 285
-		DEFAULT => -158,
+		ACTIONS => {
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			";" => -18,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'LAST' => 12,
+			"[" => 14,
+			'BLOCK' => 60,
+			"{" => 59,
+			'REF' => 66,
+			'PROCESS' => 64,
+			'IF' => 65,
+			'STOP' => 62,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'FOR' => 73,
+			"\"" => 72,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'MACRO' => 50,
+			'GET' => 48,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53
+		},
+		DEFAULT => -3,
 		GOTOS => {
-			'args' => 318
+			'switch' => 36,
+			'ident' => 67,
+			'anonblock' => 26,
+			'assign' => 68,
+			'sterm' => 29,
+			'condition' => 31,
+			'item' => 21,
+			'block' => 318,
+			'try' => 63,
+			'filter' => 58,
+			'directive' => 57,
+			'defblock' => 56,
+			'capture' => 61,
+			'node' => 19,
+			'use' => 20,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16,
+			'rawperl' => 11,
+			'lterm' => 49,
+			'setlist' => 13,
+			'statement' => 51,
+			'view' => 5,
+			'chunks' => 44,
+			'macro' => 7,
+			'loop' => 47,
+			'chunk' => 46,
+			'term' => 9,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'atomexpr' => 2
 		}
 	},
 	{#State 286
 		ACTIONS => {
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'TRY' => 2,
-			"(" => 1,
-			'RAWPERL' => 38,
-			";" => -18,
-			'BLOCK' => 7,
-			'INCLUDE' => 41,
-			'META' => 8,
-			"\$" => 5,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'CALL' => 43,
-			'FOR' => 44,
-			"[" => 34,
-			'VIEW' => 64,
-			'DEFAULT' => 28,
-			'SWITCH' => 65,
-			"\"" => 67,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			'USE' => 37,
-			"\${" => 72,
-			'IF' => 36,
-			'PERL' => 69,
-			'SET' => 70,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			"{" => 55,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'switch' => 73,
-			'ident' => 71,
-			'assign' => 32,
-			'expr' => 29,
-			'macro' => 66,
-			'wrapper' => 33,
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'directive' => 56,
-			'use' => 57,
-			'block' => 319,
-			'condition' => 20,
-			'perl' => 53,
-			'statement' => 51,
-			'term' => 19,
-			'defblockname' => 12,
-			'node' => 47,
-			'atomexpr' => 10,
-			'loop' => 49,
-			'filter' => 48,
-			'item' => 14,
-			'try' => 4,
-			'lterm' => 6,
-			'setlist' => 45,
-			'capture' => 46,
-			'atomdir' => 3,
-			'defblock' => 39,
-			'sterm' => 40
-		}
-	},
-	{#State 287
-		ACTIONS => {
-			'CAT' => 119,
-			'DIV' => 124,
-			"?" => 117,
-			'AND' => 123,
-			'BINOP' => 118,
-			'MOD' => 122,
-			'CMPOP' => 120,
-			"/" => 125,
-			"+" => 126,
-			'OR' => 121
+			'BINOP' => 114,
+			"?" => 109,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'AND' => 110,
+			'OR' => 108,
+			"+" => 113,
+			"/" => 111,
+			'MOD' => 107,
+			'CAT' => 112
 		},
 		DEFAULT => -125
 	},
-	{#State 288
+	{#State 287
 		ACTIONS => {
-			'DIV' => 124,
-			'CAT' => 119,
-			'BINOP' => 118,
-			'AND' => 123,
-			"?" => 117,
-			'MOD' => 122,
-			'OR' => 121,
-			"+" => 126,
-			"/" => 125,
-			'CMPOP' => 120
+			'AND' => 110,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112,
+			'OR' => 108,
+			"+" => 113,
+			"?" => 109,
+			'BINOP' => 114,
+			'DIV' => 116,
+			'CMPOP' => 115
 		},
 		DEFAULT => -126
 	},
+	{#State 288
+		ACTIONS => {
+			'END' => 319
+		}
+	},
 	{#State 289
 		ACTIONS => {
-			'END' => 320
+			'ELSE' => 297,
+			'ELSIF' => 298
+		},
+		DEFAULT => -52,
+		GOTOS => {
+			'else' => 320
 		}
 	},
 	{#State 290
 		ACTIONS => {
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			"\"" => 67,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"[" => 34,
-			'PERL' => 69,
-			'SET' => 70,
-			'USE' => 37,
-			'IF' => 36,
-			"\${" => 72,
-			"{" => 55,
-			'DEBUG' => 58,
-			'LAST' => 21,
-			'NOT' => 22,
-			'IDENT' => 60,
-			'WHILE' => 23,
-			'GET' => 59,
-			'INSERT' => 62,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'FILTER' => 61,
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'RAWPERL' => 38,
-			"(" => 1,
-			'TRY' => 2,
-			'CALL' => 43,
-			'FOR' => 44,
-			'INCLUDE' => 41,
-			'META' => 8,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			";" => -18
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			";" => -18,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'LAST' => 12,
+			"[" => 14,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'MACRO' => 50,
+			'GET' => 48,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			'BLOCK' => 60,
+			"{" => 59,
+			'REF' => 66,
+			'PROCESS' => 64,
+			'IF' => 65,
+			'STOP' => 62,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'FOR' => 73,
+			"\"" => 72
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'use' => 57,
-			'directive' => 56,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'switch' => 73,
-			'ident' => 71,
-			'assign' => 32,
-			'expr' => 29,
-			'macro' => 66,
-			'wrapper' => 33,
-			'try' => 4,
-			'lterm' => 6,
-			'setlist' => 45,
-			'capture' => 46,
-			'atomdir' => 3,
-			'defblock' => 39,
-			'sterm' => 40,
-			'block' => 321,
-			'perl' => 53,
-			'condition' => 20,
+			'perl' => 15,
+			'expr' => 16,
+			'atomdir' => 52,
+			'setlist' => 13,
+			'lterm' => 49,
 			'statement' => 51,
-			'term' => 19,
-			'defblockname' => 12,
-			'node' => 47,
-			'atomexpr' => 10,
-			'loop' => 49,
-			'filter' => 48,
-			'item' => 14
+			'rawperl' => 11,
+			'macro' => 7,
+			'loop' => 47,
+			'chunk' => 46,
+			'term' => 9,
+			'view' => 5,
+			'chunks' => 44,
+			'atomexpr' => 2,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'switch' => 36,
+			'assign' => 68,
+			'condition' => 31,
+			'sterm' => 29,
+			'anonblock' => 26,
+			'ident' => 67,
+			'try' => 63,
+			'item' => 21,
+			'block' => 321,
+			'capture' => 61,
+			'node' => 19,
+			'use' => 20,
+			'directive' => 57,
+			'filter' => 58,
+			'defblock' => 56
 		}
 	},
 	{#State 291
 		ACTIONS => {
-			'CASE' => 323
-		},
-		DEFAULT => -57,
-		GOTOS => {
-			'case' => 322
+			'END' => 322
 		}
 	},
 	{#State 292
 		ACTIONS => {
-			'END' => 324
-		}
-	},
-	{#State 293
-		ACTIONS => {
-			'DIV' => 124,
-			'CAT' => 119,
-			'BINOP' => 118,
-			'AND' => 123,
-			"?" => 117,
-			'MOD' => 122,
-			'OR' => 121,
-			"+" => 126,
-			"/" => 125,
-			'CMPOP' => 120,
-			'FILTER' => 325
-		},
-		DEFAULT => -152
-	},
-	{#State 294
-		ACTIONS => {
-			'THROW' => 11,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'PROCESS' => 50,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'LITERAL' => 52,
-			'RAWPERL' => 38,
-			"(" => 1,
-			'TRY' => 2,
-			"\$" => 5,
-			'META' => 8,
-			'BLOCK' => 7,
-			'INCLUDE' => 41,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			'CALL' => 43,
-			'FOR' => 44,
+			'LAST' => 12,
+			"[" => 14,
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
 			";" => -18,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'STOP' => 30,
-			"[" => 34,
-			'PERL' => 69,
-			'SET' => 70,
-			'IF' => 36,
-			'USE' => 37,
-			"\${" => 72,
-			"{" => 55,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'FILTER' => 61,
-			'INSERT' => 62
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'MACRO' => 50,
+			'GET' => 48,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'FOR' => 73,
+			"\"" => 72,
+			'BLOCK' => 60,
+			"{" => 59,
+			'REF' => 66,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'STOP' => 62
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'chunks' => 63,
-			'view' => 27,
-			'chunk' => 24,
-			'use' => 57,
-			'directive' => 56,
-			'switch' => 73,
-			'ident' => 71,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'wrapper' => 33,
-			'assign' => 32,
-			'expr' => 29,
-			'macro' => 66,
-			'capture' => 46,
-			'setlist' => 45,
-			'lterm' => 6,
-			'try' => 4,
-			'atomdir' => 3,
-			'sterm' => 40,
-			'defblock' => 39,
-			'perl' => 53,
-			'condition' => 20,
-			'term' => 19,
+			'filter' => 58,
+			'directive' => 57,
+			'defblock' => 56,
+			'use' => 20,
+			'capture' => 61,
+			'node' => 19,
+			'item' => 21,
+			'block' => 323,
+			'try' => 63,
+			'anonblock' => 26,
+			'ident' => 67,
+			'sterm' => 29,
+			'condition' => 31,
+			'assign' => 68,
+			'switch' => 36,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'atomexpr' => 2,
+			'view' => 5,
+			'chunks' => 44,
+			'loop' => 47,
+			'chunk' => 46,
+			'term' => 9,
+			'macro' => 7,
+			'rawperl' => 11,
 			'statement' => 51,
-			'block' => 326,
-			'loop' => 49,
-			'filter' => 48,
-			'item' => 14,
-			'defblockname' => 12,
-			'atomexpr' => 10,
-			'node' => 47
+			'lterm' => 49,
+			'setlist' => 13,
+			'atomdir' => 52,
+			'expr' => 16,
+			'perl' => 15
+		}
+	},
+	{#State 293
+		DEFAULT => -160,
+		GOTOS => {
+			'args' => 324
+		}
+	},
+	{#State 294
+		DEFAULT => -160,
+		GOTOS => {
+			'args' => 325
 		}
 	},
 	{#State 295
 		ACTIONS => {
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'THROW' => 11,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'META' => 8,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'WRAPPER' => 9,
-			";" => -18,
-			'TRY' => 2,
-			"(" => 1,
-			'USE' => 37,
-			'IF' => 36,
-			'DEFAULT' => 28,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			"[" => 34,
-			'WHILE' => 23,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'LAST' => 21,
-			'NOT' => 22,
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'INCLUDE' => 41,
-			'REF' => 42,
-			'CALL' => 43,
-			'FOR' => 44,
-			'RAWPERL' => 38,
-			'PERL' => 69,
-			'SET' => 70,
-			"\${" => 72,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			"\"" => 67,
-			'GET' => 59,
-			'IDENT' => 60,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			"{" => 55,
-			'DEBUG' => 58
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'wrapper' => 33,
-			'assign' => 32,
-			'macro' => 66,
-			'expr' => 29,
-			'switch' => 73,
-			'ident' => 71,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'directive' => 56,
-			'use' => 57,
-			'chunks' => 63,
-			'view' => 27,
-			'chunk' => 24,
-			'loop' => 49,
-			'filter' => 48,
-			'item' => 14,
-			'defblockname' => 12,
-			'atomexpr' => 10,
-			'node' => 47,
-			'perl' => 53,
-			'condition' => 20,
-			'term' => 19,
-			'statement' => 51,
-			'block' => 327,
-			'atomdir' => 3,
-			'sterm' => 40,
-			'defblock' => 39,
-			'capture' => 46,
-			'setlist' => 45,
-			'try' => 4,
-			'lterm' => 6
+			"\"" => 326
 		}
 	},
 	{#State 296
 		ACTIONS => {
-			";" => 328
+			'END' => 327
 		}
 	},
 	{#State 297
 		ACTIONS => {
-			'DOT' => 181,
-			";" => 329
+			";" => 328
 		}
 	},
 	{#State 298
-		DEFAULT => -69
-	},
-	{#State 299
 		ACTIONS => {
-			"\"" => 330
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"(" => 70,
+			'LITERAL' => 84,
+			"\$" => 35,
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54
+		},
+		GOTOS => {
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29,
+			'ident' => 83,
+			'expr' => 329,
+			'term' => 9,
+			'item' => 21
 		}
 	},
+	{#State 299
+		DEFAULT => -168
+	},
 	{#State 300
-		DEFAULT => -90
+		ACTIONS => {
+			'LITERAL' => 84,
+			"(" => 70,
+			'IDENT' => 4,
+			"\${" => 3,
+			"{" => 59,
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\$" => 35,
+			'NOT' => 54,
+			"[" => 14,
+			"\"" => 72
+		},
+		GOTOS => {
+			'item' => 21,
+			'expr' => 330,
+			'term' => 9,
+			'ident' => 83,
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29
+		}
 	},
 	{#State 301
-		DEFAULT => -67
+		ACTIONS => {
+			'BINOP' => 114,
+			"?" => 109,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'AND' => 110,
+			'OR' => 108,
+			"+" => 113,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112
+		},
+		DEFAULT => -145
 	},
 	{#State 302
-		DEFAULT => -166
+		DEFAULT => -69
 	},
 	{#State 303
 		ACTIONS => {
-			'NOT' => 22,
-			"(" => 1,
-			"{" => 55,
-			'IDENT' => 60,
-			"\$" => 5,
-			'REF' => 42,
-			"[" => 34,
-			'NUMBER' => 31,
-			"\"" => 67,
-			"\${" => 72,
-			'LITERAL' => 109
-		},
-		GOTOS => {
-			'lterm' => 6,
-			'ident' => 110,
-			'term' => 19,
-			'expr' => 331,
-			'node' => 47,
-			'item' => 14,
-			'sterm' => 40
+			'DOT' => 187,
+			";" => 331
 		}
 	},
 	{#State 304
-		DEFAULT => -84
+		ACTIONS => {
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'MACRO' => 50,
+			'GET' => 48,
+			'WHILE' => 55,
+			'PERL' => 53,
+			'NOT' => 54,
+			'BLOCK' => 60,
+			"{" => 59,
+			'REF' => 66,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'STOP' => 62,
+			"(" => 70,
+			'WRAPPER' => 71,
+			'VIEW' => 69,
+			'FOR' => 73,
+			"\"" => 72,
+			'IDENT' => 4,
+			'META' => 1,
+			"\${" => 3,
+			";" => -18,
+			'INCLUDE' => 10,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'LAST' => 12,
+			"[" => 14,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			'RAWPERL' => 28,
+			'FILTER' => 37,
+			'SET' => 38,
+			"\$" => 35,
+			'DEBUG' => 33,
+			'CALL' => 34
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'rawperl' => 11,
+			'setlist' => 13,
+			'lterm' => 49,
+			'statement' => 51,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2,
+			'chunks' => 44,
+			'view' => 5,
+			'macro' => 7,
+			'chunk' => 46,
+			'term' => 9,
+			'loop' => 47,
+			'anonblock' => 26,
+			'ident' => 67,
+			'assign' => 68,
+			'condition' => 31,
+			'sterm' => 29,
+			'switch' => 36,
+			'defblock' => 56,
+			'filter' => 58,
+			'directive' => 57,
+			'node' => 19,
+			'capture' => 61,
+			'use' => 20,
+			'item' => 21,
+			'block' => 332,
+			'try' => 63
+		}
 	},
 	{#State 305
 		ACTIONS => {
-			'NOT' => 22,
-			'LAST' => 21,
-			'DEBUG' => 58,
-			"{" => 55,
-			'FILTER' => 61,
-			'NEXT' => 25,
-			'INSERT' => 62,
-			'GET' => 59,
-			'WHILE' => 23,
-			'IDENT' => 60,
-			"[" => 34,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			"\"" => 67,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			"\${" => 72,
-			'IF' => 36,
-			'SET' => 70,
-			'PERL' => 69,
-			'TRY' => 2,
-			"(" => 1,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			'INCLUDE' => 41,
-			'BLOCK' => 198,
-			"\$" => 5,
-			'FOR' => 44,
-			'CALL' => 43,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'UNLESS' => 17,
-			'RETURN' => 18
-		},
-		GOTOS => {
-			'assign' => 32,
-			'atomexpr' => 10,
-			'node' => 47,
-			'expr' => 196,
-			'filter' => 48,
-			'loop' => 49,
-			'wrapper' => 33,
-			'item' => 14,
-			'condition' => 20,
-			'switch' => 73,
-			'perl' => 53,
-			'term' => 19,
-			'ident' => 74,
-			'directive' => 199,
-			'atomdir' => 3,
-			'sterm' => 40,
-			'mdir' => 332,
-			'try' => 4,
-			'lterm' => 6,
-			'setlist' => 45
+			";" => 333
 		}
 	},
 	{#State 306
-		DEFAULT => -96
+		ACTIONS => {
+			'FOR' => 73,
+			"\"" => 72,
+			"(" => 70,
+			'WRAPPER' => 71,
+			'VIEW' => 69,
+			'STOP' => 62,
+			'REF' => 66,
+			'PROCESS' => 64,
+			'IF' => 65,
+			"{" => 59,
+			'BLOCK' => 60,
+			'WHILE' => 55,
+			'PERL' => 53,
+			'NOT' => 54,
+			'GET' => 48,
+			'MACRO' => 50,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			'FILTER' => 37,
+			'SET' => 38,
+			"\$" => 35,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			'RAWPERL' => 28,
+			'SWITCH' => 23,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			"[" => 14,
+			'LAST' => 12,
+			'INCLUDE' => 10,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			";" => -18,
+			'IDENT' => 4,
+			'META' => 1,
+			"\${" => 3
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'block' => 334,
+			'item' => 21,
+			'try' => 63,
+			'directive' => 57,
+			'filter' => 58,
+			'defblock' => 56,
+			'use' => 20,
+			'capture' => 61,
+			'node' => 19,
+			'switch' => 36,
+			'anonblock' => 26,
+			'ident' => 67,
+			'sterm' => 29,
+			'condition' => 31,
+			'assign' => 68,
+			'view' => 5,
+			'chunks' => 44,
+			'loop' => 47,
+			'chunk' => 46,
+			'term' => 9,
+			'macro' => 7,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'atomexpr' => 2,
+			'atomdir' => 52,
+			'expr' => 16,
+			'perl' => 15,
+			'rawperl' => 11,
+			'statement' => 51,
+			'setlist' => 13,
+			'lterm' => 49
+		}
 	},
 	{#State 307
-		DEFAULT => -97
+		ACTIONS => {
+			"\$" => 134,
+			'NUMBER' => 88,
+			'FILENAME' => 97,
+			"\"" => 138,
+			"\${" => 3,
+			'LITERAL' => 133,
+			'IDENT' => 131
+		},
+		GOTOS => {
+			'name' => 94,
+			'lnameargs' => 335,
+			'lvalue' => 135,
+			'item' => 132,
+			'filename' => 90,
+			'names' => 96,
+			'nameargs' => 137,
+			'filepart' => 92
+		}
 	},
 	{#State 308
 		ACTIONS => {
-			'END' => 333
+			"\"" => 72,
+			"[" => 14,
+			"\$" => 35,
+			'LITERAL' => 84,
+			'REF' => 66,
+			'NUMBER' => 45,
+			'DEFAULT' => 336,
+			";" => 338,
+			"{" => 59,
+			"\${" => 3,
+			'IDENT' => 4
+		},
+		GOTOS => {
+			'term' => 337,
+			'item' => 21,
+			'node' => 19,
+			'lterm' => 49,
+			'sterm' => 29,
+			'ident' => 83
 		}
 	},
 	{#State 309
 		ACTIONS => {
-			'LITERAL' => 109,
-			"\${" => 72,
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60,
-			"{" => 55,
-			'NOT' => 22,
-			"(" => 1
-		},
-		GOTOS => {
-			'lterm' => 6,
-			'term' => 19,
-			'ident' => 110,
-			'node' => 47,
-			'expr' => 334,
-			'sterm' => 40,
-			'item' => 14
-		}
-	},
-	{#State 310
-		ACTIONS => {
-			'END' => 335
-		}
-	},
-	{#State 311
-		ACTIONS => {
-			";" => 336
-		}
-	},
-	{#State 312
-		ACTIONS => {
-			'END' => 337
-		}
-	},
-	{#State 313
-		ACTIONS => {
-			'LITERAL' => 135,
-			"\${" => 72,
-			'IDENT' => 139,
-			"\$" => 134,
-			'FILENAME' => 88,
-			"\"" => 138,
-			'NUMBER' => 86
-		},
-		GOTOS => {
-			'filepart' => 83,
-			'name' => 92,
-			'filename' => 97,
-			'lvalue' => 137,
-			'nameargs' => 136,
-			'item' => 133,
-			'names' => 95,
-			'lnameargs' => 338
-		}
-	},
-	{#State 314
-		ACTIONS => {
-			"/" => 125,
-			'CMPOP' => 120,
-			"+" => 126,
-			'OR' => 121,
-			'MOD' => 122,
-			"?" => 117,
-			'AND' => 123,
-			'BINOP' => 118,
-			'CAT' => 119,
-			'DIV' => 124
-		},
-		DEFAULT => -145
-	},
-	{#State 315
-		ACTIONS => {
 			'END' => 339
 		}
 	},
-	{#State 316
+	{#State 310
 		DEFAULT => -81
 	},
-	{#State 317
-		ACTIONS => {
-			'NUMBER' => 31,
-			"\"" => 67,
-			"[" => 34,
-			"\${" => 72,
-			'LITERAL' => 266,
-			"{" => 55,
-			'COMMA' => 267,
-			'NOT' => 22,
-			"(" => 1,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60
-		},
-		DEFAULT => -65,
-		GOTOS => {
-			'param' => 263,
-			'sterm' => 40,
-			'item' => 264,
-			'node' => 47,
-			'expr' => 265,
-			'term' => 19,
-			'ident' => 268,
-			'lterm' => 6
-		}
-	},
-	{#State 318
-		ACTIONS => {
-			"\"" => 67,
-			'NUMBER' => 31,
-			"[" => 34,
-			"\${" => 72,
-			'LITERAL' => 266,
-			"{" => 55,
-			'COMMA' => 267,
-			"(" => 1,
-			'NOT' => 22,
-			'REF' => 42,
-			"\$" => 5,
-			'IDENT' => 60
-		},
-		DEFAULT => -64,
-		GOTOS => {
-			'param' => 263,
-			'item' => 264,
-			'sterm' => 40,
-			'expr' => 265,
-			'node' => 47,
-			'ident' => 268,
-			'term' => 19,
-			'lterm' => 6
-		}
-	},
-	{#State 319
-		ACTIONS => {
-			'END' => 340
-		}
-	},
-	{#State 320
+	{#State 311
 		DEFAULT => -82
 	},
-	{#State 321
+	{#State 312
+		DEFAULT => -84
+	},
+	{#State 313
+		ACTIONS => {
+			'LAST' => 12,
+			'GET' => 48,
+			'NOT' => 54,
+			"[" => 14,
+			'PERL' => 53,
+			'WHILE' => 55,
+			"\${" => 3,
+			'IDENT' => 4,
+			'CLEAR' => 41,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'WRAPPER' => 71,
+			'LITERAL' => 32,
+			"(" => 70,
+			'THROW' => 30,
+			"\$" => 35,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\"" => 72,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'FOR' => 73,
+			'BLOCK' => 222,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			"{" => 59,
+			'PROCESS' => 64,
+			'IF' => 65,
+			'RETURN' => 24,
+			'REF' => 66,
+			'INSERT' => 25,
+			'SWITCH' => 23,
+			'STOP' => 62
+		},
+		GOTOS => {
+			'directive' => 223,
+			'wrapper' => 39,
+			'filter' => 58,
+			'atomexpr' => 2,
+			'mdir' => 340,
+			'node' => 19,
+			'item' => 21,
+			'try' => 63,
+			'loop' => 47,
+			'term' => 9,
+			'ident' => 168,
+			'lterm' => 49,
+			'setlist' => 13,
+			'assign' => 68,
+			'sterm' => 29,
+			'condition' => 31,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 220,
+			'switch' => 36
+		}
+	},
+	{#State 314
+		DEFAULT => -97
+	},
+	{#State 315
+		DEFAULT => -96
+	},
+	{#State 316
 		ACTIONS => {
 			'END' => 341
 		}
 	},
-	{#State 322
+	{#State 317
+		DEFAULT => -79
+	},
+	{#State 318
 		ACTIONS => {
 			'END' => 342
 		}
 	},
+	{#State 319
+		DEFAULT => -90
+	},
+	{#State 320
+		ACTIONS => {
+			'END' => 343
+		}
+	},
+	{#State 321
+		ACTIONS => {
+			'END' => 344
+		}
+	},
+	{#State 322
+		DEFAULT => -67
+	},
 	{#State 323
 		ACTIONS => {
-			"\"" => 67,
-			'NUMBER' => 31,
-			'DEFAULT' => 343,
-			"[" => 34,
-			"\${" => 72,
-			'LITERAL' => 109,
-			"{" => 55,
-			'IDENT' => 60,
-			'REF' => 42,
-			"\$" => 5,
-			";" => 344
-		},
-		GOTOS => {
-			'sterm' => 40,
-			'item' => 14,
-			'node' => 47,
-			'term' => 345,
-			'ident' => 110,
-			'lterm' => 6
+			'END' => 345
 		}
 	},
 	{#State 324
-		DEFAULT => -79
+		ACTIONS => {
+			'REF' => 66,
+			'NUMBER' => 45,
+			"\${" => 3,
+			'IDENT' => 4,
+			"{" => 59,
+			"\$" => 35,
+			"[" => 14,
+			"\"" => 72,
+			'NOT' => 54,
+			"(" => 70,
+			'LITERAL' => 265,
+			'COMMA' => 264
+		},
+		DEFAULT => -65,
+		GOTOS => {
+			'item' => 263,
+			'expr' => 262,
+			'term' => 9,
+			'ident' => 261,
+			'param' => 260,
+			'lterm' => 49,
+			'node' => 19,
+			'sterm' => 29
+		}
 	},
 	{#State 325
 		ACTIONS => {
-			'FILENAME' => 88,
-			'NUMBER' => 86,
-			"\"" => 138,
-			"\${" => 72,
-			'LITERAL' => 135,
-			'IDENT' => 139,
-			"\$" => 134
+			'NUMBER' => 45,
+			'REF' => 66,
+			"{" => 59,
+			'IDENT' => 4,
+			"\${" => 3,
+			"\"" => 72,
+			"[" => 14,
+			'NOT' => 54,
+			"\$" => 35,
+			'COMMA' => 264,
+			"(" => 70,
+			'LITERAL' => 265
 		},
+		DEFAULT => -64,
 		GOTOS => {
-			'nameargs' => 136,
-			'lvalue' => 137,
-			'name' => 92,
-			'filepart' => 83,
-			'filename' => 97,
-			'names' => 95,
-			'item' => 133,
-			'lnameargs' => 346
+			'node' => 19,
+			'param' => 260,
+			'lterm' => 49,
+			'sterm' => 29,
+			'ident' => 261,
+			'expr' => 262,
+			'term' => 9,
+			'item' => 263
 		}
 	},
 	{#State 326
-		DEFAULT => -73
+		DEFAULT => -103
 	},
 	{#State 327
-		ACTIONS => {
-			'FINAL' => 251,
-			'CATCH' => 252
-		},
-		DEFAULT => -74,
-		GOTOS => {
-			'final' => 347
-		}
+		DEFAULT => -48
 	},
 	{#State 328
 		ACTIONS => {
-			'DEFAULT' => 28,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"[" => 34,
-			'IF' => 36,
-			'USE' => 37,
-			'LAST' => 21,
-			'NOT' => 22,
-			'WHILE' => 23,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'THROW' => 11,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			"(" => 1,
-			'TRY' => 2,
-			'META' => 8,
-			'BLOCK' => 7,
-			"\$" => 5,
-			'WRAPPER' => 9,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			"\$" => 35,
+			'SET' => 38,
+			'FILTER' => 37,
+			'RAWPERL' => 28,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'SWITCH' => 23,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			"[" => 14,
+			'LAST' => 12,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'INCLUDE' => 10,
 			";" => -18,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			"\"" => 67,
-			'PERL' => 69,
-			'SET' => 70,
-			"\${" => 72,
-			"{" => 55,
-			'DEBUG' => 58,
-			'IDENT' => 60,
-			'GET' => 59,
-			'INSERT' => 62,
-			'FILTER' => 61,
-			'PROCESS' => 50,
-			'LITERAL' => 52,
-			'RAWPERL' => 38,
-			'CALL' => 43,
-			'FOR' => 44,
-			'INCLUDE' => 41,
-			'REF' => 42
+			"\${" => 3,
+			'META' => 1,
+			'IDENT' => 4,
+			"\"" => 72,
+			'FOR' => 73,
+			'VIEW' => 69,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'STOP' => 62,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			"{" => 59,
+			'BLOCK' => 60,
+			'NOT' => 54,
+			'PERL' => 53,
+			'WHILE' => 55,
+			'GET' => 48,
+			'MACRO' => 50,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'CLEAR' => 41,
+			'USE' => 42
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'atomdir' => 3,
-			'defblock' => 39,
-			'sterm' => 40,
-			'try' => 4,
-			'lterm' => 6,
-			'setlist' => 45,
-			'capture' => 46,
-			'defblockname' => 12,
-			'node' => 47,
-			'atomexpr' => 10,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14,
-			'block' => 348,
-			'condition' => 20,
-			'perl' => 53,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2,
+			'view' => 5,
+			'chunks' => 44,
+			'loop' => 47,
+			'term' => 9,
+			'chunk' => 46,
+			'macro' => 7,
+			'rawperl' => 11,
 			'statement' => 51,
-			'term' => 19,
-			'directive' => 56,
-			'use' => 57,
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'assign' => 32,
-			'expr' => 29,
-			'macro' => 66,
-			'wrapper' => 33,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'switch' => 73,
-			'ident' => 71
+			'setlist' => 13,
+			'lterm' => 49,
+			'atomdir' => 52,
+			'expr' => 16,
+			'perl' => 15,
+			'filter' => 58,
+			'directive' => 57,
+			'defblock' => 56,
+			'use' => 20,
+			'capture' => 61,
+			'node' => 19,
+			'block' => 346,
+			'item' => 21,
+			'try' => 63,
+			'anonblock' => 26,
+			'ident' => 67,
+			'condition' => 31,
+			'sterm' => 29,
+			'assign' => 68,
+			'switch' => 36
 		}
 	},
 	{#State 329
 		ACTIONS => {
-			'IF' => 36,
-			'USE' => 37,
-			"[" => 34,
-			'DEFAULT' => 28,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'WHILE' => 23,
-			'LAST' => 21,
-			'NOT' => 22,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			";" => -18,
-			"\$" => 5,
-			'META' => 8,
-			'BLOCK' => 7,
-			'WRAPPER' => 9,
-			"(" => 1,
-			'TRY' => 2,
-			"\${" => 72,
-			'PERL' => 69,
-			'SET' => 70,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			"\"" => 67,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'GET' => 59,
-			'IDENT' => 60,
-			'DEBUG' => 58,
-			"{" => 55,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'INCLUDE' => 41,
-			'REF' => 42,
-			'CALL' => 43,
-			'FOR' => 44,
-			'RAWPERL' => 38
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'atomdir' => 3,
-			'sterm' => 40,
-			'defblock' => 39,
-			'try' => 4,
-			'lterm' => 6,
-			'capture' => 46,
-			'setlist' => 45,
-			'defblockname' => 12,
-			'atomexpr' => 10,
-			'node' => 47,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14,
-			'block' => 349,
-			'perl' => 53,
-			'condition' => 20,
-			'term' => 19,
-			'statement' => 51,
-			'directive' => 56,
-			'use' => 57,
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'assign' => 32,
-			'macro' => 66,
-			'expr' => 29,
-			'wrapper' => 33,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'switch' => 73,
-			'ident' => 71
+			"/" => 111,
+			'MOD' => 107,
+			'CAT' => 112,
+			'OR' => 108,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			"+" => 113,
+			"?" => 109,
+			";" => 347,
+			'AND' => 110,
+			'BINOP' => 114
 		}
 	},
 	{#State 330
-		DEFAULT => -103
+		ACTIONS => {
+			"?" => 109,
+			'BINOP' => 114,
+			'CMPOP' => 115,
+			'DIV' => 116,
+			'AND' => 110,
+			'MOD' => 107,
+			"/" => 111,
+			'CAT' => 112,
+			'OR' => 108,
+			"+" => 113
+		},
+		DEFAULT => -158
 	},
 	{#State 331
 		ACTIONS => {
-			'MOD' => 122,
-			'OR' => 121,
-			"+" => 126,
-			"/" => 125,
-			'CMPOP' => 120,
-			'DIV' => 124,
-			'CAT' => 119,
-			'BINOP' => 118,
-			'AND' => 123,
-			"?" => 117
-		},
-		DEFAULT => -156
-	},
-	{#State 332
-		DEFAULT => -92
-	},
-	{#State 333
-		DEFAULT => -95
-	},
-	{#State 334
-		ACTIONS => {
-			'CAT' => 119,
-			'DIV' => 124,
-			'MOD' => 122,
-			'AND' => 123,
-			"/" => 125,
-			'CMPOP' => 120,
-			"?" => 117,
-			";" => 350,
-			'OR' => 121,
-			'BINOP' => 118,
-			"+" => 126
-		}
-	},
-	{#State 335
-		DEFAULT => -48
-	},
-	{#State 336
-		ACTIONS => {
-			"[" => 34,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			"\"" => 67,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"\${" => 72,
-			'IF' => 36,
-			'USE' => 37,
-			'PERL' => 69,
-			'SET' => 70,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			"{" => 55,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'TRY' => 2,
-			"(" => 1,
-			'RAWPERL' => 38,
+			'FILTER' => 37,
+			'SET' => 38,
+			"\$" => 35,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			'RAWPERL' => 28,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'SWITCH' => 23,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			"[" => 14,
+			'LAST' => 12,
+			'INCLUDE' => 10,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'IDENT' => 4,
+			'META' => 1,
+			"\${" => 3,
 			";" => -18,
-			'META' => 8,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			'CALL' => 43,
-			'FOR' => 44
+			'FOR' => 73,
+			"\"" => 72,
+			"(" => 70,
+			'WRAPPER' => 71,
+			'VIEW' => 69,
+			'REF' => 66,
+			'PROCESS' => 64,
+			'IF' => 65,
+			'STOP' => 62,
+			'BLOCK' => 60,
+			"{" => 59,
+			'WHILE' => 55,
+			'PERL' => 53,
+			'NOT' => 54,
+			'MACRO' => 50,
+			'GET' => 48,
+			'NUMBER' => 45,
+			'NEXT' => 43,
+			'USE' => 42,
+			'CLEAR' => 41
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'macro' => 66,
-			'expr' => 29,
-			'assign' => 32,
-			'wrapper' => 33,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'ident' => 71,
-			'switch' => 73,
-			'directive' => 56,
-			'use' => 57,
-			'chunk' => 24,
-			'view' => 27,
-			'chunks' => 63,
-			'atomexpr' => 10,
-			'node' => 47,
-			'defblockname' => 12,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'block' => 351,
-			'term' => 19,
+			'directive' => 57,
+			'filter' => 58,
+			'defblock' => 56,
+			'use' => 20,
+			'capture' => 61,
+			'node' => 19,
+			'block' => 348,
+			'item' => 21,
+			'try' => 63,
+			'ident' => 67,
+			'anonblock' => 26,
+			'condition' => 31,
+			'sterm' => 29,
+			'assign' => 68,
+			'switch' => 36,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'atomexpr' => 2,
+			'view' => 5,
+			'chunks' => 44,
+			'loop' => 47,
+			'term' => 9,
+			'chunk' => 46,
+			'macro' => 7,
+			'rawperl' => 11,
 			'statement' => 51,
-			'perl' => 53,
-			'condition' => 20,
-			'sterm' => 40,
-			'defblock' => 39,
-			'atomdir' => 3,
-			'lterm' => 6,
-			'try' => 4,
-			'capture' => 46,
-			'setlist' => 45
+			'lterm' => 49,
+			'setlist' => 13,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16
+		}
+	},
+	{#State 332
+		ACTIONS => {
+			'FINAL' => 271,
+			'CATCH' => 270
+		},
+		DEFAULT => -74,
+		GOTOS => {
+			'final' => 349
+		}
+	},
+	{#State 333
+		ACTIONS => {
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'PERL' => 53,
+			'NOT' => 54,
+			'WHILE' => 55,
+			'GET' => 48,
+			'MACRO' => 50,
+			'STOP' => 62,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			"{" => 59,
+			'BLOCK' => 60,
+			"\"" => 72,
+			'FOR' => 73,
+			'VIEW' => 69,
+			"(" => 70,
+			'WRAPPER' => 71,
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
+			";" => -18,
+			'META' => 1,
+			"\${" => 3,
+			'IDENT' => 4,
+			"[" => 14,
+			'LAST' => 12,
+			'SWITCH' => 23,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			"\$" => 35,
+			'FILTER' => 37,
+			'SET' => 38,
+			'RAWPERL' => 28,
+			'THROW' => 30,
+			'LITERAL' => 32
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'switch' => 36,
+			'anonblock' => 26,
+			'ident' => 67,
+			'condition' => 31,
+			'sterm' => 29,
+			'assign' => 68,
+			'block' => 350,
+			'item' => 21,
+			'try' => 63,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'use' => 20,
+			'node' => 19,
+			'capture' => 61,
+			'atomdir' => 52,
+			'expr' => 16,
+			'perl' => 15,
+			'rawperl' => 11,
+			'statement' => 51,
+			'setlist' => 13,
+			'lterm' => 49,
+			'chunks' => 44,
+			'view' => 5,
+			'term' => 9,
+			'chunk' => 46,
+			'loop' => 47,
+			'macro' => 7,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2
+		}
+	},
+	{#State 334
+		DEFAULT => -73
+	},
+	{#State 335
+		DEFAULT => -154
+	},
+	{#State 336
+		ACTIONS => {
+			";" => 351
 		}
 	},
 	{#State 337
-		DEFAULT => -62
-	},
-	{#State 338
-		DEFAULT => -33
-	},
-	{#State 339
-		DEFAULT => -46
-	},
-	{#State 340
-		DEFAULT => -59
-	},
-	{#State 341
-		DEFAULT => -77
-	},
-	{#State 342
-		DEFAULT => -53
-	},
-	{#State 343
 		ACTIONS => {
 			";" => 352
 		}
 	},
-	{#State 344
+	{#State 338
 		ACTIONS => {
-			"{" => 55,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'DEFAULT' => 28,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			"\"" => 67,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			"[" => 34,
-			'PERL' => 69,
-			'SET' => 70,
-			'USE' => 37,
-			"\${" => 72,
-			'IF' => 36,
-			'RAWPERL' => 38,
-			'TRY' => 2,
-			"(" => 1,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'META' => 8,
-			'BLOCK' => 7,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'CALL' => 43,
-			'FOR' => 44,
+			'RAWPERL' => 28,
+			'THROW' => 30,
+			'LITERAL' => 32,
+			"\$" => 35,
+			'FILTER' => 37,
+			'SET' => 38,
+			'DEBUG' => 33,
+			'CALL' => 34,
+			'TRY' => 17,
+			'DEFAULT' => 18,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'SWITCH' => 23,
+			'LAST' => 12,
+			"[" => 14,
+			'META' => 1,
+			"\${" => 3,
+			'IDENT' => 4,
 			";" => -18,
-			'THROW' => 11,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'PROCESS' => 50,
-			'RETURN' => 18,
-			'UNLESS' => 17,
-			'LITERAL' => 52
+			'TEXT' => 6,
+			'UNLESS' => 8,
+			'INCLUDE' => 10,
+			'VIEW' => 69,
+			"(" => 70,
+			'WRAPPER' => 71,
+			"\"" => 72,
+			'FOR' => 73,
+			'BLOCK' => 60,
+			"{" => 59,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'REF' => 66,
+			'STOP' => 62,
+			'MACRO' => 50,
+			'GET' => 48,
+			'PERL' => 53,
+			'NOT' => 54,
+			'WHILE' => 55,
+			'USE' => 42,
+			'CLEAR' => 41,
+			'NUMBER' => 45,
+			'NEXT' => 43
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'use' => 57,
-			'directive' => 56,
-			'view' => 27,
-			'chunks' => 63,
-			'chunk' => 24,
-			'wrapper' => 33,
-			'expr' => 29,
-			'macro' => 66,
-			'assign' => 32,
-			'ident' => 71,
-			'switch' => 73,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'defblock' => 39,
-			'sterm' => 40,
-			'atomdir' => 3,
-			'setlist' => 45,
-			'capture' => 46,
-			'try' => 4,
-			'lterm' => 6,
-			'item' => 14,
-			'loop' => 49,
-			'filter' => 48,
-			'node' => 47,
-			'atomexpr' => 10,
-			'defblockname' => 12,
+			'switch' => 36,
+			'ident' => 67,
+			'anonblock' => 26,
+			'assign' => 68,
+			'sterm' => 29,
+			'condition' => 31,
+			'block' => 353,
+			'item' => 21,
+			'try' => 63,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'node' => 19,
+			'capture' => 61,
+			'use' => 20,
+			'atomdir' => 52,
+			'perl' => 15,
+			'expr' => 16,
+			'rawperl' => 11,
+			'setlist' => 13,
+			'lterm' => 49,
 			'statement' => 51,
-			'term' => 19,
-			'perl' => 53,
-			'condition' => 20,
-			'block' => 353
+			'chunks' => 44,
+			'view' => 5,
+			'macro' => 7,
+			'chunk' => 46,
+			'term' => 9,
+			'loop' => 47,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2
 		}
+	},
+	{#State 339
+		DEFAULT => -53
+	},
+	{#State 340
+		DEFAULT => -92
+	},
+	{#State 341
+		DEFAULT => -95
+	},
+	{#State 342
+		DEFAULT => -62
+	},
+	{#State 343
+		DEFAULT => -46
+	},
+	{#State 344
+		DEFAULT => -77
 	},
 	{#State 345
-		ACTIONS => {
-			";" => 354
-		}
+		DEFAULT => -59
 	},
 	{#State 346
-		DEFAULT => -31
+		DEFAULT => -51
 	},
 	{#State 347
-		DEFAULT => -72
+		ACTIONS => {
+			"{" => 59,
+			'BLOCK' => 60,
+			'STOP' => 62,
+			'REF' => 66,
+			'IF' => 65,
+			'PROCESS' => 64,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'FOR' => 73,
+			"\"" => 72,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'GET' => 48,
+			'MACRO' => 50,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'SWITCH' => 23,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			";" => -18,
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'LAST' => 12,
+			"[" => 14
+		},
+		DEFAULT => -3,
+		GOTOS => {
+			'try' => 63,
+			'block' => 354,
+			'item' => 21,
+			'node' => 19,
+			'capture' => 61,
+			'use' => 20,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'switch' => 36,
+			'assign' => 68,
+			'sterm' => 29,
+			'condition' => 31,
+			'anonblock' => 26,
+			'ident' => 67,
+			'macro' => 7,
+			'term' => 9,
+			'chunk' => 46,
+			'loop' => 47,
+			'chunks' => 44,
+			'view' => 5,
+			'atomexpr' => 2,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'expr' => 16,
+			'perl' => 15,
+			'atomdir' => 52,
+			'setlist' => 13,
+			'lterm' => 49,
+			'statement' => 51,
+			'rawperl' => 11
+		}
 	},
 	{#State 348
 		ACTIONS => {
-			'FINAL' => 251,
-			'CATCH' => 252
+			'FINAL' => 271,
+			'CATCH' => 270
 		},
 		DEFAULT => -74,
 		GOTOS => {
@@ -5103,176 +5152,176 @@ $STATES = [
 		}
 	},
 	{#State 349
+		DEFAULT => -72
+	},
+	{#State 350
 		ACTIONS => {
-			'CATCH' => 252,
-			'FINAL' => 251
+			'CATCH' => 270,
+			'FINAL' => 271
 		},
 		DEFAULT => -74,
 		GOTOS => {
 			'final' => 356
 		}
 	},
-	{#State 350
+	{#State 351
 		ACTIONS => {
-			'RAWPERL' => 38,
-			'CALL' => 43,
-			'FOR' => 44,
-			'INCLUDE' => 41,
-			'REF' => 42,
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'DEBUG' => 58,
-			"{" => 55,
-			'INSERT' => 62,
-			'FILTER' => 61,
-			'IDENT' => 60,
-			'GET' => 59,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			"\"" => 67,
-			"\${" => 72,
-			'PERL' => 69,
-			'SET' => 70,
-			"(" => 1,
-			'TRY' => 2,
+			'UNLESS' => 8,
+			'TEXT' => 6,
+			'INCLUDE' => 10,
 			";" => -18,
-			'BLOCK' => 7,
-			'META' => 8,
-			"\$" => 5,
-			'WRAPPER' => 9,
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'THROW' => 11,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'LAST' => 21,
-			'NOT' => 22,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'WHILE' => 23,
-			"[" => 34,
-			'DEFAULT' => 28,
-			'NUMBER' => 31,
-			'STOP' => 30,
-			'IF' => 36,
-			'USE' => 37
+			"\${" => 3,
+			'META' => 1,
+			'IDENT' => 4,
+			"[" => 14,
+			'LAST' => 12,
+			'SWITCH' => 23,
+			'RETURN' => 24,
+			'INSERT' => 25,
+			'DEFAULT' => 18,
+			'TRY' => 17,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			"\$" => 35,
+			'SET' => 38,
+			'FILTER' => 37,
+			'RAWPERL' => 28,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'NOT' => 54,
+			'PERL' => 53,
+			'WHILE' => 55,
+			'GET' => 48,
+			'MACRO' => 50,
+			'STOP' => 62,
+			'PROCESS' => 64,
+			'IF' => 65,
+			'REF' => 66,
+			"{" => 59,
+			'BLOCK' => 60,
+			"\"" => 72,
+			'FOR' => 73,
+			'VIEW' => 69,
+			'WRAPPER' => 71,
+			"(" => 70
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'switch' => 73,
-			'ident' => 71,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'wrapper' => 33,
-			'assign' => 32,
-			'macro' => 66,
-			'expr' => 29,
-			'chunks' => 63,
-			'view' => 27,
-			'chunk' => 24,
-			'use' => 57,
-			'directive' => 56,
-			'condition' => 20,
-			'perl' => 53,
-			'term' => 19,
-			'statement' => 51,
+			'capture' => 61,
+			'node' => 19,
+			'use' => 20,
+			'directive' => 57,
+			'filter' => 58,
+			'defblock' => 56,
+			'try' => 63,
 			'block' => 357,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14,
-			'defblockname' => 12,
-			'atomexpr' => 10,
-			'node' => 47,
-			'capture' => 46,
-			'setlist' => 45,
-			'lterm' => 6,
-			'try' => 4,
-			'atomdir' => 3,
-			'sterm' => 40,
-			'defblock' => 39
+			'item' => 21,
+			'assign' => 68,
+			'condition' => 31,
+			'sterm' => 29,
+			'anonblock' => 26,
+			'ident' => 67,
+			'switch' => 36,
+			'atomexpr' => 2,
+			'defblockname' => 40,
+			'wrapper' => 39,
+			'macro' => 7,
+			'loop' => 47,
+			'term' => 9,
+			'chunk' => 46,
+			'view' => 5,
+			'chunks' => 44,
+			'lterm' => 49,
+			'setlist' => 13,
+			'statement' => 51,
+			'rawperl' => 11,
+			'expr' => 16,
+			'perl' => 15,
+			'atomdir' => 52
 		}
-	},
-	{#State 351
-		DEFAULT => -51
 	},
 	{#State 352
 		ACTIONS => {
-			'CLEAR' => 15,
-			'MACRO' => 13,
-			'THROW' => 11,
-			'LITERAL' => 52,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'PROCESS' => 50,
-			'TRY' => 2,
-			"(" => 1,
-			'RAWPERL' => 38,
+			'WHILE' => 55,
+			'NOT' => 54,
+			'PERL' => 53,
+			'GET' => 48,
+			'MACRO' => 50,
+			'NEXT' => 43,
+			'NUMBER' => 45,
+			'CLEAR' => 41,
+			'USE' => 42,
+			'FOR' => 73,
+			"\"" => 72,
+			'WRAPPER' => 71,
+			"(" => 70,
+			'VIEW' => 69,
+			'STOP' => 62,
+			'REF' => 66,
+			'PROCESS' => 64,
+			'IF' => 65,
+			"{" => 59,
+			'BLOCK' => 60,
+			"[" => 14,
+			'LAST' => 12,
+			'INCLUDE' => 10,
+			'UNLESS' => 8,
+			'TEXT' => 6,
 			";" => -18,
-			'FOR' => 44,
-			'CALL' => 43,
-			'REF' => 42,
-			'WRAPPER' => 9,
-			'BLOCK' => 7,
-			"\$" => 5,
-			'META' => 8,
-			'INCLUDE' => 41,
-			"[" => 34,
-			'STOP' => 30,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'DEFAULT' => 28,
-			'SWITCH' => 65,
-			'VIEW' => 64,
-			'USE' => 37,
-			'IF' => 36,
-			"\${" => 72,
-			'SET' => 70,
-			'PERL' => 69,
-			'DEBUG' => 58,
-			'NOT' => 22,
-			'LAST' => 21,
-			"{" => 55,
-			'INSERT' => 62,
-			'FILTER' => 61,
-			'TEXT' => 26,
-			'NEXT' => 25,
-			'IDENT' => 60,
-			'GET' => 59,
-			'WHILE' => 23
+			'IDENT' => 4,
+			"\${" => 3,
+			'META' => 1,
+			'CALL' => 34,
+			'DEBUG' => 33,
+			'SET' => 38,
+			'FILTER' => 37,
+			"\$" => 35,
+			'LITERAL' => 32,
+			'THROW' => 30,
+			'RAWPERL' => 28,
+			'SWITCH' => 23,
+			'INSERT' => 25,
+			'RETURN' => 24,
+			'DEFAULT' => 18,
+			'TRY' => 17
 		},
 		DEFAULT => -3,
 		GOTOS => {
-			'directive' => 56,
-			'use' => 57,
-			'chunks' => 63,
-			'view' => 27,
-			'chunk' => 24,
-			'wrapper' => 33,
-			'assign' => 32,
-			'expr' => 29,
-			'macro' => 66,
-			'switch' => 73,
-			'ident' => 71,
-			'rawperl' => 35,
-			'anonblock' => 68,
-			'atomdir' => 3,
-			'sterm' => 40,
-			'defblock' => 39,
-			'capture' => 46,
-			'setlist' => 45,
-			'lterm' => 6,
-			'try' => 4,
-			'loop' => 49,
-			'filter' => 48,
-			'item' => 14,
-			'defblockname' => 12,
-			'atomexpr' => 10,
-			'node' => 47,
-			'condition' => 20,
-			'perl' => 53,
-			'term' => 19,
+			'rawperl' => 11,
 			'statement' => 51,
-			'block' => 358
+			'setlist' => 13,
+			'lterm' => 49,
+			'atomdir' => 52,
+			'expr' => 16,
+			'perl' => 15,
+			'wrapper' => 39,
+			'defblockname' => 40,
+			'atomexpr' => 2,
+			'chunks' => 44,
+			'view' => 5,
+			'term' => 9,
+			'chunk' => 46,
+			'loop' => 47,
+			'macro' => 7,
+			'anonblock' => 26,
+			'ident' => 67,
+			'sterm' => 29,
+			'condition' => 31,
+			'assign' => 68,
+			'switch' => 36,
+			'defblock' => 56,
+			'directive' => 57,
+			'filter' => 58,
+			'use' => 20,
+			'node' => 19,
+			'capture' => 61,
+			'item' => 21,
+			'block' => 358,
+			'try' => 63
 		}
 	},
 	{#State 353
@@ -5280,116 +5329,36 @@ $STATES = [
 	},
 	{#State 354
 		ACTIONS => {
-			'LITERAL' => 52,
-			'PROCESS' => 50,
-			'UNLESS' => 17,
-			'RETURN' => 18,
-			'MACRO' => 13,
-			'CLEAR' => 15,
-			'THROW' => 11,
-			";" => -18,
-			'INCLUDE' => 41,
-			"\$" => 5,
-			'BLOCK' => 7,
-			'META' => 8,
-			'WRAPPER' => 9,
-			'REF' => 42,
-			'CALL' => 43,
-			'FOR' => 44,
-			"(" => 1,
-			'TRY' => 2,
-			'RAWPERL' => 38,
-			"\${" => 72,
-			'USE' => 37,
-			'IF' => 36,
-			'PERL' => 69,
-			'SET' => 70,
-			"[" => 34,
-			'SWITCH' => 65,
-			'DEFAULT' => 28,
-			'VIEW' => 64,
-			'NUMBER' => 31,
-			"\"" => 67,
-			'STOP' => 30,
-			'NEXT' => 25,
-			'TEXT' => 26,
-			'FILTER' => 61,
-			'INSERT' => 62,
-			'WHILE' => 23,
-			'GET' => 59,
-			'IDENT' => 60,
-			'LAST' => 21,
-			'NOT' => 22,
-			'DEBUG' => 58,
-			"{" => 55
-		},
-		DEFAULT => -3,
-		GOTOS => {
-			'atomdir' => 3,
-			'defblock' => 39,
-			'sterm' => 40,
-			'try' => 4,
-			'lterm' => 6,
-			'setlist' => 45,
-			'capture' => 46,
-			'defblockname' => 12,
-			'node' => 47,
-			'atomexpr' => 10,
-			'filter' => 48,
-			'loop' => 49,
-			'item' => 14,
-			'block' => 359,
-			'perl' => 53,
-			'condition' => 20,
-			'statement' => 51,
-			'term' => 19,
-			'use' => 57,
-			'directive' => 56,
-			'chunk' => 24,
-			'chunks' => 63,
-			'view' => 27,
-			'assign' => 32,
-			'macro' => 66,
-			'expr' => 29,
-			'wrapper' => 33,
-			'anonblock' => 68,
-			'rawperl' => 35,
-			'switch' => 73,
-			'ident' => 71
-		}
-	},
-	{#State 355
-		DEFAULT => -71
-	},
-	{#State 356
-		DEFAULT => -70
-	},
-	{#State 357
-		ACTIONS => {
-			'ELSE' => 311,
-			'ELSIF' => 309
+			'ELSE' => 297,
+			'ELSIF' => 298
 		},
 		DEFAULT => -52,
 		GOTOS => {
-			'else' => 360
+			'else' => 359
 		}
 	},
-	{#State 358
+	{#State 355
+		DEFAULT => -70
+	},
+	{#State 356
+		DEFAULT => -71
+	},
+	{#State 357
 		DEFAULT => -55
 	},
-	{#State 359
+	{#State 358
 		ACTIONS => {
-			'CASE' => 323
+			'CASE' => 308
 		},
 		DEFAULT => -57,
 		GOTOS => {
-			'case' => 361
+			'case' => 360
 		}
 	},
-	{#State 360
+	{#State 359
 		DEFAULT => -50
 	},
-	{#State 361
+	{#State 360
 		DEFAULT => -54
 	}
 ];
@@ -5539,79 +5508,75 @@ sub
 { $factory->set($_[2])                }
 	],
 	[#Rule 31
-		 'atomdir', 6,
+		 'atomdir', 2,
 sub
-#line 113 "Parser.yp"
-{ $factory->set(
-                                        [ $_[2], $factory->filter_expr(@_[6,4]) ]
-                                      )                                   }
+#line 112 "Parser.yp"
+{ $factory->set($_[2])                }
 	],
 	[#Rule 32
 		 'atomdir', 2,
 sub
-#line 116 "Parser.yp"
+#line 113 "Parser.yp"
 { $factory->default($_[2])            }
 	],
 	[#Rule 33
-		 'atomdir', 6,
+		 'atomdir', 2,
 sub
-#line 118 "Parser.yp"
-{ $factory->default(
-                                        [ $_[2], $factory->filter_expr(@_[6,4]) ]
-                                      )                                   }
+#line 114 "Parser.yp"
+{ $factory->default($_[2])            }
 	],
 	[#Rule 34
 		 'atomdir', 2,
 sub
-#line 121 "Parser.yp"
+#line 115 "Parser.yp"
 { $factory->insert($_[2])             }
 	],
 	[#Rule 35
 		 'atomdir', 2,
 sub
-#line 122 "Parser.yp"
+#line 116 "Parser.yp"
 { $factory->include($_[2])            }
 	],
 	[#Rule 36
 		 'atomdir', 2,
 sub
-#line 123 "Parser.yp"
+#line 117 "Parser.yp"
 { $factory->process($_[2])            }
 	],
 	[#Rule 37
 		 'atomdir', 2,
 sub
-#line 124 "Parser.yp"
+#line 118 "Parser.yp"
 { $factory->throw($_[2])              }
 	],
 	[#Rule 38
 		 'atomdir', 1,
 sub
-#line 125 "Parser.yp"
+#line 119 "Parser.yp"
 { $factory->return()                  }
 	],
 	[#Rule 39
 		 'atomdir', 1,
 sub
-#line 126 "Parser.yp"
+#line 120 "Parser.yp"
 { $factory->stop()                    }
 	],
 	[#Rule 40
 		 'atomdir', 1,
 sub
-#line 127 "Parser.yp"
+#line 121 "Parser.yp"
 { "\$output = '';";                   }
 	],
 	[#Rule 41
 		 'atomdir', 1,
 sub
-#line 128 "Parser.yp"
+#line 122 "Parser.yp"
 { $_[0]->block_label('last ', ';')    }
 	],
 	[#Rule 42
 		 'atomdir', 1,
 sub
-#line 129 "Parser.yp"
+#line 123 "Parser.yp"
 { $_[0]->in_block('FOR')
                                         ? $factory->next($_[0]->block_label)
                                         : $_[0]->block_label('next ', ';') }
@@ -5619,7 +5584,7 @@ sub
 	[#Rule 43
 		 'atomdir', 2,
 sub
-#line 132 "Parser.yp"
+#line 126 "Parser.yp"
 { if ($_[0]->{ ALLOW_DEBUG_DIRS } && $_[2]->[0]->[0] =~ /^'(on|off)'$/) {
                                           $_[0]->{ DEBUG_DIRS } = ($1 eq 'on');
                                           $factory->debug($_[2]);
@@ -5638,211 +5603,211 @@ sub
 	[#Rule 46
 		 'condition', 6,
 sub
-#line 145 "Parser.yp"
+#line 139 "Parser.yp"
 { $factory->if(@_[2, 4, 5])           }
 	],
 	[#Rule 47
 		 'condition', 3,
 sub
-#line 146 "Parser.yp"
+#line 140 "Parser.yp"
 { $factory->if(@_[3, 1])              }
 	],
 	[#Rule 48
 		 'condition', 6,
 sub
-#line 148 "Parser.yp"
+#line 142 "Parser.yp"
 { $factory->if("!($_[2])", @_[4, 5])  }
 	],
 	[#Rule 49
 		 'condition', 3,
 sub
-#line 149 "Parser.yp"
+#line 143 "Parser.yp"
 { $factory->if("!($_[3])", $_[1])     }
 	],
 	[#Rule 50
 		 'else', 5,
 sub
-#line 153 "Parser.yp"
+#line 147 "Parser.yp"
 { unshift(@{$_[5]}, [ @_[2, 4] ]);
                                       $_[5];                              }
 	],
 	[#Rule 51
 		 'else', 3,
 sub
-#line 155 "Parser.yp"
+#line 149 "Parser.yp"
 { [ $_[3] ]                           }
 	],
 	[#Rule 52
 		 'else', 0,
 sub
-#line 156 "Parser.yp"
+#line 150 "Parser.yp"
 { [ undef ]                           }
 	],
 	[#Rule 53
 		 'switch', 6,
 sub
-#line 160 "Parser.yp"
+#line 154 "Parser.yp"
 { $factory->switch(@_[2, 5])          }
 	],
 	[#Rule 54
 		 'case', 5,
 sub
-#line 164 "Parser.yp"
+#line 158 "Parser.yp"
 { unshift(@{$_[5]}, [ @_[2, 4] ]);
                                       $_[5];                              }
 	],
 	[#Rule 55
 		 'case', 4,
 sub
-#line 166 "Parser.yp"
+#line 160 "Parser.yp"
 { [ $_[4] ]                           }
 	],
 	[#Rule 56
 		 'case', 3,
 sub
-#line 167 "Parser.yp"
+#line 161 "Parser.yp"
 { [ $_[3] ]                           }
 	],
 	[#Rule 57
 		 'case', 0,
 sub
-#line 168 "Parser.yp"
+#line 162 "Parser.yp"
 { [ undef ]                           }
 	],
 	[#Rule 58
 		 '@1-3', 0,
 sub
-#line 171 "Parser.yp"
+#line 165 "Parser.yp"
 { $_[0]->enter_block('FOR')           }
 	],
 	[#Rule 59
 		 'loop', 6,
 sub
-#line 172 "Parser.yp"
+#line 166 "Parser.yp"
 { $factory->foreach(@{$_[2]}, $_[5], $_[0]->leave_block)  }
 	],
 	[#Rule 60
 		 'loop', 3,
 sub
-#line 173 "Parser.yp"
+#line 167 "Parser.yp"
 { $factory->foreach(@{$_[3]}, $_[1])  }
 	],
 	[#Rule 61
 		 '@2-3', 0,
 sub
-#line 174 "Parser.yp"
+#line 168 "Parser.yp"
 { $_[0]->enter_block('WHILE')         }
 	],
 	[#Rule 62
 		 'loop', 6,
 sub
-#line 175 "Parser.yp"
+#line 169 "Parser.yp"
 { $factory->while(@_[2, 5], $_[0]->leave_block) }
 	],
 	[#Rule 63
 		 'loop', 3,
 sub
-#line 176 "Parser.yp"
+#line 170 "Parser.yp"
 { $factory->while(@_[3, 1]) }
 	],
 	[#Rule 64
 		 'loopvar', 4,
 sub
-#line 179 "Parser.yp"
+#line 173 "Parser.yp"
 { [ @_[1, 3, 4] ]                     }
 	],
 	[#Rule 65
 		 'loopvar', 4,
 sub
-#line 180 "Parser.yp"
+#line 174 "Parser.yp"
 { [ @_[1, 3, 4] ]                     }
 	],
 	[#Rule 66
 		 'loopvar', 2,
 sub
-#line 181 "Parser.yp"
+#line 175 "Parser.yp"
 { [ 0, @_[1, 2] ]                     }
 	],
 	[#Rule 67
 		 'wrapper', 5,
 sub
-#line 185 "Parser.yp"
+#line 179 "Parser.yp"
 { $factory->wrapper(@_[2, 4])         }
 	],
 	[#Rule 68
 		 'wrapper', 3,
 sub
-#line 187 "Parser.yp"
+#line 181 "Parser.yp"
 { $factory->wrapper(@_[3, 1])         }
 	],
 	[#Rule 69
 		 'try', 5,
 sub
-#line 191 "Parser.yp"
+#line 185 "Parser.yp"
 { $factory->try(@_[3, 4])             }
 	],
 	[#Rule 70
 		 'final', 5,
 sub
-#line 195 "Parser.yp"
+#line 189 "Parser.yp"
 { unshift(@{$_[5]}, [ @_[2,4] ]);
                                       $_[5];                              }
 	],
 	[#Rule 71
 		 'final', 5,
 sub
-#line 198 "Parser.yp"
+#line 192 "Parser.yp"
 { unshift(@{$_[5]}, [ undef, $_[4] ]);
                                       $_[5];                              }
 	],
 	[#Rule 72
 		 'final', 4,
 sub
-#line 201 "Parser.yp"
+#line 195 "Parser.yp"
 { unshift(@{$_[4]}, [ undef, $_[3] ]);
                                       $_[4];                              }
 	],
 	[#Rule 73
 		 'final', 3,
 sub
-#line 203 "Parser.yp"
+#line 197 "Parser.yp"
 { [ $_[3] ]                           }
 	],
 	[#Rule 74
 		 'final', 0,
 sub
-#line 204 "Parser.yp"
+#line 198 "Parser.yp"
 { [ 0 ] }
 	],
 	[#Rule 75
 		 'use', 2,
 sub
-#line 207 "Parser.yp"
+#line 201 "Parser.yp"
 { $factory->use($_[2])                }
 	],
 	[#Rule 76
 		 '@3-3', 0,
 sub
-#line 210 "Parser.yp"
+#line 204 "Parser.yp"
 { $_[0]->push_defblock();             }
 	],
 	[#Rule 77
 		 'view', 6,
 sub
-#line 211 "Parser.yp"
+#line 205 "Parser.yp"
 { $factory->view(@_[2,5],
                                                      $_[0]->pop_defblock) }
 	],
 	[#Rule 78
 		 '@4-2', 0,
 sub
-#line 215 "Parser.yp"
+#line 209 "Parser.yp"
 { ${$_[0]->{ INPERL }}++;             }
 	],
 	[#Rule 79
 		 'perl', 5,
 sub
-#line 216 "Parser.yp"
+#line 210 "Parser.yp"
 { ${$_[0]->{ INPERL }}--;
                                       $_[0]->{ EVAL_PERL }
                                       ? $factory->perl($_[4])
@@ -5851,14 +5816,14 @@ sub
 	[#Rule 80
 		 '@5-1', 0,
 sub
-#line 222 "Parser.yp"
+#line 216 "Parser.yp"
 { ${$_[0]->{ INPERL }}++;
                                       $rawstart = ${$_[0]->{'LINE'}};     }
 	],
 	[#Rule 81
 		 'rawperl', 5,
 sub
-#line 224 "Parser.yp"
+#line 218 "Parser.yp"
 { ${$_[0]->{ INPERL }}--;
                                       $_[0]->{ EVAL_PERL }
                                       ? $factory->rawperl($_[4], $rawstart)
@@ -5867,19 +5832,19 @@ sub
 	[#Rule 82
 		 'filter', 5,
 sub
-#line 231 "Parser.yp"
+#line 225 "Parser.yp"
 { $factory->filter(@_[2,4])           }
 	],
 	[#Rule 83
 		 'filter', 3,
 sub
-#line 233 "Parser.yp"
+#line 227 "Parser.yp"
 { $factory->filter(@_[3,1])           }
 	],
 	[#Rule 84
 		 'defblock', 5,
 sub
-#line 238 "Parser.yp"
+#line 232 "Parser.yp"
 { my $name = join('/', @{ $_[0]->{ DEFBLOCKS } });
                                       pop(@{ $_[0]->{ DEFBLOCKS } });
                                       $_[0]->define_block($name, $_[4]);
@@ -5889,7 +5854,7 @@ sub
 	[#Rule 85
 		 'defblockname', 2,
 sub
-#line 245 "Parser.yp"
+#line 239 "Parser.yp"
 { push(@{ $_[0]->{ DEFBLOCKS } }, $_[2]);
                                       $_[2];
                                     }
@@ -5900,7 +5865,7 @@ sub
 	[#Rule 87
 		 'blockname', 1,
 sub
-#line 251 "Parser.yp"
+#line 245 "Parser.yp"
 { for ($_[1]) { s/^'(.*)'$/$1/s; s/\\([\\'])/$1/g } $_[1] }
 	],
 	[#Rule 88
@@ -5912,7 +5877,7 @@ sub
 	[#Rule 90
 		 'anonblock', 5,
 sub
-#line 259 "Parser.yp"
+#line 253 "Parser.yp"
 { local $" = ', ';
                                       print STDERR "experimental block args: [@{ $_[2] }]\n"
                                           if $_[2];
@@ -5921,19 +5886,19 @@ sub
 	[#Rule 91
 		 'capture', 3,
 sub
-#line 265 "Parser.yp"
+#line 259 "Parser.yp"
 { $factory->capture(@_[1, 3])         }
 	],
 	[#Rule 92
 		 'macro', 6,
 sub
-#line 269 "Parser.yp"
+#line 263 "Parser.yp"
 { $factory->macro(@_[2, 6, 4])        }
 	],
 	[#Rule 93
 		 'macro', 3,
 sub
-#line 270 "Parser.yp"
+#line 264 "Parser.yp"
 { $factory->macro(@_[2, 3])           }
 	],
 	[#Rule 94
@@ -5942,31 +5907,31 @@ sub
 	[#Rule 95
 		 'mdir', 4,
 sub
-#line 274 "Parser.yp"
+#line 268 "Parser.yp"
 { $_[3]                               }
 	],
 	[#Rule 96
 		 'margs', 2,
 sub
-#line 277 "Parser.yp"
+#line 271 "Parser.yp"
 { push(@{$_[1]}, $_[2]); $_[1]        }
 	],
 	[#Rule 97
 		 'margs', 2,
 sub
-#line 278 "Parser.yp"
+#line 272 "Parser.yp"
 { $_[1]                               }
 	],
 	[#Rule 98
 		 'margs', 1,
 sub
-#line 279 "Parser.yp"
+#line 273 "Parser.yp"
 { [ $_[1] ]                           }
 	],
 	[#Rule 99
 		 'metadata', 2,
 sub
-#line 282 "Parser.yp"
+#line 276 "Parser.yp"
 { push(@{$_[1]}, @{$_[2]}); $_[1]     }
 	],
 	[#Rule 100
@@ -5978,7 +5943,7 @@ sub
 	[#Rule 102
 		 'meta', 3,
 sub
-#line 287 "Parser.yp"
+#line 281 "Parser.yp"
 { for ($_[3]) { s/^'//; s/'$//;
                                                        s/\\'/'/g  };
                                          [ @_[1,3] ] }
@@ -5986,13 +5951,13 @@ sub
 	[#Rule 103
 		 'meta', 5,
 sub
-#line 290 "Parser.yp"
+#line 284 "Parser.yp"
 { [ @_[1,4] ] }
 	],
 	[#Rule 104
 		 'meta', 3,
 sub
-#line 291 "Parser.yp"
+#line 285 "Parser.yp"
 { [ @_[1,3] ] }
 	],
 	[#Rule 105
@@ -6004,43 +5969,43 @@ sub
 	[#Rule 107
 		 'lterm', 3,
 sub
-#line 303 "Parser.yp"
+#line 297 "Parser.yp"
 { "[ $_[2] ]"                         }
 	],
 	[#Rule 108
 		 'lterm', 3,
 sub
-#line 304 "Parser.yp"
+#line 298 "Parser.yp"
 { "[ $_[2] ]"                         }
 	],
 	[#Rule 109
 		 'lterm', 2,
 sub
-#line 305 "Parser.yp"
+#line 299 "Parser.yp"
 { "[ ]"                               }
 	],
 	[#Rule 110
 		 'lterm', 3,
 sub
-#line 306 "Parser.yp"
+#line 300 "Parser.yp"
 { "{ $_[2]  }"                        }
 	],
 	[#Rule 111
 		 'sterm', 1,
 sub
-#line 309 "Parser.yp"
+#line 303 "Parser.yp"
 { $factory->ident($_[1])              }
 	],
 	[#Rule 112
 		 'sterm', 2,
 sub
-#line 310 "Parser.yp"
+#line 304 "Parser.yp"
 { $factory->identref($_[2])           }
 	],
 	[#Rule 113
 		 'sterm', 3,
 sub
-#line 311 "Parser.yp"
+#line 305 "Parser.yp"
 { $factory->quoted($_[2])             }
 	],
 	[#Rule 114
@@ -6052,7 +6017,7 @@ sub
 	[#Rule 116
 		 'list', 2,
 sub
-#line 316 "Parser.yp"
+#line 310 "Parser.yp"
 { "$_[1], $_[2]"                      }
 	],
 	[#Rule 117
@@ -6064,7 +6029,7 @@ sub
 	[#Rule 119
 		 'range', 3,
 sub
-#line 321 "Parser.yp"
+#line 315 "Parser.yp"
 { $_[1] . '..' . $_[3]                }
 	],
 	[#Rule 120
@@ -6073,13 +6038,13 @@ sub
 	[#Rule 121
 		 'hash', 0,
 sub
-#line 326 "Parser.yp"
+#line 320 "Parser.yp"
 { "" }
 	],
 	[#Rule 122
 		 'params', 2,
 sub
-#line 329 "Parser.yp"
+#line 323 "Parser.yp"
 { "$_[1], $_[2]"                      }
 	],
 	[#Rule 123
@@ -6091,25 +6056,25 @@ sub
 	[#Rule 125
 		 'param', 3,
 sub
-#line 334 "Parser.yp"
+#line 328 "Parser.yp"
 { "$_[1] => $_[3]"                    }
 	],
 	[#Rule 126
 		 'param', 3,
 sub
-#line 335 "Parser.yp"
+#line 329 "Parser.yp"
 { "$_[1] => $_[3]"                    }
 	],
 	[#Rule 127
 		 'ident', 3,
 sub
-#line 338 "Parser.yp"
+#line 332 "Parser.yp"
 { push(@{$_[1]}, @{$_[3]}); $_[1]     }
 	],
 	[#Rule 128
 		 'ident', 3,
 sub
-#line 339 "Parser.yp"
+#line 333 "Parser.yp"
 { push(@{$_[1]},
                                            map {($_, 0)} split(/\./, $_[3]));
                                       $_[1];                              }
@@ -6120,31 +6085,31 @@ sub
 	[#Rule 130
 		 'node', 1,
 sub
-#line 345 "Parser.yp"
+#line 339 "Parser.yp"
 { [ $_[1], 0 ]                        }
 	],
 	[#Rule 131
 		 'node', 4,
 sub
-#line 346 "Parser.yp"
+#line 340 "Parser.yp"
 { [ $_[1], $factory->args($_[3]) ]    }
 	],
 	[#Rule 132
 		 'item', 1,
 sub
-#line 349 "Parser.yp"
+#line 343 "Parser.yp"
 { "'$_[1]'"                           }
 	],
 	[#Rule 133
 		 'item', 3,
 sub
-#line 350 "Parser.yp"
+#line 344 "Parser.yp"
 { $_[2]                               }
 	],
 	[#Rule 134
 		 'item', 2,
 sub
-#line 351 "Parser.yp"
+#line 345 "Parser.yp"
 { $_[0]->{ V1DOLLAR }
                                        ? "'$_[2]'"
                                        : $factory->ident(["'$_[2]'", 0])  }
@@ -6152,79 +6117,79 @@ sub
 	[#Rule 135
 		 'expr', 3,
 sub
-#line 356 "Parser.yp"
+#line 350 "Parser.yp"
 { "$_[1] $_[2] $_[3]"                 }
 	],
 	[#Rule 136
 		 'expr', 3,
 sub
-#line 357 "Parser.yp"
+#line 351 "Parser.yp"
 { "$_[1] $_[2] $_[3]"                 }
 	],
 	[#Rule 137
 		 'expr', 3,
 sub
-#line 358 "Parser.yp"
+#line 352 "Parser.yp"
 { "$_[1] $_[2] $_[3]"                 }
 	],
 	[#Rule 138
 		 'expr', 3,
 sub
-#line 359 "Parser.yp"
+#line 353 "Parser.yp"
 { "int($_[1] / $_[3])"                }
 	],
 	[#Rule 139
 		 'expr', 3,
 sub
-#line 360 "Parser.yp"
+#line 354 "Parser.yp"
 { "$_[1] % $_[3]"                     }
 	],
 	[#Rule 140
 		 'expr', 3,
 sub
-#line 361 "Parser.yp"
+#line 355 "Parser.yp"
 { "$_[1] $CMPOP{ $_[2] } $_[3]"       }
 	],
 	[#Rule 141
 		 'expr', 3,
 sub
-#line 362 "Parser.yp"
+#line 356 "Parser.yp"
 { "$_[1]  . $_[3]"                    }
 	],
 	[#Rule 142
 		 'expr', 3,
 sub
-#line 363 "Parser.yp"
+#line 357 "Parser.yp"
 { "$_[1] && $_[3]"                    }
 	],
 	[#Rule 143
 		 'expr', 3,
 sub
-#line 364 "Parser.yp"
+#line 358 "Parser.yp"
 { "$_[1] || $_[3]"                    }
 	],
 	[#Rule 144
 		 'expr', 2,
 sub
-#line 365 "Parser.yp"
+#line 359 "Parser.yp"
 { "! $_[2]"                           }
 	],
 	[#Rule 145
 		 'expr', 5,
 sub
-#line 366 "Parser.yp"
+#line 360 "Parser.yp"
 { "$_[1] ? $_[3] : $_[5]"             }
 	],
 	[#Rule 146
 		 'expr', 3,
 sub
-#line 367 "Parser.yp"
+#line 361 "Parser.yp"
 { $factory->assign(@{$_[2]})          }
 	],
 	[#Rule 147
 		 'expr', 3,
 sub
-#line 368 "Parser.yp"
+#line 362 "Parser.yp"
 { "($_[2])"                           }
 	],
 	[#Rule 148
@@ -6233,7 +6198,7 @@ sub
 	[#Rule 149
 		 'setlist', 2,
 sub
-#line 372 "Parser.yp"
+#line 366 "Parser.yp"
 { push(@{$_[1]}, @{$_[2]}); $_[1]     }
 	],
 	[#Rule 150
@@ -6245,159 +6210,172 @@ sub
 	[#Rule 152
 		 'assign', 3,
 sub
-#line 378 "Parser.yp"
+#line 372 "Parser.yp"
 { [ $_[1], $_[3] ]                    }
 	],
 	[#Rule 153
 		 'assign', 3,
 sub
-#line 379 "Parser.yp"
+#line 373 "Parser.yp"
 { [ @_[1,3] ]                         }
 	],
 	[#Rule 154
-		 'args', 2,
+		 'setfilter', 5,
 sub
-#line 386 "Parser.yp"
-{ push(@{$_[1]}, $_[2]); $_[1]        }
+#line 378 "Parser.yp"
+{ [ $_[1], $factory->filter_expr(@_[5,3]) ] }
 	],
 	[#Rule 155
-		 'args', 2,
+		 'setfilter', 3,
 sub
-#line 387 "Parser.yp"
-{ push(@{$_[1]->[0]}, $_[2]); $_[1]   }
+#line 380 "Parser.yp"
+{ [ $_[1]->[0],
+                                        $factory->filter_expr($_[3], $_[1]->[1]) ] }
 	],
 	[#Rule 156
-		 'args', 4,
+		 'args', 2,
 sub
 #line 388 "Parser.yp"
-{ push(@{$_[1]->[0]}, "'', " .
-                                      $factory->assign(@_[2,4])); $_[1]  }
+{ push(@{$_[1]}, $_[2]); $_[1]        }
 	],
 	[#Rule 157
 		 'args', 2,
 sub
-#line 390 "Parser.yp"
-{ $_[1]                               }
+#line 389 "Parser.yp"
+{ push(@{$_[1]->[0]}, $_[2]); $_[1]   }
 	],
 	[#Rule 158
-		 'args', 0,
+		 'args', 4,
 sub
-#line 391 "Parser.yp"
-{ [ [ ] ]                             }
+#line 390 "Parser.yp"
+{ push(@{$_[1]->[0]}, "'', " .
+                                      $factory->assign(@_[2,4])); $_[1]  }
 	],
 	[#Rule 159
-		 'lnameargs', 3,
+		 'args', 2,
 sub
-#line 401 "Parser.yp"
-{ push(@{$_[3]}, $_[1]); $_[3]        }
+#line 392 "Parser.yp"
+{ $_[1]                               }
 	],
 	[#Rule 160
-		 'lnameargs', 1, undef
+		 'args', 0,
+sub
+#line 393 "Parser.yp"
+{ [ [ ] ]                             }
 	],
 	[#Rule 161
-		 'lvalue', 1, undef
+		 'lnameargs', 3,
+sub
+#line 403 "Parser.yp"
+{ push(@{$_[3]}, $_[1]); $_[3]        }
 	],
 	[#Rule 162
-		 'lvalue', 3,
-sub
-#line 406 "Parser.yp"
-{ $factory->quoted($_[2])             }
+		 'lnameargs', 1, undef
 	],
 	[#Rule 163
 		 'lvalue', 1, undef
 	],
 	[#Rule 164
-		 'nameargs', 3,
+		 'lvalue', 3,
 sub
-#line 410 "Parser.yp"
-{ [ [$factory->ident($_[2])], $_[3] ]   }
+#line 408 "Parser.yp"
+{ $factory->quoted($_[2])             }
 	],
 	[#Rule 165
-		 'nameargs', 2,
-sub
-#line 411 "Parser.yp"
-{ [ @_[1,2] ] }
+		 'lvalue', 1, undef
 	],
 	[#Rule 166
-		 'nameargs', 4,
+		 'nameargs', 3,
 sub
 #line 412 "Parser.yp"
-{ [ @_[1,3] ] }
+{ [ [$factory->ident($_[2])], $_[3] ]   }
 	],
 	[#Rule 167
-		 'names', 3,
+		 'nameargs', 2,
 sub
-#line 415 "Parser.yp"
-{ push(@{$_[1]}, $_[3]); $_[1] }
+#line 413 "Parser.yp"
+{ [ @_[1,2] ] }
 	],
 	[#Rule 168
-		 'names', 1,
+		 'nameargs', 4,
 sub
-#line 416 "Parser.yp"
-{ [ $_[1] ]                    }
+#line 414 "Parser.yp"
+{ [ @_[1,3] ] }
 	],
 	[#Rule 169
-		 'name', 3,
+		 'names', 3,
 sub
-#line 419 "Parser.yp"
-{ $factory->quoted($_[2])  }
+#line 417 "Parser.yp"
+{ push(@{$_[1]}, $_[3]); $_[1] }
 	],
 	[#Rule 170
-		 'name', 1,
+		 'names', 1,
 sub
-#line 420 "Parser.yp"
-{ "'$_[1]'" }
+#line 418 "Parser.yp"
+{ [ $_[1] ]                    }
 	],
 	[#Rule 171
-		 'name', 1, undef
+		 'name', 3,
+sub
+#line 421 "Parser.yp"
+{ $factory->quoted($_[2])  }
 	],
 	[#Rule 172
-		 'filename', 3,
+		 'name', 1,
 sub
-#line 424 "Parser.yp"
-{ "$_[1].$_[3]" }
+#line 422 "Parser.yp"
+{ "'$_[1]'" }
 	],
 	[#Rule 173
-		 'filename', 1, undef
+		 'name', 1, undef
 	],
 	[#Rule 174
-		 'filepart', 1, undef
+		 'filename', 3,
+sub
+#line 426 "Parser.yp"
+{ "$_[1].$_[3]" }
 	],
 	[#Rule 175
-		 'filepart', 1, undef
+		 'filename', 1, undef
 	],
 	[#Rule 176
 		 'filepart', 1, undef
 	],
 	[#Rule 177
+		 'filepart', 1, undef
+	],
+	[#Rule 178
+		 'filepart', 1, undef
+	],
+	[#Rule 179
 		 'quoted', 2,
 sub
-#line 438 "Parser.yp"
+#line 440 "Parser.yp"
 { push(@{$_[1]}, $_[2])
                                           if defined $_[2]; $_[1]         }
 	],
-	[#Rule 178
+	[#Rule 180
 		 'quoted', 0,
 sub
-#line 440 "Parser.yp"
+#line 442 "Parser.yp"
 { [ ]                                 }
-	],
-	[#Rule 179
-		 'quotable', 1,
-sub
-#line 443 "Parser.yp"
-{ $factory->ident($_[1])              }
-	],
-	[#Rule 180
-		 'quotable', 1,
-sub
-#line 444 "Parser.yp"
-{ $factory->text($_[1])               }
 	],
 	[#Rule 181
 		 'quotable', 1,
 sub
 #line 445 "Parser.yp"
+{ $factory->ident($_[1])              }
+	],
+	[#Rule 182
+		 'quotable', 1,
+sub
+#line 446 "Parser.yp"
+{ $factory->text($_[1])               }
+	],
+	[#Rule 183
+		 'quotable', 1,
+sub
+#line 447 "Parser.yp"
 { undef                               }
 	]
 ];

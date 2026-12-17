@@ -959,27 +959,11 @@ EOF
 
 sub filter {
     my ($self, $lnameargs, $block) = @_;
-    my ($name, $args, $alias) = @$lnameargs;
-    $name = shift @$name;
-    $args = &args($self, $args);
-    $args = $args ? "$args, $alias" : ", undef, $alias"
-        if $alias;
-    $name .= ", $args" if $args;
     $block = pad($block, 1) if $PRETTY;
 
-    return <<EOF;
-
-# FILTER
-$OUTPUT do {
-    my \$output = '';
-    my \$_tt_filter = \$context->filter($name)
-              || \$context->throw(\$context->error);
-
-$block
-
-    &\$_tt_filter(\$output);
-};
-EOF
+    return "\n# FILTER\n$OUTPUT "
+         . _filter_block($self, $lnameargs, $block)
+         . ";\n";
 }
 
 
@@ -990,6 +974,20 @@ EOF
 
 sub filter_expr {
     my ($self, $lnameargs, $expr) = @_;
+    return _filter_block($self, $lnameargs, "    \$output .= $expr;");
+}
+
+
+#------------------------------------------------------------------------
+# _filter_block($lnameargs, $body)
+#
+# Returns a 'do { ... }' block which fetches the filter named in
+# $lnameargs, runs $body (which appends to $output) and returns the
+# filtered $output.  Shared by filter() and filter_expr().
+#------------------------------------------------------------------------
+
+sub _filter_block {
+    my ($self, $lnameargs, $body) = @_;
     my ($name, $args, $alias) = @$lnameargs;
     $name = shift @$name;
     $args = &args($self, $args);
@@ -997,15 +995,16 @@ sub filter_expr {
         if $alias;
     $name .= ", $args" if $args;
 
-    return "do {\n"
-         . "    my \$output = '';\n"
-         . "    my \$_tt_filter = \$context->filter($name)\n"
-         . "              || \$context->throw(\$context->error);\n"
-         . "\n"
-         . "    \$output .= $expr;\n"
-         . "\n"
-         . "    &\$_tt_filter(\$output);\n"
-         . "}";
+    return <<EOF . '}';
+do {
+    my \$output = '';
+    my \$_tt_filter = \$context->filter($name)
+              || \$context->throw(\$context->error);
+
+$body
+
+    &\$_tt_filter(\$output);
+EOF
 }
 
 

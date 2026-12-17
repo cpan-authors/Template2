@@ -156,6 +156,15 @@ sub format {
         }
     }
 
+    # a locale name holds no ';' or '=': those make a list of per-category
+    # settings, and a malformed list crashes some perls (Windows 5.42)
+    if ($locale && $locale =~ /[;=]/) {
+        return (
+            undef,
+            Template::Exception->new('date', "invalid locale: '$locale'")
+        );
+    }
+
     if ($locale) {
         # format the date in a specific locale, saving and subsequently
         # restoring the current locale.

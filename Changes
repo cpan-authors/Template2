@@ -1,26 +1,37 @@
-3.107 UNRELEASED
+3.107 2026-12-17
 
   [Security]
-  - Before restarting workers, remove all compiled templates from COMPILE_DIR
-    and any COMPILE_EXT files alongside source templates. Rebuild them from
-    trusted sources with this version. Old caches can still run unsafe Perl.
-  - Harden generated Perl, template and plugin method calls, and access to
-    private stash members. EVAL_PERL and LOAD_PERL are not a sandbox for
-    untrusted templates.
-  - Fix memory safety issues in the XS stash, virtual methods and String.
-  - Isolate cached template state between requests and tighten file lookup,
-    including Windows relative paths and compiled template paths.
+  - Upgrade notice: before restarting workers, remove all compiled templates
+    from COMPILE_DIR and any COMPILE_EXT files next to the source templates.
+    Compiled files written by older versions keep their generated Perl code.
+  - Harden the Perl code generated for templates: quoted strings, BLOCK
+    names, CONSTANTS values, file names and variable names can no longer
+    inject Perl code.
+  - Templates can no longer reach Template::Context, Template::Document or
+    plugin internals to run Perl when EVAL_PERL and LOAD_PERL are off.
+  - Enforce the private-member rule in hash slices, hash virtual methods,
+    package-qualified method names and imported data, and stop stash and
+    filter state from carrying over between requests.
+  - Fix memory safety issues (use-after-free, heap over-read, stack
+    underflow) in the XS stash, virtual methods and the String plugin.
+  - Tighten path checks in the redirect filter, RELATIVE on Windows and
+    COMPILE_DIR file names, and bound the provider's not-found cache.
+  - Fix XSS in the Image plugin tag() and harden ttree --preserve and --link.
+  - EVAL_PERL and LOAD_PERL off is still not a sandbox for untrusted
+    templates: only load templates from authors you trust.
+  - These issues were discovered by Anthropic's OSS Scanner.
 
   [Compatibility]
-  - Template calls to can return 1 instead of a code reference on success.
-    Method names containing a colon or apostrophe are refused.
-  - Root stash slices return nothing. Private keys in slices yield undef.
-    List first, last and slice no longer pad or wrap out-of-range results.
+  - can() called from a template returns 1 instead of a code reference.
+    Method names containing a colon or an apostrophe are refused.
+  - Slices of the root stash return nothing. Private keys in a slice yield
+    undef. List first, last and slice no longer pad or wrap out-of-range
+    results.
   - Dumper drops Freezer and get_dump_obj. Sortkeys is a boolean option.
   - String output_filter refuses eval, evaltt, perl, evalperl, redirect,
-    file and stdout. String pop and shift now match literal text.
-  - DEBUG on requires DEBUG_DIRS. Windows RELATIVE checks backslashes too.
-  - ttree --preserve keeps special mode bits only after successful chown.
+    file and stdout. String pop and shift match literal text.
+  - DEBUG on requires DEBUG_DIRS. RELATIVE on Windows checks backslashes.
+  - ttree --preserve keeps special mode bits only after a successful chown.
   - Template::Document blocks() returns a copy of the block table.
   - The perl filter and compiled template subs require a Template::Context.
   - The redirect filter binmode accepts only raw, bytes, utf8, crlf and
@@ -30,9 +41,41 @@
     "Can't locate object method".
 
   [Bug Fixes]
-  - Read WHILE_MAX at runtime and allow filename colons without PREFIX_MAP.
-  - Fix DEFAULT for array elements in the Context stash and skip the ttree
-    configuration prompt when --file=FILE is supplied.
+  - PR #414 Config instdir() strips a trailing backslash, the XS stash builds
+    with the gcc shipped in Strawberry Perl, and a Windows CI job runs the
+    test suite (GH #412)
+  - PR #417 Empty CATCH block now catches exceptions (GH #271)
+  - PR #426 Use the instance DOCUMENT class instead of the package global (GH #173)
+  - PR #430 Correct AUTOLOAD key lookup in Table plugin accessors
+  - PR #432 ttree skips the config prompt with --file=FILE (GH #282)
+  - PR #434 Read WHILE_MAX at runtime instead of compile time (GH #149)
+  - PR #450 #475 Date plugin tries codeset suffixes first on a bare locale
+    name, avoiding a Perl 5.42 panic, and never adds a second codeset to a
+    name that has one (GH #448)
+  - PR #459 Allow colons in template filenames without PREFIX_MAP (GH #111)
+  - PR #460 Correct DEFAULT assignment for array elements in Context stash
+  - PR #470 Date plugin flags locale strftime output as UTF-8 only when it is
+    valid UTF-8 (MSWin32 perl < 5.22, GH #466)
+  - PR #473 Date plugin refuses a locale holding ";", "=" or "/" instead of
+    passing it to setlocale(), where a malformed list could crash perl. On
+    Windows, COMPILE_EXT without COMPILE_DIR writes the compiled file beside
+    its source instead of relative to the current directory, and the
+    Windows-only test failures are fixed
+
+  [Documentation]
+  - PR #440 Fix the list.import standalone example to use CALL (GH #134)
+  - PR #463 Document Template::Stash variable_code and is_variable_code
+
+  [Maintenance]
+  - PR #437 #444 #445 #446 #449 #452 #453 #454 #455 #456 Add unit tests for
+    Iterator, Directive, Stash, Context, Filters, Provider, Service,
+    Document, Plugins and VMethods
+  - PR #443 Skip leak checks on perl 5.16, which leaks label names (GH #442)
+  - PR #471 Ignore perl's unsupported-locale warnings in the stderr filter
+    test (GH #303)
+  - PR #472 Set mtimes explicitly in tests that rewrite a template (GH #468)
+  - PR #474 Skip leak checks on perl 5.10.0, which leaks one SV per qr//
+    (GH #465)
 
 3.106 2026-05-25
 

@@ -956,7 +956,7 @@ Andy Wardley E<lt>abw@wardley.orgE<gt> L<http://wardley.org/>
 
 =head1 VERSION
 
-Template Toolkit version 3.107, release date pending.
+Template Toolkit version 3.107, released on December 17 2026.
 
 =head1 SUPPORT
 

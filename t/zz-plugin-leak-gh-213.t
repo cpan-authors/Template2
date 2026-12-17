@@ -119,6 +119,7 @@ sub write_text {     # could also use File::Slurper::write_file ....
     my ( $file, $content ) = @_;
 
     open( my $fh, '>', $file ) or die $!;
+    binmode($fh);    # keep LF endings on Windows: the provider reads templates raw
     print {$fh} $content;
     close($fh);
 }

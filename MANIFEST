@@ -115,6 +115,7 @@ t/context_methods.t
 t/datafile.t
 t/datafile_edge.t
 t/date.t
+t/date_bytes.t
 t/date_locale.t
 t/date_offset.t
 t/date_utf8.t

@@ -652,6 +652,10 @@ compiled templates readable by other users or groups:
         COMPILE_PERMS => 0644,
     });
 
+A string with a leading zero (e.g. C<'0644'>, as loaded from a YAML or
+INI configuration file) is interpreted as octal.  Any value that is not
+a mode between C<0> and C<07777> is rejected with an error.
+
 =head2 Plugins and Filters
 
 =head3 PLUGINS

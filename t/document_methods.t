@@ -8,11 +8,12 @@
 
 use strict;
 use lib qw( ./lib ../lib );
-use Test::More tests => 60;
+use Test::More tests => 64;
 
 use File::Temp qw( tempdir );
 use Template;
 use Template::Document;
+use Template::Provider;
 use Template::Config;
 
 my $dir = -d 't' ? 't/test' : 'test';
@@ -192,6 +193,21 @@ SKIP: {
     else {
         fail('compiled template file not found');
     }
+}
+
+#------------------------------------------------------------------------
+# COMPILE_PERMS — string modes are read as octal, bad values rejected
+#------------------------------------------------------------------------
+
+{
+    my $provider = Template::Provider->new({ COMPILE_PERMS => '0644' });
+    ok(defined $provider, 'provider created with string COMPILE_PERMS');
+    is($provider->{ COMPILE_PERMS }, 0644, "string '0644' read as octal");
+
+    $provider = Template::Provider->new({ COMPILE_PERMS => 'rw-r--r--' });
+    ok(!defined $provider, 'non-numeric COMPILE_PERMS rejected');
+    like(Template::Provider->error(), qr/invalid COMPILE_PERMS/,
+         'error names COMPILE_PERMS');
 }
 
 #------------------------------------------------------------------------

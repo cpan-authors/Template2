@@ -94,7 +94,22 @@ my $ttdebug = Template->new({
     DEBUG_FORMAT => '',
 });
 
-test_expect(\*DATA, [ default => $template, debug => $ttdebug ], $params);
+# a third engine pinned to the pure-Perl stash, even where XS is the default
+require Template::Stash;
+my $ttperl = Template->new({
+    INTERPOLATE => 1,
+    POST_CHOMP  => 1,
+    ANYCASE     => 0,
+    STASH       => Template::Stash->new,
+});
+
+# a NEXT out of the eval of a TRY or anonymous BLOCK makes perl warn
+local $SIG{__WARN__} = sub {
+    warn @_ unless $_[0] =~ /^Exiting eval via next/;
+};
+
+test_expect(\*DATA, [ default => $template, debug => $ttdebug,
+                      perl    => $ttperl ], $params);
 
 __DATA__
 -- test --
@@ -646,3 +661,122 @@ last outer
 4: 1 2 3 
 5: 1 2 3 
 6: 1 2 3 
+
+# FOREACH with no loop variable imports each hash item into the stash.  An
+# item with a key called 'import' or 'loop' must neither prevent the items
+# after it from being imported nor stand in for the loop iterator.
+
+-- test --
+-- name imported hash has item called import --
+[%  FOREACH [ { n => 'a' }, { n => 'b', import => 'x' }, { n => 'c' }, { n => 'd' } ];
+        n; import;
+    END
+%]
+-- expect --
+abxcxdx
+
+-- test --
+-- name imported hash has item called loop --
+[%  FOREACH [ { n => 'a' }, { n => 'b', loop => { count => 'X', last => 1 } }, { n => 'c' } ];
+        loop.count; n; ' '; 'last' IF loop.last;
+    END
+%]
+-- expect --
+1a 2b 3c last
+
+-- test --
+-- name imported hash has item called import, Perl stash --
+-- use perl --
+[%  FOREACH [ { n => 'a' }, { n => 'b', import => 'x' }, { n => 'c' }, { n => 'd' } ];
+        n; import;
+    END
+%]
+-- expect --
+abxcxdx
+
+-- test --
+-- name imported hash has item called loop, Perl stash --
+[%  FOREACH [ { n => 'a' }, { n => 'b', loop => { count => 'X', last => 1 } }, { n => 'c' } ];
+        loop.count; n; ' '; 'last' IF loop.last;
+    END
+%]
+-- expect --
+1a 2b 3c last
+
+-- test --
+-- name string naming the iterator class is one item --
+[% FOREACH name IN [ 'Template::Iterator', '::Template::Iterator' ];
+     FOREACH x IN name; "[$x]"; END;
+   END
+%]
+-- expect --
+[Template::Iterator][::Template::Iterator]
+
+-- test --
+-- name iterator object is looped over unchanged --
+[% USE iterator([ 'a', 'b' ]);
+   FOREACH x IN iterator; "[$x]"; loop.last ? '.' : ','; END
+%]
+-- expect --
+[a],[b].
+# A NEXT taken for the last item inside TRY, CATCH, FINAL or an anonymous
+# BLOCK must finish the enclosing FOREACH; 'tries' bounds it if it does not.
+
+-- test --
+-- name NEXT inside TRY --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        TRY; NEXT UNLESS n == 1; "<$n>"; CATCH; 'error'; END;
+    END
+%] tries: [% tries %]
+-- expect --
+<1> tries: 3
+
+-- test --
+-- name NEXT inside CATCH --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        TRY; THROW odd n IF n != 2; CATCH; NEXT; END;
+        "<$n>";
+    END
+%] tries: [% tries %]
+-- expect --
+<2> tries: 3
+
+-- test --
+-- name NEXT inside FINAL --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        TRY; FINAL; NEXT; END;
+        "<$n>";
+    END
+%] tries: [% tries %]
+-- expect --
+ tries: 3
+
+-- test --
+-- name NEXT inside anonymous BLOCK --
+[%  tries = 0;
+    FOREACH n IN [ 1, 2, 3 ];
+        tries = tries + 1; LAST IF tries > 10;
+        BLOCK; NEXT UNLESS n == 1; "<$n>"; END;
+    END
+%] tries: [% tries %]
+-- expect --
+<1> tries: 3
+
+-- test --
+-- name NEXT inside TRY in nested FOREACH --
+[%  tries = 0;
+    FOREACH m IN [ 'a', 'b' ];
+        FOREACH n IN [ 1, 2 ];
+            tries = tries + 1; LAST IF tries > 10;
+            TRY; NEXT IF n == 2; "<$m$n>"; CATCH; 'error'; END;
+        END;
+    END
+%] tries: [% tries %]
+-- expect --
+<a1><b1> tries: 4

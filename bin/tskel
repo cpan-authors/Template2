@@ -153,8 +153,10 @@ sub process_file {
 
     my ($mode, $uid, $gid);
     (undef, undef, $mode, undef, $uid, $gid) = stat($srcfile);
-    chown($uid, $gid, $destfile) || warn "chown($uid, $gid, $destfile): $!\n";
-    chmod($mode, $destfile) || warn "chmod($mode, $destfile): $!\n";
+    # setuid, setgid and sticky are kept only when the owner was copied too
+    my $owned = chown($uid, $gid, $destfile);
+    warn "chown($uid, $gid, $destfile): $!\n" unless $owned;
+    chmod($owned ? $mode & 07777 : $mode & 0777, $destfile) || warn "chmod($mode, $destfile): $!\n";
 }
 
 

@@ -30,7 +30,7 @@ package Template::Grammar;
 use strict;
 use warnings;
 
-our $VERSION  = '3.106';
+our $VERSION  = '3.107';
 
 my (@RESERVED, %CMPOP, $LEXTABLE, $RULES, $STATES);
 my ($factory, $rawstart);
@@ -5465,7 +5465,7 @@ sub
 		 'atomdir', 2,
 sub
 #line 128 "Parser.yp"
-{ if ($_[2]->[0]->[0] =~ /^'(on|off)'$/) {
+{ if ($_[0]->{ ALLOW_DEBUG_DIRS } && $_[2]->[0]->[0] =~ /^'(on|off)'$/) {
                                           $_[0]->{ DEBUG_DIRS } = ($1 eq 'on');
                                           $factory->debug($_[2]);
                                       }
@@ -5746,7 +5746,7 @@ sub
 		 'blockname', 1,
 sub
 #line 247 "Parser.yp"
-{ $_[1] =~ s/^'(.*)'$/$1/; $_[1]      }
+{ for ($_[1]) { s/^'(.*)'$/$1/s; s/\\([\\'])/$1/g } $_[1] }
 	],
 	[#Rule 86
 		 'blockargs', 1, undef

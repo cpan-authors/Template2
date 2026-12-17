@@ -235,7 +235,8 @@ subtest 'template() with prefix' => sub {
 subtest 'template() invalid prefix throws' => sub {
     my $ctx = Template::Context->new({
         INCLUDE_PATH => "$dir/src",
-        PREFIX_MAP => {},
+        # a prefix is only parsed when PREFIX_MAP has entries
+        PREFIX_MAP => { src => [ Template::Provider->new({ INCLUDE_PATH => "$dir/src" }) ] },
     });
     eval { $ctx->template('badprefix:foo') };
     ok($@, 'throws on invalid prefix');
@@ -476,7 +477,8 @@ subtest 'insert() with prefix' => sub {
 subtest 'insert() invalid prefix throws' => sub {
     my $ctx = Template::Context->new({
         INCLUDE_PATH => "$dir/src",
-        PREFIX_MAP => {},
+        # a prefix is only parsed when PREFIX_MAP has entries
+        PREFIX_MAP => { src => [ Template::Provider->new({ INCLUDE_PATH => "$dir/src" }) ] },
     });
     eval { $ctx->insert('badprefix:foo') };
     ok($@, 'insert throws on invalid prefix');
@@ -584,6 +586,40 @@ subtest 'reset clears BLKSTACK and restores INIT_BLOCKS' => sub {
     is(scalar @{ $ctx->{ BLKSTACK } }, 0, 'BLKSTACK cleared');
     ok(exists $ctx->{ BLOCKS }->{ init_blk }, 'INIT_BLOCKS restored');
     ok(!exists $ctx->{ BLOCKS }->{ dynamic }, 'dynamic block cleared after reset');
+};
+
+subtest 'filter alias does not leak into the next process()' => sub {
+    my $tt = Template->new();
+    my $out = '';
+    ok($tt->process(\'[% FILTER html = upper; END; "<b>" | html %]', {}, \$out),
+       'template aliasing html processed') || diag $tt->error;
+    is($out, '<B>', 'alias used within the same request');
+
+    $out = '';
+    ok($tt->process(\'[% "<b>" | html %]', {}, \$out),
+       'next template processed') || diag $tt->error;
+    is($out, '&lt;b&gt;', 'html filter escapes in the next request');
+
+    # a request that fails after defining the alias must not leave it behind
+    $tt->process(\'[% FILTER html = upper; END; THROW oops "x" %]', {}, \$out);
+    $out = '';
+    $tt->process(\'[% "<b>" | html %]', {}, \$out);
+    is($out, '&lt;b&gt;', 'html filter escapes after a failed request');
+
+    # aliases the application sets up outside a request survive, unchanged
+    $tt->context->filter('format', ['[%s]'], 'brackets');
+    $tt->process(\'[% FILTER brackets = upper; END %]', {}, \$out);
+    $out = '';
+    ok($tt->process(\'[% "a" | brackets %]', {}, \$out),
+       'application alias still defined') || diag $tt->error;
+    is($out, '[a]', 'application alias not replaced by a template');
+
+    $tt = Template->new({ AUTO_RESET => 0 });
+    $out = '';
+    $tt->process(\'[% FILTER echo = repeat(2); END %]', {}, \$out);
+    ok($tt->process(\'[% "a" | echo %]', {}, \$out), 'alias kept with AUTO_RESET off')
+        || diag $tt->error;
+    is($out, 'aa', 'alias used in the next request');
 };
 
 #========================================================================

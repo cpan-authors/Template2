@@ -23,7 +23,7 @@ use strict;
 use warnings;
 use base 'Template::Plugin';
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $JOINT   = '&amp;';
 
 
@@ -62,9 +62,13 @@ sub args {
     my ($key, $val) = @_;
     $key = escape($key);
 
+    # escape a private copy of the values, see list_sort() in
+    # Template::VMethods
+    my @vals = ref $val eq 'ARRAY' ? @$val : $val;
+
     return map {
         "$key=" . escape($_);
-    } ref $val eq 'ARRAY' ? @$val : $val;
+    } @vals;
 
 }
 

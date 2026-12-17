@@ -25,7 +25,7 @@ use warnings;
 use base 'Template::Plugin';
 use Template::Iterator;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 
 #------------------------------------------------------------------------
 # new($context, \@data, \%args)

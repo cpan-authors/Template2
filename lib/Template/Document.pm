@@ -25,8 +25,9 @@ use strict;
 use warnings;
 use base 'Template::Base';
 use Template::Constants;
+use Template::Directive ();
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 our $ERROR   = '';
 our ($COMPERR, $AUTOLOAD, $UNICODE);
@@ -62,6 +63,12 @@ BEGIN {
 
 sub new {
     my ($class, $doc) = @_;
+
+    # class method only: BLOCK and DEFBLOCKS hold Perl source eval'd below,
+    # and templates hold document objects ([% template.new(...) %])
+    return $class->error("new() can only be called as a class method")
+        if ref $class;
+
     my ($block, $defblocks, $variables, $metadata) = @$doc{ qw( BLOCK DEFBLOCKS VARIABLES METADATA ) };
     $defblocks ||= { };
     $metadata  ||= { };
@@ -120,10 +127,13 @@ sub block {
 # from the template.  The hash keys are the BLOCK name and the values
 # are references to Template::Document objects.  Returns 0 (# an empty hash)
 # if no blocks are defined.
+#
+# Returns a copy: the document may be cached and shared between requests,
+# and templates can call this method.
 #------------------------------------------------------------------------
 
 sub blocks {
-    return $_[0]->{ _DEFBLOCKS };
+    return { %{ $_[0]->{ _DEFBLOCKS } || { } } };
 }
 
 
@@ -157,6 +167,11 @@ sub process {
         Template::Constants::ERROR_FILE,
         "recursion into '$self->{ name }'"
     ) if $self->{ _HOT } && ! $context->{ RECURSION };   ## RETURN ##
+
+    # only a real context gets the BLOCK table itself; any other object
+    # (a template can call process() with one) is visited with a copy
+    $defblocks = { %{ $defblocks || { } } }
+        unless $context->isa('Template::Context');
 
     $context->visit($self, $defblocks);
 
@@ -197,7 +212,8 @@ sub meta {
 # AUTOLOAD
 #
 # Provides pseudo-methods for read-only access to various internal
-# members.
+# members.  Returns nothing for a private member (name starting with _ or
+# '.' once any package prefix is stripped).
 #------------------------------------------------------------------------
 
 sub AUTOLOAD {
@@ -206,8 +222,13 @@ sub AUTOLOAD {
 
     $method =~ s/.*:://;
     return if $method eq 'DESTROY';
+    return if $method =~ /^[_.]/;
 #    my ($pkg, $file, $line) = caller();
 #    print STDERR "called $self->AUTOLOAD($method) from $file line $line\n";
+
+    # the prefix strip above may uncover a private member name
+    return undef
+        if $Template::Stash::PRIVATE && $method =~ /$Template::Stash::PRIVATE/;
     return $self->{ $method };
 }
 
@@ -238,16 +259,14 @@ sub as_perl {
     $defblocks = join('', map {
         my $code = $defblocks->{ $_ };
         $code =~ s/\s*$//;
-        "        '$_' => $code,\n";
+        '        ' . Template::Directive::_squote($_) . " => $code,\n";
     } keys %$defblocks);
     $defblocks =~ s/\s+$//;
 
     $metadata = join(
         '',
         map {
-            my $x = $metadata->{ $_ };
-            $x =~ s/(['\\])/\\$1/g;
-            "        '$_' => '$x',\n";
+            "        '$_' => " . Template::Directive::_squote($metadata->{ $_ }) . ",\n";
         }
         keys %$metadata
     );
@@ -285,6 +304,10 @@ EOF
 sub write_perl_file {
     my ($class, $file, $content) = @_;
     my ($fh, $tmpfile);
+
+    # class method only, like new(): no [% template.write_perl_file(...) %]
+    return $class->error("write_perl_file() can only be called as a class method")
+        if ref $class;
 
     return $class->error("invalid filename: " . (defined $file ? $file : ''))
         unless defined $file && length $file;
@@ -446,7 +469,10 @@ Returns a reference to the main C<BLOCK> subroutine.
 
 =head2 blocks()
 
-Returns a reference to the hash array of named C<DEFBLOCKS> subroutines.
+Returns a reference to a hash array of the named C<DEFBLOCKS> subroutines.
+This is a copy of the document's own table.  Entries that are added to it,
+replaced in it or deleted from it do not change the document, which may be
+cached and shared with other requests.
 
 =head2 variables()
 
@@ -466,7 +492,10 @@ An autoload method returns C<METADATA> items.
 
 =head1 CLASS METHODS
 
-These methods are used internally.
+These methods are used internally.  The L<new()> constructor and
+L<write_perl_file()> must be called on a class name.  Called on a
+C<Template::Document> object, both return C<undef>, so that a template cannot
+invoke either as a method of its C<template> or C<component> variable.
 
 =head2 as_perl($content)
 

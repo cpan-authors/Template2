@@ -8,7 +8,7 @@
 
 use strict;
 use lib qw( ./lib ../lib );
-use Test::More tests => 29;
+use Test::More tests => 52;
 
 use File::Temp qw( tempdir );
 use Template;
@@ -137,7 +137,7 @@ my $dir = -d 't' ? 't/test' : 'test';
     ok(defined $doc, 'Document created successfully');
 
     is($doc->block(), $block_sub, 'block() returns the BLOCK coderef');
-    is($doc->blocks(), $defblocks, 'blocks() returns DEFBLOCKS hashref');
+    is_deeply($doc->blocks(), $defblocks, 'blocks() returns DEFBLOCKS hashref');
     is($doc->variables(), $vars_hash, 'variables() returns VARIABLES hashref');
 }
 
@@ -189,4 +189,87 @@ my $dir = -d 't' ? 't/test' : 'test';
     ok(!$doc->{ _HOT }, '_HOT is false initially');
     $doc->{ _HOT } = 1;
     ok($doc->{ _HOT }, '_HOT can be set to simulate in-progress processing');
+}
+
+#------------------------------------------------------------------------
+# a document keeps its BLOCK table to itself: the provider caches the
+# document and every request shares it, so whatever a caller (possibly
+# another template) does with the result of blocks(), with an AUTOLOAD
+# accessor or with process() must leave the document's BLOCKs as they were
+#------------------------------------------------------------------------
+
+{
+    package My::Context;
+    sub new   { bless { }, shift }
+    sub visit { $_[0]->{ visited } = $_[2] }
+    sub leave { }
+}
+
+{
+    my $doc = Template::Document->new({
+        BLOCK     => sub { return 'main' },
+        DEFBLOCKS => { nav => sub { return 'nav' } },
+        METADATA  => { name => 'private_test' },
+    });
+
+    $doc->blocks->{ nav } = sub { return 'changed' };
+    $doc->blocks->{ new } = sub { return 'added' };
+    is_deeply([ keys %{ $doc->blocks } ], [ 'nav' ], 'blocks() copy does not add to document');
+    is($doc->blocks->{ nav }->(), 'nav', 'blocks() copy does not change document');
+
+    foreach my $method (qw( _DEFBLOCKS _BLOCK _HOT )) {
+        is($doc->$method(), undef, "AUTOLOAD does not return $method");
+    }
+    is($doc->${ \'Template::Document::_DEFBLOCKS' }(), undef,
+        'AUTOLOAD does not return _DEFBLOCKS by qualified name');
+
+    my $context = My::Context->new;
+    is($doc->process($context), 'main', 'process() with a context object');
+    is(ref $context->{ visited }, 'HASH', 'process() passes BLOCK table to visit()');
+    %{ $context->{ visited } } = ();
+    is_deeply([ keys %{ $doc->blocks } ], [ 'nav' ], 'process() passes a copy to visit()');
+}
+
+foreach my $stash ($Template::Config::STASH, 'Template::Stash') {
+    local $Template::Config::STASH = $stash;
+    my $tmpdir = tempdir(CLEANUP => 1);
+    my %files  = (
+        nav    => 'nav',
+        header => '[% BLOCK logo %]logo[% END; INCLUDE logo %]:[% INCLUDE nav %]',
+    );
+    foreach my $name (keys %files) {
+        open(my $fh, '>', "$tmpdir/$name") || die "$tmpdir/$name: $!";
+        print $fh $files{ $name };
+        close($fh);
+    }
+
+    # a VIEW gives each of these the cached 'header' document, whose
+    # BLOCK table it then tries to change
+    my %attacks = (
+        assign    => q{[% h.blocks.nav = template %]},
+        import    => q{[% CALL h.blocks.import({ nav => template, logo => template }) %]},
+        delete    => q{[% CALL h.blocks.delete('logo') %]},
+        private   => q{[% m = ':_DEFBLOCKS'; h.$m.nav = template %]},
+        qualified => q{[% m = 'Template::Document::_DEFBLOCKS'; h.$m.nav = template %]},
+        process   => q{[% VIEW w view_prefix='vis' item='nav'; END;
+                          TRY; h.process(w); CATCH; END %]},
+    );
+
+    foreach my $name (sort keys %attacks) {
+        my $tt = Template->new({ INCLUDE_PATH => $tmpdir, LOAD_PLUGINS => [ ] });
+        my $output = '';
+        $tt->process(\"[% VIEW v; END; h = v.template('header') %]$attacks{ $name }", { }, \$output);
+        $output = '';
+        $tt->process('header', { }, \$output) || diag $tt->error;
+        is($output, 'logo:nav', "$stash: cached document is not altered ($name)");
+    }
+}
+
+# a template that is PROCESSed must go on exporting its BLOCKs to the caller
+{
+    my $tt = Template->new({ BLOCKS => { header => '[% BLOCK logo %]logo[% END %]head' } });
+    my $output = '';
+    ok($tt->process(\q{[% PROCESS header %]/[% INCLUDE logo %]}, { }, \$output),
+        'PROCESS template with BLOCK') || diag $tt->error;
+    is($output, 'head/logo', 'PROCESS still imports BLOCK definitions');
 }

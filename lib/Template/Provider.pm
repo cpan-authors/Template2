@@ -53,9 +53,10 @@ use constant DATA    => 2;   # Compiled template
 use constant LOAD    => 3;   # mtime of template
 use constant NEXT    => 4;   # link to next item in cache linked list
 use constant STAT    => 5;   # Time last stat()ed
+use constant ISPATH  => 6;   # set when NAME is the path of a file loaded by _fetch()
 use constant MSWin32 => $^O eq 'MSWin32';
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 our $ERROR   = '';
 
@@ -68,6 +69,11 @@ our $STAT_TTL = 1 unless defined $STAT_TTL;
 # maximum number of directories in an INCLUDE_PATH, to prevent runaways
 our $MAX_DIRS = 64 unless defined $MAX_DIRS;
 
+# limits on the negative (NOTFOUND) cache: how many paths it may hold,
+# and the longest path (in characters) that is worth remembering
+our $MAX_NOTFOUND      = 10000 unless defined $MAX_NOTFOUND;
+our $MAX_NOTFOUND_PATH = 1024 unless defined $MAX_NOTFOUND_PATH;
+
 # UNICODE is supported in versions of Perl from 5.007 onwards
 our $UNICODE = $] > 5.007 ? 1 : 0;
 
@@ -79,8 +85,12 @@ my $boms = [
     'UTF-16LE' => "\x{ff}\x{fe}",
 ];
 
-# regex to match relative paths
-our $RELATIVE_PATH = qr[(?:^|/)\.+/];
+# regex to match relative paths: '\' is a separator too where the platform
+# says so, and Win32 also has drive-relative names such as 'C:foo'
+our $RELATIVE_PATH
+    = MSWin32                            ? qr{(?:^|[/\\])\.+[/\\]|^[a-zA-Z]:(?![/\\])}
+    : $^O =~ /^(?:cygwin|msys|os2|dos)$/ ? qr{(?:^|[/\\])\.+[/\\]}
+    :                                      qr[(?:^|/)\.+/];
 
 #========================================================================
 #                         -- PUBLIC METHODS --
@@ -179,6 +189,8 @@ sub store {
 sub load {
     my ($self, $name) = @_;
     my ($data, $error);
+    # read an object name with overloaded "" once: the name checked is the name opened
+    $name = "$name" if ref $name;
     my $path = $name;
 
     if (File::Spec->file_name_is_absolute($name)) {
@@ -370,6 +382,7 @@ sub _init {
             next if ref $dir;
             my $wdir = $dir;
             $wdir =~ tr[:][]d if MSWin32;
+            $wdir = $self->_compile_dir_path($wdir);
             {
                 no warnings 'syntax';
                 $wdir = each %{ { $wdir => undef } } if ${^TAINT};    #untaint
@@ -458,7 +471,7 @@ sub _fetch {
         my $compiled_template = $self->_load_compiled( $self->_compiled_filename($name) );
 
         # Store and return the compiled template
-        return $self->store( $name, $compiled_template, $template_mtime ) if $compiled_template;
+        return $self->_store_path( $name, $compiled_template, $template_mtime ) if $compiled_template;
 
         # Problem loading compiled template:
         # warn and continue to fetch source template
@@ -469,8 +482,17 @@ sub _fetch {
     ($template, $error) = $self->_load($name, $t_name);
 
     if ($error) {
-        # Template could not be fetched.  Add to the negative/notfound cache.
-        $self->{ NOTFOUND }->{ $name } = time;
+        # Template could not be fetched.  Add to the negative/notfound cache,
+        # emptied first when full so it cannot grow with each missing name.
+        if (length $name <= $MAX_NOTFOUND_PATH) {
+            my $notfound = $self->{ NOTFOUND };
+            %$notfound = () if keys %$notfound >= $MAX_NOTFOUND;
+            $notfound->{ $name } = time;
+        }
+
+        # forget the compiled filename that _compiled_is_current() cached
+        delete $self->{ COMPILEDPATH }->{ $name };
+
         return ( $template, $error );
     }
 
@@ -483,8 +505,24 @@ sub _fetch {
     }
     else {
         # Store compiled template and return it
-        return $self->store($name, $template->{data}) ;
+        return $self->_store_path($name, $template->{data}) ;
     }
+}
+
+
+#------------------------------------------------------------------------
+# _store_path($path, $data, $mtime)
+#
+# Stores a template _fetch() loaded from the file $path and flags its
+# slot as keyed by a file path, which _fetch_path() does not serve by name.
+#------------------------------------------------------------------------
+
+sub _store_path {
+    my ($self, $path, @args) = @_;
+    my $data = $self->store($path, @args);
+    my $slot = $self->{ LOOKUP }->{ $path };
+    $slot->[ ISPATH ] = 1 if $slot;
+    return $data;
 }
 
 
@@ -502,9 +540,11 @@ sub _fetch_path {
 
     $self->debug("_fetch_path($name)") if $self->{ DEBUG };
 
-    # the template may have been stored using a non-filename name
-    # so look for the plain name in the cache first
-    if ((my $slot = $self->{ LOOKUP }->{ $name })) {
+    # the template may have been stored using a non-filename name so look
+    # for the plain name in the cache first; a slot keyed by a file path is
+    # reached only through the INCLUDE_PATH search below
+    my $slot = $self->{ LOOKUP }->{ $name };
+    if ($slot && ! $slot->[ ISPATH ]) {
         # cached entry exists, so refresh slot and extract data
         my ($data, $error) = $self->_refresh($slot);
 
@@ -552,12 +592,28 @@ sub _compiled_filename {
     $path = $file;
     $path or die "invalid filename: $path";
     $path =~ tr[:][]d if MSWin32;
-
+    $path = $self->_compile_dir_path($path) if length $compdir;
 
     $compiled = "$path$compext";
     $self->{ COMPILEDPATH }{$file} = $compiled = File::Spec->catfile($compdir, $compiled) if length $compdir;
 
     return $compiled;
+}
+
+#------------------------------------------------------------------------
+# _compile_dir_path($path)
+#
+# Escapes '%' as '%25', then each '..' element as '%2E%2E', so that
+# $path appended to COMPILE_DIR stays below it.
+#------------------------------------------------------------------------
+
+sub _compile_dir_path {
+    my ($self, $path) = @_;
+
+    $path =~ s/%/%25/g;
+    $path =~ s{(^|[\\/])\.\.(?=[\\/]|\z)}{$1%2E%2E}g;
+
+    return $path;
 }
 
 sub _load_compiled {

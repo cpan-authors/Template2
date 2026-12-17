@@ -23,7 +23,7 @@ use strict;
 use warnings;
 use Template::Exception;
 
-our $VERSION   = '3.106';
+our $VERSION   = '3.107';
 our $MONAD     = 'Template::Monad::Assert';
 our $EXCEPTION = 'Template::Exception';
 our $AUTOLOAD;
@@ -32,8 +32,13 @@ sub load {
     my $class   = shift;
     my $context = shift;
     my $stash   = $context->stash;
+
+    # the vmethods outlive this request, so each monad gets a fresh empty
+    # stash of the same class and flags, not the request's localised stash
+    my $type    = ref $stash;
+    my $flags   = { map { ($_ => $stash->{ $_ }) } qw( _STRICT _DEBUG ) };
     my $vmethod = sub {
-        $MONAD->new($stash, shift);
+        $MONAD->new($type->new($flags), shift);
     };
 
     # define .assert vmethods for hash and list objects

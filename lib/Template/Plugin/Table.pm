@@ -24,7 +24,7 @@ use warnings;
 use base 'Template::Plugin';
 use Scalar::Util 'blessed';
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $AUTOLOAD;
 
 

@@ -46,7 +46,7 @@ use constant ACCEPT   => 1;
 use constant ERROR    => 2;
 use constant ABORT    => 3;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 our $ERROR   = '';
 
@@ -173,6 +173,10 @@ sub new {
                                     | Template::Constants::DEBUG_FLAGS );
         $self->{ DEBUG_DIRS } = $DEBUG & Template::Constants::DEBUG_DIRS;
     }
+
+    # DEBUG on/off directives flip DEBUG_DIRS while templates are parsed, so
+    # keep a fixed note of whether the configuration enabled them at all
+    $self->{ ALLOW_DEBUG_DIRS } = $self->{ DEBUG_DIRS };
 
     $grammar = $self->{ GRAMMAR } ||= do {
         require Template::Grammar;
@@ -346,6 +350,9 @@ sub parse {
     my $metadata  = $self->{ METADATA  } = [ ];
     my $variables = $self->{ VARIABLES } = { };
     $self->{ DEFBLOCKS } = [ ];
+
+    # a template that failed to parse may have left blocks open
+    $self->{ IN_BLOCK } = [ ];
 
     $self->{ _ERROR } = '';
 
@@ -677,6 +684,10 @@ sub tokenise_directive {
             }
             else {
                 $type = 'LITERAL';
+                # 'a\' with no later quote ends on the escaped quote, leaving
+                # an unpaired final backslash that would escape the closing
+                # quote in the generated Perl: pair it up
+                $token .= '\\' if $token =~ /(?<!\\)(?:\\\\)*\\\z/;
                 $token = "'$token'";
             }
         }
@@ -810,6 +821,8 @@ sub location {
         || '(unknown template)';
     $line =~ s/\-.*$//; # might be 'n-n'
     $line ||= 1;
+    # a line break would end the #line comment and run the rest as Perl
+    $file =~ tr/\r\n/  /;
     return "#line $line \"$file\"\n";
 }
 
@@ -885,8 +898,8 @@ sub _parse {
                             # pending list to simulate a DEBUG directive like so:
                             # [% DEBUG msg line='20' text='INCLUDE foo' %]
                             # - - - - - - - - - - - - - - - - - - - - - - - - -
-                            my $dtext = $text;
-                            $dtext =~ s[(['\\])][\\$1]g;
+                            my $dtext = Template::Directive::_squote($text);
+                            my $dfile = Template::Directive::_squote($info->{ name } // '');
                             unshift(@$tokens,
                                     DEBUG   => 'DEBUG',
                                     IDENT   => 'msg',
@@ -895,10 +908,10 @@ sub _parse {
                                     LITERAL => "'$line'",
                                     IDENT   => 'text',
                                     ASSIGN  => '=',
-                                    LITERAL => "'$dtext'",
+                                    LITERAL => $dtext,
                                     IDENT   => 'file',
                                     ASSIGN  => '=',
-                                    LITERAL => "'$info->{ name }'",
+                                    LITERAL => $dfile,
                                     (';') x 2,
                                     @$token,
                                     (';') x 2);

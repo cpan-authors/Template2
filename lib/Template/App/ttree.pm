@@ -28,7 +28,7 @@ use strict;
 use warnings;
 use base 'Template::Base';
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 
 use Template;
 use AppConfig qw( :expand );
@@ -568,7 +568,18 @@ sub process_file {
     # check against link list
     if ($link_file) {
         unless ($dryrun) {
-            if (link($absfile, $dest) == 1) {
+            # never write through a symbolic link left in the destination
+            if (-l $dest) {
+                unlink($dest) or die red("Could not remove symbolic link ($dest) : $!\n");
+            }
+
+            # a symlinked source is not linked (its relative target could leave
+            # the destination tree): $copy_file stays set so its target is copied
+            if (-l $absfile) {
+                $self->emit_log( yellow( sprintf "  - %-32s (symbolic link, not linked)\n", $file ) )
+                    if $verbose > 1;
+            }
+            elsif (link($absfile, $dest) == 1) {
                 $copy_file = 0;
             }
             else {
@@ -591,8 +602,11 @@ sub process_file {
             copy($absfile, $dest) or die red("Could not copy ($absfile to $dest) : $!\n");
 
             if ($preserve) {
-                chown($uid, $gid, $dest) || $self->emit_warn( red("chown($dest): $!\n") );
-                chmod($mode, $dest) || $self->emit_warn( red("chmod($dest): $!\n") );
+                # setuid, setgid and sticky are kept only when the owner was
+                # copied too; otherwise they would apply to the operator's uid
+                my $owned = chown($uid, $gid, $dest);
+                $self->emit_warn( red("chown($dest): $!\n") ) unless $owned;
+                chmod($owned ? $mode & 07777 : $mode & 0777, $dest) || $self->emit_warn( red("chmod($dest): $!\n") );
             }
         }
 
@@ -617,8 +631,10 @@ sub process_file {
             || $self->emit_log(red("  ! "), $template->error(), "\n");
 
         if ($preserve) {
-            chown($uid, $gid, $dest) || $self->emit_warn( red("chown($dest): $!\n") );
-            chmod($mode, $dest) || $self->emit_warn( red("chmod($dest): $!\n") );
+            # special mode bits only when the owner was copied too (see above)
+            my $owned = chown($uid, $gid, $dest);
+            $self->emit_warn( red("chown($dest): $!\n") ) unless $owned;
+            chmod($owned ? $mode & 07777 : $mode & 0777, $dest) || $self->emit_warn( red("chmod($dest): $!\n") );
         }
     }
 }

@@ -223,7 +223,10 @@ The C<ignore>, C<copy>, C<link> and C<accept> options are used to
 specify Perl regexen to filter file names. Files that match any of the
 C<ignore> options will not be processed. Remaining files that match
 any of the C<copy> or C<link> regexen will be copied or linked to the
-destination directory. Files that reside in any of the C<copy_dir>
+destination directory. A file that matches a C<link> regex but is itself
+a symbolic link is not linked: the file that it refers to is copied
+instead. A symbolic link found in the destination directory in place of
+a file to be linked is removed. Files that reside in any of the C<copy_dir>
  directories are also copied. Remaining files that then match any of the
 C<accept> criteria are then processed via the Template Toolkit. If no
 C<accept> parameter is specified then all files will be accepted for

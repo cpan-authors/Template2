@@ -30,7 +30,7 @@ use Scalar::Util 'blessed';
 
 use constant EXCEPTION => 'Template::Exception';
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 our $ERROR   = '';
 
@@ -46,8 +46,9 @@ our $ERROR   = '';
 # PRE_PROCESS and POST_PROCESS templates and an ERROR hash which names
 # templates to be substituted for the main template document in case of
 # error.  Each service invocation begins by resetting the state of the
-# context object via a call to reset().  The AUTO_RESET option may be set
-# to 0 (default: 1) to bypass this step.
+# context object via a call to reset().  Filter aliases that templates
+# define during the invocation are dropped again when it ends.  The
+# AUTO_RESET option may be set to 0 (default: 1) to bypass both steps.
 #------------------------------------------------------------------------
 
 sub process {
@@ -65,6 +66,10 @@ sub process {
     $context->reset()
         if $self->{ AUTO_RESET };
 
+    # filter aliases a template defines end with this request
+    local $context->{ FILTER_CACHE } = { %{ $context->{ FILTER_CACHE } || { } } }
+        if $self->{ AUTO_RESET };
+
     # pre-request compiled template from context so that we can alias it
     # in the stash for pre-processed templates to reference
     eval { $template = $context->template($template) };
@@ -77,6 +82,7 @@ sub process {
     # TODO: change this to C<||=> so we can use a template parameter
     $params->{ template } = $template
         unless ref $template eq 'CODE';
+    my $stash = $context->stash;
     $context->localise($params);
 
     SERVICE: {
@@ -123,7 +129,9 @@ sub process {
         last SERVICE if ($error = $@);
     }
 
-    $context->delocalise();
+    # end on the stash this request started on, whatever the template left
+    eval { $context->delocalise(); 1 } or $error ||= $@;
+    $context->{ STASH } = $stash;
     delete $params->{ template };
 
     if ($error) {

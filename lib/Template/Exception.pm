@@ -26,7 +26,7 @@ use constant INFO  => 1;
 use constant TEXT  => 2;
 use overload q|""| => "as_string", fallback => 1;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 
 
 #------------------------------------------------------------------------
@@ -124,17 +124,22 @@ sub as_string {
 sub select_handler {
     my ($self, @options) = @_;
     my $type = $self->[ TYPE ];
-    my %hlut;
-    @hlut{ @options } = (1) x @options;
+    my $handler;
 
-    while ($type) {
-        return $type if $hlut{ $type };
+    return undef unless $type;
 
-        # strip .element from the end of the exception type to find a
-        # more generic handler
-        $type =~ s/\.?[^\.]*$//;
+    # a candidate matches the type itself or a parent (the type cut at a
+    # dot); comparing prefixes keeps the cost linear in the type length
+    foreach my $option (@options) {
+        next unless $option;
+        next unless $type eq $option
+            || substr($type, 0, length($option) + 1) eq "$option.";
+
+        # all matches start the same type: the longest is the closest
+        $handler = $option
+            if ! defined $handler || length $option > length $handler;
     }
-    return undef;
+    return $handler;
 }
 
 1;

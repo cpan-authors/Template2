@@ -24,9 +24,16 @@ use Template::Stash::Context;
 use Template::Test;
 $^W = 1;
 
+package MyObject;
+sub new  { bless { name => $_[1] }, $_[0] }
+sub name { my $self = shift; $self->{ name } = shift if @_; $self->{ name } }
+
+package main;
+
 my $count = 20;
 my $data = {
     foo => 10,
+    obj => MyObject->new('first'),
     bar => {
 	baz => 20,
     },
@@ -107,3 +114,45 @@ NEW
 -- expect --
 original
 
+-- test --
+-- name _CLASS as a macro argument does not open objects as hashes --
+[% VIEW v; END;
+   MACRO read_view  BLOCK; TRY; v.keys.size;       CATCH; 'refused'; END; END;
+   MACRO write_view BLOCK; TRY; v.prefix = 'new/'; CATCH; 'refused'; END; END;
+   read_view(_CLASS = 'Template::View');
+   ' ';
+   write_view(_CLASS = 'Template::View');
+%]
+-- expect --
+refused refused
+
+-- test --
+-- name _CLASS imported in a macro does not open objects as hashes --
+[% VIEW v; END;
+   MACRO read_view BLOCK;
+     import({ '_CLASS' => 'Template::View' });
+     TRY; v.keys.size; CATCH; 'refused'; END;
+   END;
+   read_view;
+%]
+-- expect --
+refused
+
+-- test --
+-- name assign to object method --
+[% obj.name = 'second'; obj.name %]
+-- expect --
+second
+
+-- test --
+-- name string is not a class name --
+[% class = 'Template::Document';
+   TRY;
+     class.new = { 'BLOCK' => 'die "evaluated\n"' };
+     'called';
+   CATCH;
+     error.info;
+   END
+%]
+-- expect --
+don't know how to assign to [Template::Document].[new]

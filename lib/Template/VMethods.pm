@@ -23,7 +23,7 @@ use warnings;
 use Scalar::Util qw( blessed looks_like_number );
 use Template::Filters;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 
 our $ROOT_VMETHODS = {
@@ -107,7 +107,24 @@ our $LIST_VMETHODS = {
 # Template::Stash needs the above, so defer loading this module
 # until they are defined.
 require Template::Stash;
-our $PRIVATE = $Template::Stash::PRIVATE;
+
+# alias of $Template::Stash::PRIVATE, kept for compatibility
+our $PRIVATE;
+*PRIVATE = \$Template::Stash::PRIVATE;
+
+# true if $name is a private member name; the pattern is read at call time
+sub _private {
+    my $name    = shift;
+    my $private = $Template::Stash::PRIVATE;
+    return $private && defined $name && $name =~ /$private/;
+}
+
+# a plain hash as it is; for an object, a copy of its public members only
+sub _hash_public {
+    my $hash = shift;
+    return $hash unless blessed $hash && $Template::Stash::PRIVATE;
+    return { map { $_ => $hash->{ $_ } } grep { ! _private($_) } keys %$hash };
+}
 
 #========================================================================
 # root virtual methods
@@ -320,6 +337,8 @@ sub text_split {
 sub text_chunk {
     my ($string, $size) = @_;
     my @list;
+    # the size goes into a regex quantifier: reduce it to a plain integer
+    $size = looks_like_number($size) ? int($size) : 0;
     $size ||= 1;
     if ($size < 0) {
         # sexeger!  It's faster to reverse the string, search
@@ -378,8 +397,9 @@ sub text_dquote {
 
 sub hash_item {
     my ($hash, $item) = @_;
-    $item //= '';
-    return if $PRIVATE && $item =~ /$PRIVATE/;
+    # stringify the key once, so the key checked is the key read
+    $item = defined $item ? "$item" : '';
+    return if _private($item);
     $hash->{ $item };
 }
 
@@ -388,7 +408,7 @@ sub hash_hash {
 }
 
 sub hash_size {
-    scalar keys %{$_[0]};
+    scalar keys %{ _hash_public($_[0]) };
 }
 
 sub hash_empty {
@@ -397,31 +417,33 @@ sub hash_empty {
 
 sub hash_each {
     # this will be changed in TT3 to do what hash_pairs() does
-    [ %{ $_[0] } ];
+    [ %{ _hash_public($_[0]) } ];
 }
 
 sub hash_keys {
-    [ keys   %{ $_[0] } ];
+    [ keys   %{ _hash_public($_[0]) } ];
 }
 
 sub hash_values {
-    [ values %{ $_[0] } ];
+    [ values %{ _hash_public($_[0]) } ];
 }
 
 sub hash_items {
-    [ %{ $_[0] } ];
+    [ %{ _hash_public($_[0]) } ];
 }
 
 sub hash_pairs {
+    my $hash = _hash_public($_[0]);
     [ map {
-        { key => $_ , value => $_[0]->{ $_ } }
+        { key => $_ , value => $hash->{ $_ } }
       }
-      sort keys %{ $_[0] }
+      sort keys %$hash
     ];
 }
 
 sub hash_list {
     my ($hash, $what) = @_;
+    $hash = _hash_public($hash);
     $what ||= '';
     return ($what eq 'keys')   ? [   keys %$hash ]
         :  ($what eq 'values') ? [ values %$hash ]
@@ -436,37 +458,51 @@ sub hash_list {
 }
 
 sub hash_exists {
-    exists $_[0]->{ $_[1] };
+    my ($hash, $item) = @_;
+    $item = defined $item ? "$item" : '';
+    return ! _private($item) && exists $hash->{ $item };
 }
 
 sub hash_defined {
     # return the item requested, or 1 if no argument
     # to indicate that the hash itself is defined
     my $hash = shift;
-    return @_ ? defined $hash->{ $_[0] } : 1;
+    return 1 unless @_;
+    my $item = defined $_[0] ? "$_[0]" : '';
+    return ! _private($item) && defined $hash->{ $item };
 }
 
 sub hash_delete {
     my $hash = shift;
-    delete $hash->{ $_ } for @_;
+    # stringify each key once, so the key checked is the key deleted
+    delete $hash->{ $_ } for grep { ! _private($_) } map { defined $_ ? "$_" : '' } @_;
 }
 
 sub hash_import {
     my ($hash, $imp) = @_;
     if (ref $imp eq 'HASH') {
-        @$hash{ keys %$imp } = values %$imp;
+        if (blessed $hash && $hash->isa('Template::Stash')) {
+            # the stash copies the data itself, keeping its own members
+            $hash->_merge($imp);
+        }
+        else {
+            # an object keeps its private members
+            my @keys = blessed $hash ? grep { ! _private($_) } keys %$imp
+                                     : keys %$imp;
+            @$hash{ @keys } = @$imp{ @keys };
+        }
     }
     return '';
 }
 
 sub hash_sort {
-    my ($hash) = @_;
-    [ sort { lc $hash->{$a} cmp lc $hash->{$b} } (keys %$hash) ];
+    my %copy = %{ _hash_public($_[0]) };    # private copy, see list_sort()
+    [ sort { lc $copy{$a} cmp lc $copy{$b} } (keys %copy) ];
 }
 
 sub hash_nsort {
-    my ($hash) = @_;
-    [ sort { $hash->{$a} <=> $hash->{$b} } (keys %$hash) ];
+    my %copy = %{ _hash_public($_[0]) };    # private copy, see list_sort()
+    [ sort { $copy{$a} <=> $copy{$b} } (keys %copy) ];
 }
 
 
@@ -490,7 +526,8 @@ sub list_hash {
         return { map { ($n++, $_) } @$list };
     }
     no warnings;
-    return { @$list };
+    my @items = @$list;                     # private copy, see list_sort()
+    return { @items };
 }
 
 sub list_push {
@@ -543,13 +580,18 @@ sub list_defined {
 sub list_first {
     my $list = shift;
     return $list->[0] unless @_;
-    return [ @$list[0..$_[0]-1] ];
+    my $n = shift || 0;
+    $n = @$list if $n > @$list;             # can't return more than we have
+    return [ @$list[0..$n-1] ];
 }
 
 sub list_last {
     my $list = shift;
     return $list->[-1] unless @_;
-    return [ @$list[-$_[0]..-1] ];
+    my $n = shift || 0;
+    $n = @$list if $n > @$list;             # can't return more than we have
+    $n = 0      if $n < 0;                  # -$n is the start of the range
+    return [ @$list[-$n..-1] ];
 }
 
 sub list_reverse {
@@ -560,12 +602,14 @@ sub list_reverse {
 sub list_grep {
     my ($list, $pattern) = @_;
     $pattern = '' unless defined $pattern;
-    return [ grep /$pattern/, @$list ];
+    my @items = @$list;                     # private copy, see list_sort()
+    return [ grep /$pattern/, @items ];
 }
 
 sub list_join {
     my ($list, $joint) = @_;
-    join($joint // ' ', map { $_ // '' } @$list);
+    my @items = @$list;                     # private copy, see list_sort()
+    join($joint // ' ', map { $_ // '' } @items);
 }
 
 sub _list_sort_make_key {
@@ -573,10 +617,13 @@ sub _list_sort_make_key {
     my @keys;
 
     if (ref($item) eq 'HASH') {
-        @keys = map { $item->{ $_ } } @$fields;
+        @keys = map { _private($_) ? undef : $item->{ $_ } } @$fields;
     }
     elsif (blessed $item) {
-        @keys = map { $item->can($_) ? $item->$_() : $item } @$fields;
+        @keys = map {
+            ! _private($_) && ! Template::Stash::_qualified($_) && $item->can($_)
+                ? $item->$_() : $item
+        } @$fields;
     }
     else {
         @keys = $item;
@@ -590,22 +637,28 @@ sub _list_sort_make_key {
 sub list_sort {
     my ($list, @fields) = @_;
     return $list unless @$list > 1;         # no need to sort 1 item lists
+
+    # sort a private copy: reading an item may run template code that
+    # removes items from the list, and the Perl stack does not hold them
+    my @items = @$list;
+
     return [
         @fields                          # Schwartzian Transform
         ?   map  { $_->[0] }                # for case insensitivity
             sort { $a->[1] cmp $b->[1] }
             map  { [ $_, _list_sort_make_key($_, \@fields) ] }
-            @$list
+            @items
         :   map  { $_->[0] }
             sort { $a->[1] cmp $b->[1] }
             map  { [ $_, lc $_ ] }
-            @$list,
+            @items,
     ];
 }
 
 sub list_nsort {
     my ($list, @fields) = @_;
     return $list unless @$list > 1;     # no need to sort 1 item lists
+    my @items = @$list;                     # private copy, see list_sort()
 
     my $sort = sub {
         my $cmp;
@@ -627,12 +680,13 @@ sub list_nsort {
         $cmp;
     };
 
-    return [ sort $sort @{ $list } ];
+    return [ sort $sort @items ];
 }
 
 sub list_unique {
     my %u;
-    [ grep { ++$u{$_} == 1 } @{$_[0]} ];
+    my @items = @{$_[0]};                   # private copy, see list_sort()
+    [ grep { ++$u{$_} == 1 } @items ];
 }
 
 sub list_import {
@@ -652,6 +706,11 @@ sub list_slice {
     $to   //= $#$list;
     $from += @$list if $from < 0;
     $to   += @$list if $to   < 0;
+    # int() as the range operator would, and never a string range
+    ($from, $to) = (int($from), int($to));
+    $from  = 0       if $from < 0;          # clamp to the items that exist,
+    $to    = $#$list if $to   > $#$list;    # never pad the result with undef
+    return [ ] if $from > $to;
     return [ @$list[$from..$to] ];
 }
 

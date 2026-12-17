@@ -62,6 +62,23 @@ sub now_is_the_time_to_test_a_very_long_method_to_see_what_happens {
 }
 
 #-----------------------------------------------------------------------
+# hash based object with an AUTOLOAD that turns down every method, using
+# the wording of Perl's own "Can't locate object method" error, which
+# makes the stash fetch the hash item instead.  Perls older than 5.19
+# are matched on "Undefined subroutine", hence both in the one message.
+#-----------------------------------------------------------------------
+
+package AutoHashObject;
+our $AUTOLOAD;
+
+sub AUTOLOAD {
+    my $self = shift;
+    (my $name = $AUTOLOAD) =~ s/.*:://;
+    return if $name eq 'DESTROY';
+    die qq{Can't locate object method "$name" via package "AutoHashObject" (Undefined subroutine)\n};
+}
+
+#-----------------------------------------------------------------------
 # another object without overloaded comparison.
 # http://rt.cpan.org/Ticket/Display.html?id=24044
 #-----------------------------------------------------------------------
@@ -79,6 +96,47 @@ sub hello {
 sub compare_overload {
     die "Mayhem!";
 }
+
+#-----------------------------------------------------------------------
+# an object whose stringification deletes an entry from a given hash
+#-----------------------------------------------------------------------
+
+package Dropper;
+
+use overload ('""' => 'drop', fallback => 1);
+
+sub new {
+    my ($class, $hash, $item, $text) = @_;
+    bless { hash => $hash, item => $item, text => $text }, $class;
+}
+
+sub drop {
+    my $self = shift;
+    delete $self->{ hash }->{ $self->{ item } };
+    return $self->{ text };
+}
+
+#-----------------------------------------------------------------------
+# objects with an item that the method of that name (or an AUTOLOAD
+# method in its place) won't hand over: it dies, quoting its argument
+#-----------------------------------------------------------------------
+
+package GuardedObject;
+
+sub secret {
+    my ($self, $key) = @_;
+    die "denied: $key\n";
+}
+
+package AutoGuardedObject;
+
+sub AUTOLOAD {
+    my ($self, $key) = @_;
+    die "denied: $key\n";
+}
+
+sub DESTROY { }
+
 
 
 
@@ -103,6 +161,12 @@ my $data = {
     bop     => sub { return ( bless ({ name => 'an object' }, 'AnObject') ) }, 
     listobj => bless([10, 20, 30], 'ListObject'),
     hashobj => bless({ planet => 'World' }, 'HashObject'),
+    guarded => bless({ secret => 'a secret' }, 'GuardedObject'),
+    autoguarded => bless({ secret => 'a secret' }, 'AutoGuardedObject'),
+    missing => sub {
+        my ($name, $class) = @_;
+        return qq{Can't locate object method "$name" via package "$class"};
+    },
     cmp_ol  => CmpOverloadObject->new(),
     clean   => sub {
         my $error = shift;
@@ -111,12 +175,19 @@ my $data = {
     },
     correct => sub { die @_ },
     buggy   => Buggy->new(),
+    autoobj => bless({
+        a => bless({
+            b => bless({ c => 'sea' }, 'AutoHashObject'),
+        }, 'AutoHashObject'),
+    }, 'AutoHashObject'),
     str_eval_die => sub {
         # This is to test bug RT#47929
         eval "use No::Such::Module::Exists";
         return "str_eval_die returned";
     },
+    outer   => { inner => { a => 'A', b => 'B', c => 'C' } },
 };
+$data->{ dropkeys } = [ Dropper->new($data->{ outer }, 'inner', 'a'), 'b', 'c' ];
 
 my $stash = Template::Stash::XS->new($data);
 
@@ -133,6 +204,14 @@ match( $stash->get('baz(50).biz'), '<undef>' );   # args are ignored
 $stash->set( 'bar.buz' => 100 );
 match( $stash->get('bar.buz'), 100 );
 
+# when a method call fails and the hash item is fetched instead, the
+# Perl stack has to come back untouched; if each lookup took a slot,
+# the third in a row would cost the caller one of its own items (here
+# an element of the list that join is being given)
+match( $stash->get('autoobj.a.b.c'), 'sea' );
+match( join(',', 'one', 'two', 'three', $stash->get('autoobj.a.b.missing')),
+       'one,two,three,' );
+
 # test the dotop() method
 match( $stash->dotop({ foo => 10 }, 'foo'), 10 );
 
@@ -141,6 +220,7 @@ my $stash_dbg = Template::Stash::XS->new({ %$data, _DEBUG => 1 });
 my $ttlist = [
     'default' => Template->new( STASH => $stash ),
     'warn'    => Template->new( STASH => $stash_dbg ),
+    'perl'    => Template->new( STASH => $stash, EVAL_PERL => 1 ),
 ];
 
 test_expect(\*DATA, $ttlist, $data);
@@ -391,6 +471,21 @@ ERROR: undef error - Can't locate object method "no_such_method" via package "Ha
 -- expect --
 ERROR: undef error - Can't locate object method "this_method_does_not_exist" via package "HashObject"
 
+# an error that only quotes a missing method error is thrown on, whether
+# it comes from a method the class defines or from an AUTOLOAD method
+
+-- test --
+[% TRY; guarded.secret(missing('secret', 'GuardedObject'));
+   CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - denied: Can't locate object method "secret" via package "GuardedObject"
+
+-- test --
+[% TRY; autoguarded.secret(missing('secret', 'AutoGuardedObject'));
+   CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - denied: Can't locate object method "secret" via package "AutoGuardedObject"
+
 -- test --
 [% foo = { "one" = "bar" "" = "empty" } -%]
 foo is { [% FOREACH k IN foo.keys.sort %]"[% k %]" = "[% foo.$k %]" [% END %]}
@@ -406,6 +501,11 @@ setting foo.one to baz
 foo is { "" = "empty" "one" = "baz" }
 setting foo."" to quux
 foo is { "" = "full" "one" = "baz" }
+
+-- test --
+[% one = 1; two = 2; one _ two _ autoobj.a.b.missing _ autoobj.a.b.c %]
+-- expect --
+12sea
 
 
 # Exercise the object with the funky overloaded comparison
@@ -434,3 +534,136 @@ After
 -- expect --
 str_eval_die returned
 
+
+#------------------------------------------------------------------------
+# a hash or list in the middle of a dotted variable has to survive the
+# step that works on it, even if code run by that step takes it out of
+# the hash that was holding it
+#------------------------------------------------------------------------
+
+-- test --
+-- name join list deleted by code ref --
+[% MACRO drop BLOCK; CALL page.delete('tags'); 'b'; END;
+   page = { tags => [ 'a', \drop, 'c', 'd', 'e', 'f', 'g', 'h' ] };
+   page.tags.join('-') %]
+[% page.tags.defined ? 'still there' : 'gone' %]
+-- expect --
+a-b-c-d-e-f-g-h
+gone
+
+-- test --
+-- name join list overwritten by code ref --
+[% page = { };
+   page.tags = [ 'a', \page.import({ tags => 'b' }), 'c', 'd', 'e', 'f', 'g', 'h' ];
+   page.tags.join('-') %]
+[% page.tags %]
+-- expect --
+a--c-d-e-f-g-h
+b
+
+-- test --
+-- name slice hash deleted by key --
+[% outer.inner.$dropkeys.join('-') %]
+[% outer.inner.defined ? 'still there' : 'gone' %]
+-- expect --
+A-B-C
+gone
+
+#------------------------------------------------------------------------
+# The identifier that the stash resolves need not be a list made by the
+# compiled template: a list kept in a template variable can reach it from
+# Perl code (here a PERL block; the template's own ${x} passes a
+# string).  While it is being resolved the stash calls code (a macro, or
+# a variable reference among the items that join() goes through), and
+# that code can change the list or drop it.  Keys, arguments and argument
+# lists that were dropped or overwritten that way must not be used again.
+#------------------------------------------------------------------------
+
+-- test --
+-- use perl --
+[% MACRO drop_args BLOCK; x.3 = 0; END;
+   parts = [ \drop_args, 'end' ];
+   x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.3 %]
+-- expect --
+1234567890123456end 0
+
+-- test --
+[% MACRO drop_args BLOCK;
+     x.3 = 0;
+     filler = [ 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010 ];
+   END;
+   MACRO show_arg(arg) BLOCK; arg; END;
+   parts = [ \drop_args, \show_arg, 'end' ];
+   x = [ 'parts', 0, 'join', [ '-' ] ] -%]
+[% PERL %]print $stash->get($stash->get('x'));[% END %]
+-- expect --
+---end
+
+-- test --
+[% MACRO drop_joint BLOCK; x.3.0 = 0; END;
+   parts = [ \drop_joint, 'end' ];
+   x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.3.0 %]
+-- expect --
+1234567890123456end 0
+
+# the items of a hash slice are the hash's own values, which import()
+# assigns to in place: the first test does that to the joint, the second
+# to a key and to the reference to the argument list
+
+-- test --
+[% MACRO change_joint BLOCK; CALL h.import({ j => long.repeat(200) }); END;
+   long = 'B';
+   h = { j => 1234567890123456 };
+   k = [ 'j' ];
+   parts = [ \change_joint, 'end' ];
+   x = [ 'parts', 0, 'join', h.$k ] -%]
+[% PERL %]$stash->set('result', $stash->get($stash->get('x')));[% END -%]
+[% result.remove('B').remove('1234567890123456') %] [% h.j.length %]
+-- expect --
+end 200
+
+-- test --
+[% MACRO drop_args BLOCK; CALL h.import({ c => long.repeat(200), d => 0 }); END;
+   long = 'B';
+   h = { a => 'parts', b => 0, c => 'join', d => [ 1234567890123456 ] };
+   k = [ 'a', 'b', 'c', 'd' ];
+   parts = [ \drop_args, 'end' ];
+   x = h.$k -%]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% h.d %]
+-- expect --
+1234567890123456end 0
+
+# the stash's own import() assigns to x in place, and the list goes with it
+
+-- test --
+[% MACRO nothing BLOCK; END;
+   parts = [ \import({ x => 0 }), \nothing, 'end' ];
+   x = [ 'parts', 0, 'join', [ '-' ], 'length', 0 ] -%]
+[% PERL %]print $stash->get($stash->get('x'));[% END %] [% x %]
+-- expect --
+5 0
+
+-- test --
+[% x = [ 'h', 0, 'j', 0 ] -%]
+[% PERL %]$stash->set($stash->get('x'), 5);[% END -%]
+[% h.j %] [% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.join(',') %]
+-- expect --
+5 5 h,0,j,0
+
+-- test --
+[% MACRO drop_args BLOCK;
+     CALL h.import({ d => 0 });
+     filler = [ 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010 ];
+   END;
+   MACRO log_arg(arg) BLOCK; CALL log.push(arg); END;
+   log = [ ];
+   parts = [ \drop_args, \log_arg ];
+   h = { a => 'parts', b => 0, c => 'join', d => [ '-' ], e => 'n', f => 0 };
+   k = [ 'a', 'b', 'c', 'd', 'e', 'f' ];
+   x = h.$k -%]
+[% PERL %]$stash->set($stash->get('x'), $stash->set('x', 0));[% END -%]
+[% log.join %] [% h.d %]
+-- expect --
+- 0

@@ -42,6 +42,10 @@ sub present {
 		       sort keys %$self) . ' }';
 }
 
+sub _private {
+    return 'private method called';
+}
+
 sub reverse {
     my $self = shift;
     return '{ ' . join(', ', map { "$_ => $self->{ $_ }" } 
@@ -72,6 +76,10 @@ ok( $view );
 $view = $context->view( prefix => 'my' );
 ok( $view );
 match( $view->prefix(), 'my' );
+
+# _init() takes a plain hash of configuration only
+ok( ! defined $view->_init($view) );
+match( $view->error(), 'Invalid configuration for view' );
 
 my $config = {
     VIEWS => [
@@ -822,3 +830,94 @@ e: 10
 -%]
 -- expect --
 view error - Invalid base specified for view
+
+-- test --
+-- name quoted block name spanning lines --
+[% VIEW multi -%]
+[% BLOCK 'foo
+bar' %]multi-line name[% END -%]
+[% BLOCK '.die("block name run as Perl").
+' %]not this[% END -%]
+[% END -%]
+[% multi.include("foo\nbar") %]
+-- expect --
+multi-line name
+
+-- test --
+-- name quoted block name with quote and backslash --
+[% VIEW quoted -%]
+[% BLOCK 'it\'s' %]quote[% END -%]
+[% BLOCK 'back\\slash' %]backslash[% END -%]
+[% END -%]
+[% quoted.include("it's") %] [% quoted.include('back\\slash') %]
+-- expect --
+quote backslash
+
+-- test --
+-- name print() calls no private or qualified presenter method --
+[% VIEW v method='_private' notfound='nf'; BLOCK nf; 'not found'; END; END;
+   v.print(foo) %]
+[% VIEW v method='Foo::_private' notfound='nf'; BLOCK nf; 'not found'; END; END;
+   v.print(foo) %]
+[% VIEW v method='reverse'; END; v.print(foo) %]
+-- expect --
+not found
+not found
+{ pi => 3.14, e => 2.718 }
+
+-- test --
+-- name base must be a view --
+[%  VIEW foo; END;
+    TRY; VIEW bar base={ data => foo }; END; bar.data.keys.sort.join(', ');
+    CATCH; error; END
+%]
+[%  TRY; bar = foo.clone(base={ data => foo }); bar.base.data;
+    CATCH; error; END
+%]
+[%  TRY; VIEW bar; view.base({ data => foo }); END; bar.base.data;
+    CATCH; error; END
+-%]
+-- expect --
+view error - Invalid base specified for view
+view error - Invalid base specified for view
+view error - invalid value for view config item: base
+
+-- test --
+-- name map, blocks and data must be plain hashes --
+[%  VIEW foo; END;
+    TRY; VIEW bar map=foo; END; bar.map.keys.sort.join(', ');
+    CATCH; error; END
+%]
+[%  TRY; VIEW bar blocks=foo; END; bar.template('_CONTEXT');
+    CATCH; error; END
+%]
+[%  TRY; bar = foo.clone(map=foo); bar.map.keys.sort.join(', ');
+    CATCH; error; END
+%]
+[%  TRY; VIEW bar; view.map(foo); END; bar.clone.map.keys.sort.join(', ');
+    CATCH; error; END
+%]
+[%  TRY; VIEW bar; view.data(foo); END; bar.clone.data.keys.sort.join(', ');
+    CATCH; error; END
+-%]
+-- expect --
+view error - Invalid map specified for view
+view error - Invalid blocks specified for view
+view error - Invalid map specified for view
+view error - invalid value for view config item: map
+view error - invalid value for view config item: data
+
+-- test --
+-- name views and plain hashes are still accepted --
+[%  VIEW foo map={ TEXT => 'words' } pi=3.14; END;
+    VIEW bar base=foo e=2.718;
+        view.data({ pi => 3.142, e => view.e });
+        view.map({ TEXT => 'text' });
+    END;
+    baz = bar.clone(map={ ARRAY => 'items' }, base=foo, phi=1.618);
+-%]
+[% bar.data.keys.sort.join(', ') %] / [% bar.pi %] / [% bar.map.TEXT %]
+[% baz.data.keys.sort.join(', ') %] / [% baz.map.ARRAY %]
+-- expect --
+e, pi / 3.142 / text
+e, phi, pi / items

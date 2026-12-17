@@ -23,7 +23,7 @@ use strict;
 use warnings;
 use base 'Template::Plugin';
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 
 sub new {
     my ($class, $context, $filename, $params) = @_;
@@ -35,10 +35,18 @@ sub new {
     $params ||= { };
     $delim = $params->{'delim'} || ':';
     $delim = quotemeta($delim);
-    $encoding = defined $params->{'encoding'} ? ':encoding('.$params->{'encoding'}.')' : '';
+    $encoding = '';
 
     return $class->error("No filename specified")
         unless $filename;
+
+    # the encoding goes into the open() mode, so only a known encoding name
+    # is accepted and the layer is rebuilt from it
+    if (defined $params->{'encoding'}) {
+        require Template::Filters;
+        $encoding = Template::Filters::io_layers(":encoding($params->{'encoding'})")
+            || return $class->error("unknown encoding: $params->{'encoding'}");
+    }
 
     open(FD, '<'.$encoding, $filename)
         || return $class->error("$filename: $!");
@@ -116,7 +124,8 @@ least - in a future version it might also use the C<INCLUDE_PATH>).  An
 optional C<delim> parameter may also be provided to specify an alternate
 delimiter character.
 The optional C<encoding> parameter may be used to specify the input file
-encoding.
+encoding.  Its value has to be an encoding name, or an alias of one, that
+L<Encode> knows.
 
     [% USE userlist = datafile('/path/to/file/users')     %]
     [% USE things   = datafile('items', delim = '|') %]

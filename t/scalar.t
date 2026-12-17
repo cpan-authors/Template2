@@ -35,6 +35,10 @@ sub bar {
          :    'hash object method called in scalar context';
 }
 
+sub _secret {
+    return 'private method called';
+}
+
 package Template::Test::ListObject;
 
 sub new {
@@ -55,6 +59,8 @@ sub bar {
 package main;
 
 my $vars = { 
+    _secret   => 'private variable',
+    '.hidden' => 'private variable',
     hashobj => Template::Test::HashObject->new,
     listobj => Template::Test::ListObject->new,
     subref  => sub {
@@ -111,6 +117,35 @@ subroutine called in array context 10 20
 [% USE scalar; scalar.subref(30, 40) %]
 -- expect --
 subroutine called in scalar context 30 40
+
+-- test --
+-- name private stash members are not visible --
+[% USE scalar;
+   FOREACH name IN ['_PARENT', ':_PARENT', ':_secret', ':.hidden',
+                    'Template::Plugin::Scalar::_secret'];
+      TRY; "[$name: " _ scalar.$name _ "]"; CATCH; error; END;
+      "\n";
+   END
+-%]
+-- expect --
+[_PARENT: ]
+[:_PARENT: ]
+[:_secret: ]
+[:.hidden: ]
+[Template::Plugin::Scalar::_secret: ]
+
+-- test --
+-- name private object methods are not callable --
+[% USE scalar;
+   FOREACH name IN ['_secret', ':_secret', 'Template::Monad::Scalar::_secret'];
+      TRY; "[$name: " _ hashobj.scalar.$name _ "]"; CATCH; error; END;
+      "\n";
+   END
+-%]
+-- expect --
+[_secret: ]
+[:_secret: ]
+[Template::Monad::Scalar::_secret: ]
 
 -- test --
 -- name nonexistent method throws proper exception --

@@ -30,7 +30,7 @@ use Config ();
 
 use constant HAS_SETLOCALE => $Config::Config{d_setlocale};
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $FORMAT  = '%H:%M:%S %d-%b-%Y';    # default strftime() format
 our @LOCALE_SUFFIX = qw( .ISO8859-1 .ISO_8859-15 .US-ASCII .UTF-8 );
 
@@ -42,7 +42,7 @@ our @LOCALE_SUFFIX = qw( .ISO8859-1 .ISO_8859-15 .US-ASCII .UTF-8 );
 sub new {
     my ($class, $context, $params) = @_;
     bless {
-        $params ? %$params : ()
+        ref $params eq 'HASH' ? %$params : ()
     }, $class;
 }
 
@@ -163,19 +163,25 @@ sub format {
             ? &POSIX::setlocale(&POSIX::LC_ALL)
             : undef;
 
-        # some systems expect locales to have a particular suffix
-        for my $suffix ('', @LOCALE_SUFFIX) {
-            my $try_locale = $locale.$suffix;
-            my $setlocale = HAS_SETLOCALE
-                ? &POSIX::setlocale(&POSIX::LC_ALL, $try_locale)
-                : undef;
-            if (defined $setlocale && $try_locale eq $setlocale) {
-                $locale = $try_locale;
-                last;
+        # the locale switch affects the whole process, so an error from
+        # setlocale() or strftime() must not get past the restore below
+        eval {
+            # some systems expect locales to have a particular suffix
+            for my $suffix ('', @LOCALE_SUFFIX) {
+                my $try_locale = $locale.$suffix;
+                my $setlocale = HAS_SETLOCALE
+                    ? &POSIX::setlocale(&POSIX::LC_ALL, $try_locale)
+                    : undef;
+                if (defined $setlocale && $try_locale eq $setlocale) {
+                    $locale = $try_locale;
+                    last;
+                }
             }
-        }
-        $datestr = _strftime($format, @date);
+            $datestr = _strftime($format, @date);
+        };
+        my $error = $@;
         &POSIX::setlocale(&POSIX::LC_ALL, $old_locale) if HAS_SETLOCALE;
+        die $error if $error;
     }
     else {
         $datestr = _strftime($format, @date);

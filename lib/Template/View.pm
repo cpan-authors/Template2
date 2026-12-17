@@ -28,8 +28,10 @@ package Template::View;
 use strict;
 use warnings;
 use base 'Template::Base';
+use Scalar::Util ();    # no imports: a sub imported here is a view method
+use Template::Stash;
 
-our $VERSION  = '3.106';
+our $VERSION  = '3.107';
 our $DEBUG    = 0 unless defined $DEBUG;
 our @BASEARGS = qw( context );
 our $AUTOLOAD;
@@ -52,10 +54,19 @@ our $MAP = {
 
 sub _init {
     my ($self, $config) = @_;
+    return $self->error('Invalid configuration for view')
+        unless ref $config eq 'HASH';
 
     # move 'context' somewhere more private
     $self->{ _CONTEXT } = $self->{ context };
     delete $self->{ context };
+
+    # 'map' and 'blocks' must be unblessed hashes: an object would have its
+    # private members (_CONTEXT included) used as table entries
+    foreach my $arg (qw( map blocks )) {
+        return $self->error("Invalid $arg specified for view")
+            if $config->{ $arg } && ref $config->{ $arg } ne 'HASH';
+    }
 
     # generate table mapping object types to templates
     my $map = $config->{ map } || { };
@@ -83,9 +94,10 @@ sub _init {
         $self->{ $arg } = $config->{ $arg } || '';
     }
 
-    # check that any base specified is defined
+    # check that any base specified is a view: its data items are inherited
+    # below and template() delegates lookups to it
     return $self->error('Invalid base specified for view')
-        if exists $config->{ base } && ! $self->{ base };
+        if exists $config->{ base } && ! _is_view($self->{ base });
 
     # name of data item used by view()
     $self->{ item } = $config->{ item } || 'item';
@@ -114,6 +126,18 @@ sub _init {
     $self->{ SEALED } = 0;
 
     return $self;
+}
+
+
+#------------------------------------------------------------------------
+# _is_view($base)
+#
+# Private function (not a method): true if $base is a Template::View.
+#------------------------------------------------------------------------
+
+sub _is_view {
+    my $base = shift;
+    return Scalar::Util::blessed($base) && $base->isa(__PACKAGE__);
 }
 
 
@@ -151,6 +175,14 @@ sub clone {
     my $self   = shift;
     my $clone  = bless { %$self }, ref $self;
     my $config = ref $_[0] eq 'HASH' ? shift : { @_ };
+
+    # same rules as _init(): a new map is a plain hash, a new base a view
+    return $self->{ _CONTEXT }->throw(Template::Constants::ERROR_VIEW,
+                        'Invalid map specified for view')
+        if $config->{ map } && ref $config->{ map } ne 'HASH';
+    return $self->{ _CONTEXT }->throw(Template::Constants::ERROR_VIEW,
+                        'Invalid base specified for view')
+        if $config->{ base } && ! _is_view($config->{ base });
 
     # merge maps
     $clone->{ map } = {
@@ -226,7 +258,8 @@ sub print {
         elsif (! defined ($template = $map->{ $type })) {
             # no specific map entry for object, maybe it implements a
             # 'present' (or other) method?
-            if ( $method && UNIVERSAL::can($item, $method) ) {
+            if ( $method && $method =~ /^[A-Za-z]\w*\z/ && ! Template::Stash::_qualified($method)
+                 && UNIVERSAL::can($item, $method) ) {
                 $present = $item->$method($self);       ## call item method
                 # undef returned indicates error, note that we expect
                 # $item to have called error() on the view
@@ -424,6 +457,12 @@ sub AUTOLOAD {
         return $self->{ _CONTEXT }->throw(Template::Constants::ERROR_VIEW,
                             "cannot update config item in sealed view: $item")
             if @_ && $self->{ SEALED };
+        # a hash item ('map', 'data') only takes a plain hash and 'base'
+        # only a view (or nothing): clone() and derived views copy them
+        return $self->{ _CONTEXT }->throw(Template::Constants::ERROR_VIEW,
+                            "invalid value for view config item: $item")
+            if @_ && ( $item eq 'base' ? $_[0] && ! _is_view($_[0])
+                     : ref $self->{ $item } eq 'HASH' && ref $_[0] ne 'HASH' );
         $self->DEBUG("accessing item: $item\n") if $DEBUG;
         return @_ ? ($self->{ $item } = shift) : $self->{ $item };
     }

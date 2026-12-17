@@ -324,6 +324,22 @@ Hello World!
 <!-- Goodbye, cruel World -->
 
 -- test --
+# the alias defined above is gone in the next process() call (AUTO_RESET)
+[% TRY; "Goodbye, cruel World" FILTER comment; CATCH; error.info; END %]
+-- expect --
+comment: filter not found
+
+-- test --
+[% FILTER html = upper; END; "<b>bold</b>" | html %]
+-- expect --
+<B>BOLD</B>
+
+-- test --
+[% "<b>bold</b>" | html %]
+-- expect --
+&lt;b&gt;bold&lt;/b&gt;
+
+-- test --
 [% FILTER format %]
 Hello World!
 [% END %]
@@ -689,6 +705,20 @@ ERROR [% error.type %]: [% error.info %]
 -- expect --
 before
 after
+
+-- test --
+[% TRY -%]
+before
+[% FILTER redirect(outfile, binmode=':scalar(Template::Test::REDIRECTED)') -%]
+blah blah blah
+[% END -%]
+after
+[% CATCH -%]
+ERROR [% error.type %]: [% error.info %]
+[% END %]
+-- expect --
+before
+ERROR redirect: binmode layer is not supported: :scalar(Template::Test::REDIRECTED)
 
 -- test --
 [% PERL %]

@@ -24,7 +24,7 @@ use warnings;
 use Template::Exception;
 use Scalar::Util qw();
 
-our $VERSION   = '3.106';
+our $VERSION   = '3.107';
 our $MONAD     = 'Template::Monad::Scalar';
 our $EXCEPTION = 'Template::Exception';
 our $AUTOLOAD;
@@ -64,9 +64,10 @@ sub AUTOLOAD {
     $item =~ s/.*:://;
     return if $item eq 'DESTROY';
 
-    # lookup the named values
-    my $stash = $self->{ _CONTEXT }->stash;
-    my $value = $stash->{ $item };
+    # lookup the named values; the prefix strip above may uncover a private name
+    my $stash   = $self->{ _CONTEXT }->stash;
+    my $private = $Template::Stash::PRIVATE && $item =~ /$Template::Stash::PRIVATE/;
+    my $value   = $private ? undef : $stash->{ $item };
 
     if (! defined $value) {
         die $EXCEPTION->new( scalar => "undefined value for scalar call: $item" );
@@ -97,8 +98,9 @@ sub AUTOLOAD {
 
     my $method;
     if (Scalar::Util::blessed($this)) {
-        # lookup the method...
-        $method = $this->can($item)
+        # lookup the method, treating a private one as absent...
+        my $private = $Template::Stash::PRIVATE && $item =~ /$Template::Stash::PRIVATE/;
+        $method = ! $private && $this->can($item)
             || die $EXCEPTION->new( scalar => "no such method: $item" );
     }
     else {

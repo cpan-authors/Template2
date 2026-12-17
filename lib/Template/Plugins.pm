@@ -25,7 +25,7 @@ use warnings;
 use base 'Template::Base';
 use Template::Constants;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
 our $PLUGIN_BASE = 'Template::Plugin';
 our $STD_PLUGINS = {
@@ -85,6 +85,7 @@ our $STD_PLUGINS = {
 sub fetch {
     my ($self, $name, $args, $context) = @_;
     my ($factory, $plugin, $error);
+    $name = "$name" if ref $name;    # read an overloaded name once, before the PLUGINS lookup
 
     $self->debug("fetch($name, ",
                  defined $args ? ('[ ', join(', ', @$args), ' ]') : '<no args>', ', ',
@@ -94,12 +95,11 @@ sub fetch {
     # NOTE:
     # the $context ref gets passed as the first parameter to all regular
     # plugins, but not to those loaded via LOAD_PERL;  to hack around
-    # this until we have a better implementation, we pass the $args
-    # reference to _load() and let it unshift the first args in the
-    # LOAD_PERL case
+    # this until we have a better implementation, the factory closure
+    # which _load() returns in the LOAD_PERL case shifts it off again;
+    # the caller's $args is shared by every provider and is left unchanged
 
-    $args ||= [ ];
-    unshift @$args, $context;
+    my @params = ($context, $args ? @$args : ());
 
     $factory = $self->{ FACTORY }->{ $name } ||= do {
         ($factory, $error) = $self->_load($name, $context);
@@ -110,11 +110,11 @@ sub fetch {
     # call the new() method on the factory object or class name
     eval {
         if (ref $factory eq 'CODE') {
-            defined( $plugin = &$factory(@$args) )
+            defined( $plugin = &$factory(@params) )
                 || die "$name plugin failed\n";
         }
         else {
-            defined( $plugin = $factory->new(@$args) )
+            defined( $plugin = $factory->new(@params) )
                 || die "$name plugin failed: ", $factory->error(), "\n";
         }
     };

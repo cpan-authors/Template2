@@ -55,6 +55,27 @@ is( $namespace->ident([ 'constants', 0, "'col'", 0, "'back'", 0 ]), "'#ffffff'",
 is( $namespace->ident([ 'constants', 0, "'col'", 0, "'text'", 0 ]), "'#000000'", 
     'col.text match' );
 
+# the Perl source a value is folded to is a single-quoted string which
+# has to evaluate to that very value, quotes and backslashes included
+my $awkward = {
+    path  => 'C:\\templates\\',
+    unc   => '\\\\host\\share',
+    mixed => q{a\\'b\\\\'c'\\},
+    perl  => q{x\'.die('constant value evaluated as Perl');#},
+};
+my $awkward_ns = Template::Namespace::Constants->new( $awkward );
+ok( $awkward_ns, 'created awkward constants namespace' );
+
+foreach my $key (sort keys %$awkward) {
+    my $perl = $awkward_ns->ident([ 'constants', 0, "'$key'", 0 ]);
+    is( eval $perl, $awkward->{ $key }, "$key folded to equivalent Perl string" );
+}
+is( $awkward_ns->ident([ 'constants', 0, "'path'", 0 ]), q{'C:\\\\templates\\\\'},
+    'backslash escaped' );
+is( $awkward_ns->ident([ 'constants', 0, "'perl'", 0 ]),
+    q{'x\\\\\'.die(\'constant value evaluated as Perl\');#'},
+    'backslash and quote escaped' );
+
 my $factory = Template::Directive->new({
     NAMESPACE => {
         const => $namespace,
@@ -145,7 +166,20 @@ my $tt4 = Template->new({
 });
 ok( $tt4, 'created tt4' );
 
-my $engines = [ tt1 => $tt1, tt2 => $tt2, tt3 => $tt3, tt4 => $tt4 ];
+my $const5 = {
+    pi     => 3.14,
+    path   => 'C:\\templates\\',
+    perl   => q{x\'.die('constant value evaluated as Perl');#},
+    key    => q{it's a \\ key},
+    lookup => { q{it's a \\ key} => 'found' },
+};
+
+my $tt5 = Template->new({
+    CONSTANTS => $const5,
+});
+ok( $tt5, 'created tt5' );
+
+my $engines = [ tt1 => $tt1, tt2 => $tt2, tt3 => $tt3, tt4 => $tt4, tt5 => $tt5 ];
 
 my $vars = {
     col => {
@@ -266,3 +300,31 @@ alpha/beta
 [% FOREACH pair IN constants.nested; pair.join(':'); " " IF !loop.last; END %]
 -- expect --
 1:2 3:4
+
+-- test --
+-- use tt5 --
+-- name constant with backslashes --
+[% constants.path %]
+-- expect --
+C:\templates\
+
+-- test --
+-- use tt5 --
+-- name constant with backslash before quote --
+[% constants.perl %]
+-- expect --
+x\'.die('constant value evaluated as Perl');#
+
+-- test --
+-- use tt5 --
+-- name constant vmethod returning backslash before quote --
+[% constants.pi.replace('.+', 'x\\\'.die(q(vmethod result evaluated as Perl));#') %]
+-- expect --
+x\'.die(q(vmethod result evaluated as Perl));#
+
+-- test --
+-- use tt5 --
+-- name constant with backslash and quote as key --
+[% constants.lookup.${constants.key} %]
+-- expect --
+found

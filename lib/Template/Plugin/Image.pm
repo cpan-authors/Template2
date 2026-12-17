@@ -22,7 +22,7 @@ use base 'Template::Plugin';
 use Template::Exception;
 use File::Spec;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $AUTOLOAD;
 
 BEGIN {
@@ -128,7 +128,8 @@ sub init {
 sub attr {
     my $self = shift;
     my $size = $self->size();
-    return "width=\"$size->[0]\" height=\"$size->[1]\"";
+    my ($width, $height) = map { escape($_) } @$size[0, 1];
+    return "width=\"$width\" height=\"$height\"";
 }
 
 
@@ -157,7 +158,7 @@ sub tag {
     my $self = shift;
     my $options = ref $_[0] eq 'HASH' ? shift : { @_ };
 
-    my $tag = '<img src="' . $self->name() . '" ' . $self->attr();
+    my $tag = '<img src="' . escape( $self->name() ) . '" ' . $self->attr();
 
     # XHTML spec says that the alt attribute is mandatory, so who
     # are we to argue?
@@ -292,6 +293,11 @@ The C<tag> method returns a complete XHTML tag referencing the image.
 Typical output:
 
     <img src="foo.gif" width="60" height="20" alt="" />
+
+The image name, like every other attribute value, is HTML-escaped
+(C<&>, C<E<lt>>, C<E<gt>> and C<">) while the tag is built, so it
+should not be escaped beforehand.  The C<name> method is not affected
+and still returns the name exactly as it was given.
 
 You can provide any additional attributes that should be added to the
 XHTML tag.

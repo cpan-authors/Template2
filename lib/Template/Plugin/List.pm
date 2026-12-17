@@ -27,7 +27,7 @@ use overload
     q|""| => "text",
     fallback => 1;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $ERROR   = '';
 
 
@@ -83,7 +83,8 @@ sub hash {                              ### not sure about this one ###
 
 sub text {
     my $self = CORE::shift;
-    return CORE::join($self->{ joint }, @{ $self->{ list } });
+    my @items = @{ $self->{ list } };   # see list_sort() in Template::VMethods
+    return CORE::join($self->{ joint }, @items);
 }
 
 

@@ -24,9 +24,11 @@ use warnings;
 use base 'Template::Plugin';
 use Data::Dumper;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DEBUG   = 0 unless defined $DEBUG;
-our @DUMPER_ARGS = qw( Indent Pad Varname Purity Useqq Terse Freezer
+# Data::Dumper options a template may set; Freezer is excluded because
+# Data::Dumper calls it as a method on every object it dumps.
+our @DUMPER_ARGS = qw( Indent Pad Varname Purity Useqq Terse
                        Toaster Deepcopy Quotekeys Bless Maxdepth Sortkeys );
 our $AUTOLOAD;
 
@@ -47,7 +49,7 @@ sub new {
     }, $class;
 }
 
-sub get_dump_obj {
+sub dump {
     my $self = shift;
 
     my $dumper_obj = Data::Dumper->new( \@_ );
@@ -58,13 +60,14 @@ sub get_dump_obj {
         my $val = exists $params->{ lc $arg } ? $params->{ lc $arg }
                 :                               $params->{    $arg };
 
+        # Sortkeys is a flag only; a code reference is never handed over
+        $val = 1 if $arg eq 'Sortkeys' && ref $val;
+
         $dumper_obj->$arg( $val ) if defined $val;
     }
 
-    return $dumper_obj;
+    return scalar $dumper_obj->Dump();
 }
-
-sub dump { scalar shift->get_dump_obj( @_ )->Dump() }
 
 sub dump_html {
     my $self = shift;
@@ -112,7 +115,7 @@ As a standard plugin, you can also specify its name in lower case:
 The following L<Data::Dumper> options are supported as constructor arguments
 to affect the output generated:
 
-C<Indent>, C<Pad>, C<Varname>, C<Purity>, C<Useqq>, C<Terse>, C<Freezer>,
+C<Indent>, C<Pad>, C<Varname>, C<Purity>, C<Useqq>, C<Terse>,
 C<Toaster>, C<Deepcopy>, C<Quotekeys>, C<Bless>, C<Maxdepth>, C<Sortkeys>.
 
 See L<Data::Dumper> for further details on each option.
@@ -123,6 +126,12 @@ See L<Data::Dumper> for further details on each option.
 These options can also be specified in lower case.
 
     [% USE dumper(indent=0, pad="<br>") %]
+
+C<Sortkeys> is a flag only: a subroutine reference given for it counts as
+a true value and is never called.  The C<Freezer> option of L<Data::Dumper>
+is not supported.  With either of them L<Data::Dumper> would run code picked
+by the template on everything it dumps, and that includes objects and
+private members which are not meant to be in a template's hands.
 
 =head1 METHODS
 

@@ -24,9 +24,11 @@ use strict;
 use warnings;
 use base 'Template::Plugin';
 use Scalar::Util 'weaken', 'isweak';
+use Template::Constants;
+use Template::Exception;
 
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 our $DYNAMIC = 0 unless defined $DYNAMIC;
 
 
@@ -91,10 +93,13 @@ sub filter {
 }
 
 
+# Templates can call these directly, so only an unblessed hash or list is
+# merged; an object would otherwise be flattened with its private members.
+
 sub merge_config {
     my ($self, $newcfg) = @_;
     my $owncfg = $self->{ _CONFIG };
-    return $owncfg unless $newcfg;
+    return $owncfg unless ref $newcfg eq 'HASH';
     return { %$owncfg, %$newcfg };
 }
 
@@ -102,13 +107,21 @@ sub merge_config {
 sub merge_args {
     my ($self, $newargs) = @_;
     my $ownargs = $self->{ _ARGS };
-    return $ownargs unless $newargs;
+    return $ownargs unless ref $newargs eq 'ARRAY';
     return [ @$ownargs, @$newargs ];
 }
 
 
 sub install_filter {
     my ($self, $name) = @_;
+
+    # the installed filter outlives the request: only the plugin's own code
+    # may install it, never a template holding the plugin object
+    die Template::Exception->new(
+        Template::Constants::ERROR_PLUGIN,
+        'install_filter() can only be called by the filter plugin'
+    ) unless scalar(caller)->isa(__PACKAGE__);
+
     $self->{ _CONTEXT }->define_filter( $name => $self->factory );
     return $self;
 }
@@ -307,7 +320,10 @@ data.
 You can also have your plugin install itself as a named filter by
 calling the C<install_filter()> method from the C<init()> method.  You
 should provide a name for the filter, something that you might
-like to make a configuration option.
+like to make a configuration option.  The filter takes the place of
+any other filter of that name and stays installed for later requests,
+which is why C<install_filter()> throws a C<plugin> exception unless it
+is called from the code of a filter plugin class.
 
     sub init {
         my $self = shift;

@@ -103,6 +103,30 @@ Debugging enabled
 foo: 10
 
 -- test --
+-- name DEBUG on then DEBUG format dropped without DEBUG_DIRS --
+-- use default --
+[% DEBUG on -%]
+[% DEBUG format '[ $file line $line ]' -%]
+foo: [% foo %]
+-- expect --
+foo: 10
+
+-- test --
+-- name DEBUG on + format dropped without DEBUG_DIRS --
+-- use default --
+[% DEBUG on + format '[ $file line $line ]' -%]
+foo: [% foo %]
+-- expect --
+foo: 10
+
+-- test --
+-- name DEBUG on leaves nothing behind for the next template --
+-- use default --
+foo: [% foo %]
+-- expect --
+foo: 10
+
+-- test --
 -- use debug --
 [% DEBUG off %]
 Hello World

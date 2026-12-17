@@ -338,6 +338,21 @@ before and after
 -- expect --
 100
 
+-- test --
+-- name CALL hash with variable key --
+[% CALL { $a => up } ? up : down %][% CALL { $a => up } IF 1 %][% n %]
+-- expect --
+103
+
+# CALL of a hash whose key is a variable has to give Perl a hash and not
+# a block, or else the contents of the string literal are compiled as Perl
+-- test --
+-- name CALL hash with variable key runs no Perl --
+[% IF 0; CALL { $a => 1 } / 'x/; } $output .= q{perl }; if (0) { #'; END -%]
+template
+-- expect --
+template
+
 #------------------------------------------------------------------------
 # SET 
 #------------------------------------------------------------------------

@@ -23,7 +23,7 @@ use strict;
 use warnings;
 use Template::Constants;
 
-our $VERSION = '3.106';
+our $VERSION = '3.107';
 
 
 #------------------------------------------------------------------------

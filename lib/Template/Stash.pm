@@ -24,8 +24,9 @@ use warnings;
 use Template::VMethods;
 use Template::Exception;
 use Scalar::Util qw( blessed reftype );
+use Hash::Util::FieldHash qw( fieldhash );
 
-our $VERSION    = '3.106';
+our $VERSION    = '3.107';
 our $DEBUG      = 0 unless defined $DEBUG;
 our $PRIVATE    = qr/^[_.]/;
 our $UNDEF_TYPE = 'var.undef';
@@ -91,6 +92,29 @@ sub define_vmethod {
     $op->{ $name } = $sub;
 
     return 1;
+}
+
+
+#------------------------------------------------------------------------
+# variable_code(\&code)
+# is_variable_code(\&code)
+#
+# Marks a template-made CODE ref ([% \foo %] closures, MACRO subs) so that
+# Template::Context refuses to run it as a compiled template.  A field
+# hash drops the mark when the sub is freed and survives thread cloning.
+#------------------------------------------------------------------------
+
+fieldhash my %VARIABLE_CODE;
+
+sub variable_code {
+    my $code = shift;
+    $VARIABLE_CODE{ $code } = 1;
+    return $code;
+}
+
+sub is_variable_code {
+    my $code = shift;
+    return ref $code && $VARIABLE_CODE{ $code };
 }
 
 
@@ -160,9 +184,9 @@ sub clone {
 
     my $clone = bless {
         %$self,         # copy all parent members
-        %$params,       # copy all new data
         '_PARENT' => $self,     # link to parent
     }, ref $self;
+    $clone->_merge($params, 1); # copy all new data but stash members
 
     # perform hash import if defined
     &{ $HASH_OPS->{ import } }($clone, $import)
@@ -314,10 +338,10 @@ sub getref {
     }
 
     if (defined $root) {
-        return sub {
+        return variable_code(sub {
             my @args = (@{$args||[]}, @_);
             $self->_dotop($root, $item, \@args);
-        }
+        });
     }
     else {
         return sub { '' };
@@ -340,11 +364,31 @@ sub update {
     # look out for magical 'import' argument to import another hash
     my $import = $params->{ import };
     if (ref $import eq 'HASH') {
-        @$self{ keys %$import } = values %$import;
+        $self->_merge($import);
         delete $params->{ import };
     }
 
-    @$self{ keys %$params } = values %$params;
+    $self->_merge($params);
+}
+
+
+#------------------------------------------------------------------------
+# _merge(\%vars, $members_only)
+#
+# Copies a hash of variables into the stash, never over the stash's own
+# members (_PARENT, _STRICT, _DEBUG), which live in the same hash, and
+# unless $members_only is set, skipping private names ($PRIVATE).
+#------------------------------------------------------------------------
+
+our %MEMBERS = map { $_ => 1 } qw( _PARENT _STRICT _DEBUG );
+
+sub _merge {
+    my ($self, $vars, $members_only) = @_;
+    my @keys = grep {
+        ! $MEMBERS{ $_ } && ($members_only || ! ($PRIVATE && /$PRIVATE/))
+    } keys %$vars;
+
+    @$self{ @keys } = @$vars{ @keys };
 }
 
 
@@ -442,6 +486,11 @@ sub _dotop {
     # return undef without an error if either side of the dot is unviable
     return undef unless defined($root) and defined($item);
 
+    # a key which is an object may stringify through an overload, which
+    # runs code and need not give the same text twice: take its text once,
+    # now, so the private check and the lookup agree on what the key is
+    $item = "$item" if blessed $item;
+
     # or if an attempt is made to access a private member, starting _ or .
     return undef if $PRIVATE && $item =~ /$PRIVATE/;
 
@@ -465,9 +514,14 @@ sub _dotop {
             && (! $atroot || $item eq 'import')) {
             @result = &$value($root, @$args);               ## @result
         }
-        elsif ( ref $item eq 'ARRAY' ) {
-            # hash slice
-            return [@$root{@$item}];                        ## RETURN
+        elsif ( ! $atroot && ref $item eq 'ARRAY' ) {
+            # hash slice of a plain hash: copy the keys, stringify each once,
+            # and a private key yields undef in place
+            my @keys = @$item;
+            return [ map {                                  ## RETURN
+                my $key = defined $_ ? "$_" : '';
+                $PRIVATE && $key =~ /$PRIVATE/ ? undef : $root->{ $key };
+            } @keys ];
         }
     }
     elsif ($rootref eq 'ARRAY') {
@@ -482,8 +536,10 @@ sub _dotop {
             @result = &$value(@$args);                      ## @result
         }
         elsif ( ref $item eq 'ARRAY' ) {
-            # array slice
-            return [@$root[@$item]];                        ## RETURN
+            # array slice: take a copy of the indices and fetch them one
+            # by one, see list_sort() in Template::VMethods for why
+            my @index = @$item;
+            return [ map { $root->[$_] } @index ];          ## RETURN
         }
     }
 
@@ -499,7 +555,14 @@ sub _dotop {
         # UNIVERSAL object base class) then we call the item as a method.
         # If that fails then we try to fallback on HASH behaviour if
         # possible.
-        eval { @result = $root->$item(@$args); };
+        # a name with ':' or "'" in it is never called: Perl would resolve it in
+        # another package.  can() gives a boolean, never a code reference.
+        my $qualified = _qualified($item);
+        eval {
+            die "invalid method name: $item\n" if $qualified;
+            @result = $root->$item(@$args);
+            @result = (1) if $item eq 'can' && ref $result[0] eq 'CODE';
+        };
 
         if ($@) {
             # temporary hack - required to propagate errors thrown
@@ -510,7 +573,7 @@ sub _dotop {
             my $class = ref($root) || $root;
 
             # Fail only if the function exists
-            die $@ if ( ref($@) || $root->can($item) );
+            die $@ if ( ref($@) || ( ! $qualified && $root->can($item) ) );
 
             # failed to call object method, so try some fallbacks
             if (reftype $root eq 'HASH') {
@@ -535,8 +598,9 @@ sub _dotop {
                     @result = &$value(@$args);                      ## @result
                 }
                 elsif ( ref $item eq 'ARRAY' ) {
-                    # array slice
-                    return [@$root[@$item]];                        ## RETURN
+                    # array slice, done the same way as above
+                    my @index = @$item;
+                    return [ map { $root->[$_] } @index ];  ## RETURN
                 }
             }
             elsif ($value = $SCALAR_OPS->{ $item }) {
@@ -585,6 +649,20 @@ sub _dotop {
 
 
 #------------------------------------------------------------------------
+# _qualified($name)
+#
+# True if a method name holds ':' or "'" (Foo::bar, SUPER::bar, :_x).
+# Perl resolves such a name outside the object's class, so it is never
+# called as a method.  Shared by every stash and vmethod dispatch point.
+#------------------------------------------------------------------------
+
+sub _qualified {
+    my $name = shift;
+    return defined $name && $name =~ /[:']/;
+}
+
+
+#------------------------------------------------------------------------
 # _assign($root, $item, \@args, $value, $default)
 #
 # Similar to _dotop() above, but assigns a value to the given variable
@@ -606,6 +684,9 @@ sub _assign {
     # return undef without an error if either side of the dot is unviable
     return undef unless $root and defined $item;
 
+    # take the text of an object key once, as in _dotop()
+    $item = "$item" if blessed $item;
+
     # or if an attempt is made to update a private member, starting _ or .
     return undef if $PRIVATE && $item =~ /$PRIVATE/;
 
@@ -620,7 +701,10 @@ sub _assign {
             unless $default && $root->[$item];
     }
     elsif (blessed($root)) {
-        # try to call the item as a method of an object
+        # try to call the item as a method of an object, refusing the
+        # names that _dotop() refuses and can()
+        die "invalid method name: $item\n"          ## DIE
+            if _qualified($item) || $item eq 'can';
 
         return $root->$item(@$args, $value)         ## RETURN
             unless $default && $root->$item();
@@ -766,6 +850,11 @@ This method can be used to set or update several variables in one go.
         bar => 20,
     });
 
+Private variables, those whose names begin with C<_> or C<.>, are
+skipped, in the same way that L<set()> refuses to assign them.  The
+stash's own members (C<_PARENT>, C<_STRICT> and C<_DEBUG>) are never
+replaced, here or by the variables passed to L<clone()>.
+
 =head2 getref($variable)
 
 This undocumented feature returns a closure which can be called to get the
@@ -774,6 +863,12 @@ evaluated lazily.
 
     [% x = \foo.bar.baz %]          # x is a reference to foo.bar.baz
     [% x %]                         # evalautes foo.bar.baz
+
+Such a closure stands for a variable and is not a compiled template.  If
+L<Template::Context> is asked to process one as a template it throws a
+C<file> exception, and likewise for the subroutine behind a C<MACRO>.  An
+example is C<[% INCLUDE $list.first %]> when the list's first item is
+C<\foo>.
 
 =head2 clone(\%params)
 

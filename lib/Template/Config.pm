@@ -25,7 +25,7 @@ use base 'Template::Base';
 our $VERSION   = '3.107';
 
 our $DEBUG;
-$DEBUG     = 0 unless defined $DEBUG;
+$DEBUG     //= 0;
 our $ERROR     = '';
 our $CONTEXT   = 'Template::Context';
 our $FILTERS   = 'Template::Filters';

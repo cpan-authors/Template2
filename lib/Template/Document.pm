@@ -28,7 +28,7 @@ use Template::Constants;
 use Template::Directive ();
 
 our $VERSION = '3.107';
-our $DEBUG   = 0 unless defined $DEBUG;
+our $DEBUG   //= 0;
 our $ERROR   = '';
 our ($COMPERR, $AUTOLOAD, $UNICODE);
 
@@ -309,7 +309,7 @@ sub write_perl_file {
     return $class->error("write_perl_file() can only be called as a class method")
         if ref $class;
 
-    return $class->error("invalid filename: " . (defined $file ? $file : ''))
+    return $class->error("invalid filename: " . ($file // ''))
         unless defined $file && length $file;
 
     eval {

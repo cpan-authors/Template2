@@ -577,13 +577,15 @@ gone
 # a variable reference among the items that join() goes through), and
 # that code can change the list or drop it.  Keys, arguments and argument
 # lists that were dropped or overwritten that way must not be used again.
+# The long separator is quoted: as a number it does not fit a 32-bit IV
+# and would print as 1.23456789012346e+15.
 #------------------------------------------------------------------------
 
 -- test --
 -- use perl --
 [% MACRO drop_args BLOCK; x.3 = 0; END;
    parts = [ \drop_args, 'end' ];
-   x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
+   x = [ 'parts', 0, 'join', [ '1234567890123456' ] ] -%]
 [% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.3 %]
 -- expect --
 1234567890123456end 0
@@ -603,7 +605,7 @@ gone
 -- test --
 [% MACRO drop_joint BLOCK; x.3.0 = 0; END;
    parts = [ \drop_joint, 'end' ];
-   x = [ 'parts', 0, 'join', [ 1234567890123456 ] ] -%]
+   x = [ 'parts', 0, 'join', [ '1234567890123456' ] ] -%]
 [% PERL %]print $stash->get($stash->get('x'));[% END %] [% x.3.0 %]
 -- expect --
 1234567890123456end 0
@@ -615,7 +617,7 @@ gone
 -- test --
 [% MACRO change_joint BLOCK; CALL h.import({ j => long.repeat(200) }); END;
    long = 'B';
-   h = { j => 1234567890123456 };
+   h = { j => '1234567890123456' };
    k = [ 'j' ];
    parts = [ \change_joint, 'end' ];
    x = [ 'parts', 0, 'join', h.$k ] -%]
@@ -627,7 +629,7 @@ end 200
 -- test --
 [% MACRO drop_args BLOCK; CALL h.import({ c => long.repeat(200), d => 0 }); END;
    long = 'B';
-   h = { a => 'parts', b => 0, c => 'join', d => [ 1234567890123456 ] };
+   h = { a => 'parts', b => 0, c => 'join', d => [ '1234567890123456' ] };
    k = [ 'a', 'b', 'c', 'd' ];
    parts = [ \drop_args, 'end' ];
    x = h.$k -%]

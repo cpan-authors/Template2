@@ -21,7 +21,6 @@ package Template::Filters;
 
 use strict;
 use warnings;
-use locale;
 use base 'Template::Base';
 use Template::Constants;
 use Scalar::Util 'blessed';

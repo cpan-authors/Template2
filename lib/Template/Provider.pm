@@ -343,7 +343,16 @@ sub _init {
     my $path = $params->{ INCLUDE_PATH } || '.';
     my $cdir = $params->{ COMPILE_DIR  } || '';
     my $dlim = $params->{ DELIMITER    };
+    my $perms = $params->{ COMPILE_PERMS };
     my $debug;
+
+    # COMPILE_PERMS may arrive as a string from a config file (e.g. '0644'),
+    # which Perl would otherwise read as decimal 644
+    if (defined $perms) {
+        $perms = oct($perms) if $perms =~ /^0[0-7]+$/;
+        return $self->error("invalid COMPILE_PERMS: $perms")
+            unless $perms =~ /^\d+$/ && $perms <= 07777;
+    }
 
     # tweak delim to ignore C:/
     $dlim //= MSWin32 ? qr/:(?!\\|\/)/ : qr/:/;
@@ -398,8 +407,9 @@ sub _init {
     $self->{ SIZE         } = $size;
     $self->{ INCLUDE_PATH } = $path;
     $self->{ DELIMITER    } = $dlim;
-    $self->{ COMPILE_DIR  } = $cdir;
-    $self->{ COMPILE_EXT  } = $params->{ COMPILE_EXT } || '';
+    $self->{ COMPILE_DIR   } = $cdir;
+    $self->{ COMPILE_EXT   } = $params->{ COMPILE_EXT } || '';
+    $self->{ COMPILE_PERMS } = $perms;
     $self->{ ABSOLUTE     } = $params->{ ABSOLUTE } || 0;
     $self->{ RELATIVE     } = $params->{ RELATIVE } || 0;
     $self->{ TOLERANT     } = $params->{ TOLERANT } || 0;
@@ -951,7 +961,7 @@ sub _compile {
                 $error = 'cache failed to write '
                     . &File::Basename::basename($compfile)
                     . ': ' . $docclass->error()
-                    unless $docclass->write_perl_file($compfile, $parsedoc);
+                    unless $docclass->write_perl_file($compfile, $parsedoc, $self->{ COMPILE_PERMS });
             }
 
             # set atime and mtime of newly compiled file, don't bother

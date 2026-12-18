@@ -637,6 +637,25 @@ compile).
 Root of directory in which compiled template files should be written
 (default: undef - don't compile).
 
+=head3 COMPILE_PERMS
+
+File permissions to set on compiled template files, specified as a
+numeric mode (e.g. C<0644>).  By default, compiled templates inherit
+the permissions set by L<File::Temp> (typically C<0600>), which can
+cause problems when multiple processes running as different users
+share the same compiled template directory.  Set this option to make
+compiled templates readable by other users or groups:
+
+    my $tt = Template->new({
+        COMPILE_DIR   => '/tmp/tt_cache',
+        COMPILE_EXT   => '.ttc',
+        COMPILE_PERMS => 0644,
+    });
+
+A string with a leading zero (e.g. C<'0644'>, as loaded from a YAML or
+INI configuration file) is interpreted as octal.  Any value that is not
+a mode between C<0> and C<07777> is rejected with an error.
+
 =head2 Plugins and Filters
 
 =head3 PLUGINS

@@ -273,6 +273,7 @@ t/truncate_cer.t
 t/try.t
 t/ttree_config.t
 t/ttree_link.t
+t/ttree_link_probe.t
 t/ttree_preserve_mode.t
 t/unicode.t
 t/unit-context.t

@@ -347,6 +347,33 @@ regardless of the C<ANYCASE> option, are the operators:
 
     and or not mod div
 
+=head2 FOREACH_LOCALISE
+
+By default, the iterator variable of a C<FOREACH> loop keeps the value of
+the last item after the loop ends.  The C<FOREACH_LOCALISE> option can be
+set to restore the variable to the value it had before the loop, as Perl
+does for its own C<foreach> loops.
+
+    # FOREACH_LOCALISE => 0 (default)
+    [% x = 'original' %]
+    [% FOREACH x = [ 'a', 'b', 'c' ] %]...[% END %]
+    [% x %]                     # c
+
+    # FOREACH_LOCALISE => 1
+    [% x = 'original' %]
+    [% FOREACH x = [ 'a', 'b', 'c' ] %]...[% END %]
+    [% x %]                     # original
+
+The variable is also restored when the loop exits early through C<LAST>
+or C<BREAK>, or because an exception is thrown from the loop body.
+
+The option takes effect when templates are compiled, so it does not
+change templates that were compiled (and cached) before it was set.  It
+can also be enabled for all templates by setting the
+C<$Template::Directive::FOREACH_LOCALISE> package variable to a true
+value.  A C<FOREACH_LOCALISE> value passed in the configuration, including
+C<0>, takes precedence over the package variable.
+
 =head1 Template Files and Blocks
 
 =head2 INCLUDE_PATH

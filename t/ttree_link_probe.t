@@ -39,11 +39,16 @@ my %platform = (
     ],
 );
 
+my $dir = tempdir( CLEANUP => 1 );
+
+# ttree_link.t skips everything where real symbolic links cannot be
+# created, so it never gets as far as the hard link test there
+delete $platform{ 'link is unimplemented' }
+    unless eval { symlink('target', "$dir/link") };
+
 plan tests => 3 * keys %platform;
 
 local $ENV{ PERL5LIB } = join($Config{ path_sep }, @INC);
-
-my $dir = tempdir( CLEANUP => 1 );
 
 foreach my $name (sort keys %platform) {
     my ($override, $expect) = @{ $platform{ $name } };

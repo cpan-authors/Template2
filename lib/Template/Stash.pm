@@ -706,25 +706,27 @@ sub _assign {
         die "invalid method name: $item\n"          ## DIE
             if _qualified($item) || $item eq 'can';
 
-        return $root->$item(@$args, $value)         ## RETURN
-            unless $default && $root->$item();
+        # as the XS stash does, call the method if the object has it or
+        # an AUTOLOAD, letting any error it throws propagate; otherwise
+        # fall back on the hash or list the object is built on
+        my $type = reftype $root;
 
-# 2 issues:
-#   - method call should be wrapped in eval { }
-#   - fallback on hash methods if object method not found
-#
-#     eval { $result = $root->$item(@$args, $value); };
-#
-#     if ($@) {
-#         die $@ if ref($@) || ($@ !~ /Can't locate object method/);
-#
-#         # failed to call object method, so try some fallbacks
-#         if (UNIVERSAL::isa($root, 'HASH') && exists $root->{ $item }) {
-#         $result = ($root->{ $item } = $value)
-#             unless $default && $root->{ $item };
-#         }
-#     }
-#     return $result;                       ## RETURN
+        if ($root->can($item) || $root->can('AUTOLOAD')) {
+            return $root->$item(@$args, $value)     ## RETURN
+                unless $default && $root->$item();
+        }
+        elsif ($type eq 'HASH') {
+            return ($root->{ $item } = $value)      ## RETURN
+                unless $default && $root->{ $item };
+        }
+        elsif ($type eq 'ARRAY') {
+            return ($root->[$item] = $value)        ## RETURN
+                if $item =~ /^-?\d+$/
+                && ! ($default && $root->[$item]);
+        }
+        else {
+            die "don't know how to assign to [$root].[$item]\n";    ## DIE
+        }
     }
     else {
         die "don't know how to assign to [$root].[$item]\n";    ## DIE

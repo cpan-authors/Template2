@@ -45,6 +45,34 @@ sub new {
     return $self;
 }
 
+# An object that has some methods but is also a hash — tests that
+# _assign() calls the methods it has and falls back on the hash otherwise
+package PartialObject;
+sub new {
+    my ($class, %args) = @_;
+    bless \%args, $class;
+}
+sub greet { return "hello from " . $_[0]->{name} }
+sub label {
+    my $self = shift;
+    $self->{ tag } = uc shift if @_;
+    return $self->{ tag };
+}
+sub broken { die "broken: $_[1]\n" }
+
+# A hash based object whose AUTOLOAD turns down every method: _assign()
+# must call it and pass on its error, not write into the hash
+package AutoDeniedObject;
+sub AUTOLOAD {
+    my ($self, $value) = @_;
+    die "denied: $value\n";
+}
+sub DESTROY { }
+
+# Blessed non-hash objects without the methods being assigned to
+package ArrayObject;
+package ScalarObject;
+
 package HashObject;
 
 sub hello {
@@ -148,6 +176,10 @@ my $data = {
     getnum  => GetNumbersome->new,
     cmp_ol  => CmpOverloadObject->new(),
     substash => SubStash->new({ color => 'red', size => 'large' }),
+    partial  => PartialObject->new(name => 'widget', status => 'active'),
+    autodenied => bless({ secret => 'a secret' }, 'AutoDeniedObject'),
+    arrayobj => bless([10, 20, 30], 'ArrayObject'),
+    scalarobj => bless(\do { my $s = 'text' }, 'ScalarObject'),
     clean   => sub {
         my $error = shift;
         $error =~ s/(\s*\(.*?\))?\s+at.*$//;
@@ -465,3 +497,75 @@ blue
 [% SET substash.size = 'small'; substash.size %]
 -- expect --
 small
+
+# _assign() on an object calls the method if the object has it (or an
+# AUTOLOAD) and falls back on the hash or list otherwise, as the XS stash
+# does
+
+-- test --
+-- name PartialObject: read existing method --
+[% partial.greet %]
+-- expect --
+hello from widget
+
+-- test --
+-- name PartialObject: read hash key directly --
+[% partial.status %]
+-- expect --
+active
+
+-- test --
+-- name _assign: assign to hash key via fallback --
+[% partial.status = 'inactive'; partial.status %]
+-- expect --
+inactive
+
+-- test --
+-- name _assign: DEFAULT keeps a true hash key --
+[% DEFAULT partial.name = 'other'; partial.name %]
+-- expect --
+widget
+
+-- test --
+-- name _assign: DEFAULT sets a missing hash key --
+[% DEFAULT partial.colour = 'blue'; partial.colour %]
+-- expect --
+blue
+
+-- test --
+-- name _assign: existing setter method is called --
+[% partial.label = 'big'; partial.label %]
+-- expect --
+BIG
+
+-- test --
+-- name _assign: DEFAULT keeps a true value from a method --
+[% DEFAULT partial.label = 'small'; partial.label %]
+-- expect --
+BIG
+
+-- test --
+-- name _assign: error from an existing method propagates --
+[% TRY; partial.broken = 'x'; CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - broken: x
+
+-- test --
+-- name _assign: error from AUTOLOAD propagates --
+[% TRY; autodenied.secret = 'x'; CATCH; "ERROR: $error"; END %]
+-- expect --
+ERROR: undef error - denied: x
+
+-- test --
+-- name _assign: blessed array falls back on the list index --
+[% arrayobj.1 = 99; arrayobj.1 %]
+-- expect --
+99
+
+-- test --
+-- name _assign: blessed scalar without the method is refused --
+[% TRY; scalarobj.foo = 1; CATCH;
+     error.info.match("^don't know how to assign") ? 'refused' : error;
+   END %]
+-- expect --
+refused

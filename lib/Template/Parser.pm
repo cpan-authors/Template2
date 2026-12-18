@@ -815,7 +815,7 @@ sub add_metadata {
 sub location {
     my $self = shift;
     return "\n" unless $self->{ FILE_INFO };
-    my $line = ${ $self->{ LINE } };
+    my $line = delete $self->{ _chunk_line } // ${ $self->{ LINE } };
     my $info = $self->{ FILEINFO }->[-1];
     my $file = $info->{ path } || $info->{ name }
         || '(unknown template)';
@@ -830,6 +830,23 @@ sub location {
 #========================================================================
 #                     -----  PRIVATE METHODS -----
 #========================================================================
+
+#------------------------------------------------------------------------
+# _pop_block_line()
+#
+# Called by grammar rules when a block directive (IF, FOREACH, etc.)
+# reduces at its END.  Returns the line number of the opening keyword
+# pushed onto the block line stack.  Dies if the stack is empty, as
+# that means the grammar's push/pop pairs are out of balance.
+#------------------------------------------------------------------------
+
+sub _pop_block_line {
+    my $self  = shift;
+    my $stack = $self->{ _block_line_stack };
+    die "internal parser error: block line stack is empty\n"
+        unless $stack && @$stack;
+    return pop @$stack;
+}
 
 #------------------------------------------------------------------------
 # _parse(\@tokens, \@info)
@@ -872,6 +889,8 @@ sub _parse {
     $self->{ LINE   } = \$line;
     $self->{ FILE   } = $info->{ name };
     $self->{ INPERL } = \$inperl;
+    $self->{ _block_line_stack } = [];
+    delete $self->{ _chunk_line };
 
     $status = CONTINUE;
     my $in_string = 0;

@@ -1,25 +1,137 @@
+3.108 UNRELEASED
+
+  [Maintenance]
+  - PR #476 CI reruns test suite jobs that never got a runner
+  - PR #479 Quote the long join separator in t/stash-xs.t so the tests pass
+    on 32-bit perls (GH #478)
+  - PR #480 t/ttree_link.t skips the link tests where links fail or link()
+    is not implemented (Strawberry Perl, Haiku), and ttree survives a
+    missing link() (GH #477)
+
 3.107 2026-12-17
 
   [Security]
   - Upgrade notice: before restarting workers, remove all compiled templates
     from COMPILE_DIR and any COMPILE_EXT files next to the source templates.
     Compiled files written by older versions keep their generated Perl code.
-  - Harden the Perl code generated for templates: quoted strings, BLOCK
-    names, CONSTANTS values, file names and variable names can no longer
-    inject Perl code.
-  - Templates can no longer reach Template::Context, Template::Document or
-    plugin internals to run Perl when EVAL_PERL and LOAD_PERL are off.
-  - Enforce the private-member rule in hash slices, hash virtual methods,
-    package-qualified method names and imported data, and stop stash and
-    filter state from carrying over between requests.
-  - Fix memory safety issues (use-after-free, heap over-read, stack
-    underflow) in the XS stash, virtual methods and the String plugin.
-  - Tighten path checks in the redirect filter, RELATIVE on Windows and
-    COMPILE_DIR file names, and bound the provider's not-found cache.
-  - Fix XSS in the Image plugin tag() and harden ttree --preserve and --link.
   - EVAL_PERL and LOAD_PERL off is still not a sandbox for untrusted
     templates: only load templates from authors you trust.
-  - These issues were discovered by Anthropic's OSS Scanner.
+  - These issues were discovered by Anthropic's OSS Scanner. Each one has a
+    GitHub security advisory at
+    https://github.com/cpan-authors/Template2/security/advisories
+  - CVE-2026-155040 Arrayref in $var treated as compound variable, can run
+    Perl
+  - CVE-2026-155617 Dumper plugin: Sortkeys code ref lets templates bypass
+    EVAL_PERL
+  - CVE-2026-155618 EVAL_PERL bypass in Template::Stash::Context by
+    overwriting _CLASS
+  - CVE-2026-155550 EVAL_PERL bypass via CALL with a variable-keyed hash
+  - CVE-2026-155043 EVAL_PERL bypass via template.new, file write via
+    template.write_perl_file
+  - CVE-2026-155042 EVAL_PERL bypass via trailing backslash in single-quoted
+    string
+  - CVE-2026-155623 EVAL_PERL bypass: BLOCK subs accept any object as context
+  - CVE-2026-155556 EVAL_PERL bypass: INCLUDE passes Template::Context to
+    macro refs
+  - GHSA-whhm-pm88-c24p EVAL_PERL bypass: quoted BLOCK name with a newline
+    becomes Perl code
+  - CVE-2026-155567 EVAL_PERL bypass: quoted() generates no code for a lone $
+    string
+  - CVE-2026-155045 FILTER alias persists across requests and can disable html
+    escaping
+  - CVE-2026-155624 Filter plugin merge_config exposes Template::Context,
+    bypassing EVAL_PERL
+  - GHSA-x9pm-fx2q-3xj8 Hash slices bypass the private-member check, exposing
+    _PARENT
+  - CVE-2026-155044 Hash vmethods on objects expose private _CONTEXT
+    (EVAL_PERL bypass)
+  - CVE-2026-155034 Heap over-read in Stash::XS assign(): overloaded key
+    stringified twice
+  - GHSA-cjhm-389j-72rh Imported data can overwrite stash _PARENT, leaking
+    variables across requests
+  - GHSA-q69r-g675-m78m Newline in template filename injects Perl code via
+    #line comment
+  - CVE-2026-155606 NEXT or LAST in a MACRO leaks variables into later
+    requests
+  - CVE-2026-155614 Path traversal in redirect filter via name object changed
+    after check
+  - GHSA-c3mx-4mqr-v9w2 Perl code injection via unescaped backslash in
+    CONSTANTS values
+  - CVE-2026-155600 Private-name bypass in Scalar plugin exposes stash shared
+    across requests
+  - CVE-2026-155553 redirect filter binmode accepts any PerlIO layer,
+    bypassing EVAL_PERL
+  - CVE-2026-155615 Root stash hash slice bypasses EVAL_PERL, leaks data
+    across requests
+  - CVE-2026-155041 Stash: fully qualified method names call any sub,
+    bypassing EVAL_PERL
+  - CVE-2026-155036 Template injection via String plugin: data hash can enable
+    eval filter
+  - CVE-2026-155547 Template::Document blocks() lets templates poison the
+    provider cache
+  - CVE-2026-155548 Template::View: unchecked base and map let templates
+    bypass EVAL_PERL
+  - CVE-2026-155611 Use-after-free in list.sort lets templates run Perl with
+    EVAL_PERL off
+  - CVE-2026-155564 Use-after-free in String plugin replace() lets templates
+    bypass EVAL_PERL
+  - GHSA-2c4g-765f-jmq2 Windows: RELATIVE check ignores backslashes, allowing
+    path traversal
+  - CVE-2026-155554 XS Stash list.join builds malformed UTF-8, so substr
+    discloses heap memory
+  - GHSA-7f4v-2965-p478 XS Stash use-after-free when a template uses a list as
+    a variable name
+  - CVE-2026-155046 XS Stash: Perl stack underflow in dotop() after failed
+    method calls
+  - GHSA-x5h9-43rf-9mp7 XS Stash: use-after-free when list.join calls a macro
+    that frees the list
+  - CVE-2026-155546 Assert plugin leaks the loading request's stash to later
+    templates
+  - CVE-2026-155602 Date plugin: locale not restored if format() dies,
+    affecting later requests
+  - CVE-2026-155552 DEBUG on works without DEBUG_DIRS, allowing XSS in other
+    templates
+  - CVE-2026-155608 FOREACH auto-import: keys named import or loop take over
+    later rows
+  - CVE-2026-155549 hash.item, hash.delete and list.sort ignore the
+    private-member rule
+  - CVE-2026-155557 install_filter lets a template disable the html filter for
+    other templates
+  - CVE-2026-155684 Memory exhaustion via unbounded NOTFOUND cache in
+    Template::Provider
+  - CVE-2026-155035 Path traversal out of COMPILE_DIR runs the template source
+    as Perl
+  - CVE-2026-155545 PerlIO layer injection via Datafile encoding exposes
+    package scalars
+  - CVE-2026-155603 Plugins::fetch() leaves context in USE args on decline,
+    EVAL_PERL bypass
+  - CVE-2026-155543 Stash::Context _assign treats strings as objects, so
+    request data can run Perl
+  - CVE-2026-155605 Template::Provider cache bypasses a dynamic relative
+    INCLUDE_PATH
+  - GHSA-jwvx-h5mx-wfc8 ttree --link writes outside the destination via
+    recreated symlinks
+  - CVE-2026-155037 ttree --preserve keeps the setuid bit when it cannot keep
+    the owner
+  - CVE-2026-155039 XSS in Image plugin tag(): image name not HTML-escaped in
+    src
+  - CVE-2026-155620 EXPOSE_BLOCKS: names with many slashes cost quadratic time
+    and memory
+  - CVE-2026-155613 first, last and slice vmethods ignore list size; huge n
+    exhausts memory
+  - CVE-2026-155601 FOREACH mistakes the string Template::Iterator for an
+    iterator and dies
+  - CVE-2026-155612 Infinite FOREACH loop when NEXT in TRY or CATCH skips the
+    last item
+  - CVE-2026-155560 Regex injection in chunk vmethod via size argument (ReDoS)
+  - CVE-2026-155616 select_handler() is cubic on exception types ending in
+    many dots
+  - CVE-2026-155609 String plugin pop() and shift() treat the argument as a
+    regex (ReDoS)
+  - CVE-2026-155607 XS Stash autovivifies UTF-8 keys as mojibake, leaking data
+    to another user
+  - CVE-2026-155551 XS stash lets user input in a method's error fake a
+    missing method
 
   [Compatibility]
   - can() called from a template returns 1 instead of a code reference.

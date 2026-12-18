@@ -1,3 +1,13 @@
+3.108 UNRELEASED
+
+  [Maintenance]
+  - PR #476 CI reruns test suite jobs that never got a runner
+  - PR #479 Quote the long join separator in t/stash-xs.t so the tests pass
+    on 32-bit perls (GH #478)
+  - PR #480 t/ttree_link.t skips the link tests where links fail or link()
+    is not implemented (Strawberry Perl, Haiku), and ttree survives a
+    missing link() (GH #477)
+
 3.107 2026-12-17
 
   [Security]
@@ -20,6 +30,21 @@
   - EVAL_PERL and LOAD_PERL off is still not a sandbox for untrusted
     templates: only load templates from authors you trust.
   - These issues were discovered by Anthropic's OSS Scanner.
+  - CVE IDs assigned by CPANSec: CVE-2026-155034, CVE-2026-155035,
+    CVE-2026-155036, CVE-2026-155037, CVE-2026-155039, CVE-2026-155040,
+    CVE-2026-155041, CVE-2026-155042, CVE-2026-155043, CVE-2026-155044,
+    CVE-2026-155045, CVE-2026-155046, CVE-2026-155543, CVE-2026-155545,
+    CVE-2026-155546, CVE-2026-155547, CVE-2026-155548, CVE-2026-155549,
+    CVE-2026-155550, CVE-2026-155551, CVE-2026-155552, CVE-2026-155553,
+    CVE-2026-155554, CVE-2026-155556, CVE-2026-155557, CVE-2026-155560,
+    CVE-2026-155564, CVE-2026-155567, CVE-2026-155600, CVE-2026-155601,
+    CVE-2026-155602, CVE-2026-155603, CVE-2026-155605, CVE-2026-155606,
+    CVE-2026-155607, CVE-2026-155608, CVE-2026-155609, CVE-2026-155611,
+    CVE-2026-155612, CVE-2026-155613, CVE-2026-155614, CVE-2026-155615,
+    CVE-2026-155616, CVE-2026-155617, CVE-2026-155618, CVE-2026-155620,
+    CVE-2026-155623, CVE-2026-155624, CVE-2026-155684. Each one is listed with
+    its GitHub security advisory at
+    https://github.com/cpan-authors/Template2/security/advisories
 
   [Compatibility]
   - can() called from a template returns 1 instead of a code reference.

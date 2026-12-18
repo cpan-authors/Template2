@@ -73,6 +73,19 @@ our $ANYCASE_AFTER  = {
     # not sure about ASSIGN as it breaks C<header_html = include header>
 };
 
+# $FILENAME_AFTER identifies the tokens after which a filename such as
+# C<errors/404.html> or C<My::Plugin> may appear.  $FILENAME_PART lists the
+# tokens that may continue a list of names, e.g. C<INCLUDE a/1 + b/2>.
+# Anywhere else, C<x/2> or C<a/b> is a division, not a filename.
+our $FILENAME_AFTER = {
+    map { $_ => 1 }
+    qw( INSERT INCLUDE PROCESS THROW DEBUG WRAPPER BLOCK USE VIEW FILTER CATCH )
+};
+our $FILENAME_PART = {
+    map { $_ => 1 }
+    qw( FILENAME IDENT NUMBER LITERAL DOT ASSIGN + )
+};
+our $FILENAME_OK = 0;
 
 #========================================================================
 #                        -- COMMON TAG STYLES --
@@ -612,6 +625,7 @@ sub tokenise_directive {
     my $style    = $self->{ STYLE }->[-1];
     my ($anycase, $start, $end) = @$style{ qw( ANYCASE START_TAG END_TAG ) };
     my @tokens = ( );
+    local $FILENAME_OK = 0;
 
     while ($text =~
             /
@@ -633,10 +647,18 @@ sub tokenise_directive {
                 \2                       # match opening quote
             |
                 # an unquoted number matches in $4
-                (-?\d+(?:\.\d+)?)       # numbers
+                # only treat leading - as unary when not directly after
+                # a word char, closing paren, bracket or brace, or a
+                # quote (else it is a subtraction operator, e.g. x-2).
+                # Note that [1 -2] is still a list of 1 and -2.
+                ((?:(?<![)\]}\w'"])-)?  \d+(?:\.\d+)?)   # numbers
             |
-                # filename matches in $5
-                ( \/?\w+(?:(?:\/|::?)\w*)+ | \/\w+)
+                # filename matches in $5, but only where a filename
+                # may appear, e.g. after INCLUDE or PROCESS
+                (?(?{ $FILENAME_OK })
+                    ( \/?\w+(?:(?:\/|::?)\w*)+ | \/\w+)
+                |   (?!)
+                )
             |
                 # an identifier matches in $6
                 (\w+)                    # variable identifier
@@ -735,6 +757,9 @@ sub tokenise_directive {
         }
 
         push(@tokens, $type, $token);
+
+        $FILENAME_OK = $FILENAME_AFTER->{ $type }
+            || ($FILENAME_OK && $FILENAME_PART->{ $type });
 
 #       print(STDERR " +[ $type, $token ]\n")
 #           if $DEBUG;

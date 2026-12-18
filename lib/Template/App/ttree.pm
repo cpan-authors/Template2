@@ -579,11 +579,12 @@ sub process_file {
                 $self->emit_log( yellow( sprintf "  - %-32s (symbolic link, not linked)\n", $file ) )
                     if $verbose > 1;
             }
-            elsif (link($absfile, $dest) == 1) {
+            # link() dies where it is not implemented (e.g. Haiku)
+            elsif (eval { link($absfile, $dest) }) {
                 $copy_file = 0;
             }
             else {
-                $self->emit_warn( red("Could not link ($absfile to $dest) : $!\n") );
+                $self->emit_warn( red("Could not link ($absfile to $dest) : " . ($@ || "$!\n")) );
             }
         }
 

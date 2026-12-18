@@ -23,8 +23,11 @@ use Test::More;
 BEGIN {
     plan skip_all => 'AppConfig is required for ttree'
         unless eval { require AppConfig; 1 };
+    # symlink() can fail without dying, as it does on Windows without the
+    # right to create symbolic links, so the probe must create a real one
+    my $probe = tempdir( CLEANUP => 1 );
     plan skip_all => 'symbolic links are not supported'
-        unless eval { symlink('', ''); 1 };
+        unless eval { symlink('target', "$probe/link") };
 }
 
 use Template::App::ttree;
@@ -64,7 +67,8 @@ symlink('../teaser.txt', "$dest/teaser.flv")
 symlink('../trailer.txt', "$dest/trailer.flv")
     || die "symlink: $!";
 
-my $can_link = link("$src/movie.flv", "$site/probe");
+# link() dies where it is not implemented (e.g. Haiku)
+my $can_link = eval { link("$src/movie.flv", "$site/probe") };
 
 plan tests => 13;
 
